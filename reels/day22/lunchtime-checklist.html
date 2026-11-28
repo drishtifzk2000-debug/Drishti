@@ -1,0 +1,201 @@
+<title>Lunchtime Word Checklist</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one A4 "thali" sheet — a header strip, six word plates in a 2-column grid, a strategy band, a footer. */
+:root {
+  --paper: #fffdf9;
+  --ink: #2b1a17;
+  --muted: #6e5a55;
+  --maroon: #801c2c;
+  --haldi: #ffd23f;
+  --plate: #fbf3ea;
+  --line: #ead9cc;
+  --on-maroon: #ffffff;
+  --display: "Bricolage Grotesque", "Inter Display", "Inter", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #1d1513; --ink: #f6ebe4; --muted: #c2aca4; --maroon: #e0727f; --haldi: #ffd23f;
+  --plate: #2a1f1c; --line: #45332e; --on-maroon: #1d1513; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --paper: #1d1513; --ink: #f6ebe4; --muted: #c2aca4; --maroon: #e0727f; --haldi: #ffd23f;
+  --plate: #2a1f1c; --line: #45332e; --on-maroon: #1d1513; color-scheme: dark }
+
+body { background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.45; }
+.sheet { max-width: 860px; margin: 0 auto; padding-block: 28px 32px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 18px; }
+
+header { display: grid; gap: 6px; }
+.eyebrow { display: inline-flex; align-self: start; justify-self: start; gap: 8px; align-items: center;
+  background: var(--maroon); color: var(--on-maroon); font-weight: 700; font-size: 12px; letter-spacing: .08em;
+  text-transform: uppercase; padding: 5px 12px; border-radius: 999px; }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(30px, 6vw, 44px); line-height: 1.02; margin: 4px 0 0;
+  letter-spacing: -0.02em; text-wrap: balance; }
+h1 mark { background: linear-gradient(transparent 58%, var(--haldi) 58%); color: inherit; padding: 0 2px; }
+.lede { margin: 0; color: var(--muted); max-width: 62ch; }
+.howto { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 4px 0 0; padding: 0; list-style: none; font-size: 13px; font-weight: 600; }
+.howto li { display: flex; gap: 6px; align-items: center; }
+.howto b { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--haldi); color: #2b1a17; font-size: 11px; }
+
+.plates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 620px) { .plates { grid-template-columns: 1fr; } }
+.plate { background: var(--plate); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px 10px; min-width: 0; }
+.plate h2 { font-family: var(--display); font-weight: 700; font-size: 17px; margin: 0 0 6px; display: flex; gap: 8px; align-items: baseline; }
+.plate h2 span { font-family: var(--body); font-weight: 600; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--maroon); }
+.plate ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+
+label.item { display: grid; grid-template-columns: 18px 1fr; gap: 9px; align-items: start; cursor: pointer; padding: 3px 0; }
+label.item input { appearance: none; width: 16px; height: 16px; margin: 2px 0 0; border: 2px solid var(--maroon); border-radius: 4px;
+  display: grid; place-items: center; cursor: pointer; background: var(--paper); }
+label.item input:checked { background: var(--maroon); }
+label.item input:checked::after { content: ""; width: 4px; height: 8px; border: solid var(--on-maroon); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+label.item input:focus-visible { outline: 3px solid var(--haldi); outline-offset: 2px; }
+.words { font-weight: 700; }
+.say { display: block; font-size: 13px; color: var(--muted); }
+.say i { font-style: normal; color: var(--ink); font-weight: 500; }
+
+.tricks { border: 2px solid var(--maroon); border-radius: 14px; padding: 12px 16px; display: grid; gap: 8px; }
+.tricks h2 { font-family: var(--display); font-size: 18px; margin: 0; color: var(--maroon); }
+.tricks ol { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 18px; counter-reset: t; }
+@media (max-width: 620px) { .tricks ol { grid-template-columns: 1fr; } }
+.tricks li { counter-increment: t; display: grid; grid-template-columns: 22px 1fr; gap: 8px; font-size: 13.5px; min-width: 0; }
+.tricks li::before { content: counter(t); display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--haldi); color: #2b1a17; font-weight: 800; font-size: 11px; margin-top: 1px; }
+.tricks strong { font-weight: 700; }
+
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; font-size: 12.5px; color: var(--muted);
+  border-top: 1px dashed var(--line); padding-top: 10px; }
+footer strong { color: var(--maroon); }
+
+@media (prefers-reduced-motion: no-preference) { label.item input { transition: background .15s ease; } }
+
+/* one A4 page */
+@page { size: A4; margin: 11mm 12mm; }
+@media print {
+  :root { --paper: #fffdf9; --ink: #2b1a17; --muted: #6e5a55; --maroon: #801c2c; --plate: #fbf3ea; --line: #ead9cc; --on-maroon: #fff; color-scheme: light; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-size: 13px; line-height: 1.32; }
+  .sheet { max-width: none; padding: 0; gap: 11px; }
+  h1 { font-size: 34px; }
+  .lede { font-size: 13.5px; }
+  .plates { grid-template-columns: repeat(2, 1fr); gap: 11px; }
+  .plate { padding: 9px 12px 7px; break-inside: avoid; }
+  .plate h2 { font-size: 16.5px; margin-bottom: 4px; }
+  label.item { padding: 1px 0; }
+  .say { font-size: 12px; }
+  .tricks { padding: 11px 14px; gap: 7px; }
+  .tricks h2 { font-size: 17px; }
+  .tricks ol { grid-template-columns: repeat(2, 1fr); gap: 4px 16px; }
+  .tricks li { font-size: 12.5px; }
+  footer { font-size: 12px; padding-top: 8px; }
+}
+</style>
+
+<main class="sheet">
+  <header>
+    <span class="eyebrow">Speech at the table · Lunchtime</span>
+    <h1>Lunchtime <mark>Word</mark> Checklist</h1>
+    <p class="lede">Lunch is a daily speech session you already have. Pick one plate below each day, use those words while your child eats, and tick them off as you go. One or two new words a day is plenty.</p>
+    <ul class="howto">
+      <li><b>1</b>Let them touch it</li>
+      <li><b>2</b>Say the word</li>
+      <li><b>3</b>Pause and wait for them to try</li>
+    </ul>
+  </header>
+
+  <section class="plates" aria-label="Word groups">
+    <div class="plate">
+      <h2>Feel it <span>touch words</span></h2>
+      <ul>
+        <li><label class="item"><input type="checkbox" id="f1"><span><span class="words">hot / cold</span><span class="say"><i>“Beta, roti hot hai. Dahi cold hai.”</i></span></span></label></li>
+        <li><label class="item"><input type="checkbox" id="f2"><span><span class="words">soft / hard</span><span class="say"><i>“Soft roti. Hard papad.”</i></span></span></label></li>
+        <li><label class="item"><input type="checkbox" id="f3"><span><span class="words">wet / dry</span><span class="say"><i>“Dal is wet. Roti is dry.”</i></span></span></label></li>
+        <li><label class="item"><input type="checkbox" id="f4"><span><span class="words">sticky · smooth · crunchy</span><span class="say"><i>“Chawal sticky hai! Papad crunchy.”</i></span></span></label></li>
+      </ul>
+    </div>
+
+    <div class="plate">
+      <h2>Do it <span>action words</span></h2>
+      <ul>
+        <li><label class="item"><input type="checkbox" id="a1"><span><span class="words">tear · dip</span><span class="say"><i>“Tear the roti… now dip in dal.”</i></span></span></label></li>
+        <li><label class="item"><input type="checkbox" id="a2"><span><span class="words">pour · mix</span><span class="say"><i>“Pour the dal. Mix, mix, mix!”</i></span></span></label></li>
+        <li><label class="item"><input type="checkbox" id="a3"><span><span class="words">bite · chew · drink</span><span class="say"><i>“Big bite! Chew, chew. Now drink paani.”</i></span></span></label></li>
+        <li><label class="item"><input type="checkbox" id="a4"><span><span class="words">wash · wipe</span><span class="say"><i>“Wash hands. Wipe the plate.”</i></span></span></label></li>
+      </ul>
+    </div>
+
+    <div class="plate">
+      <h2>Taste it <span>taste &amp; smell</span></h2>
+      <ul>
+        <li><label class="item"><input type="checkbox" id="t1"><span><span class="words">sweet</span><span class="say"><i>“Kheer is sweet. Mmm, sweet!”</i></span></span></label></li>
+        <li><label class="item"><input type="checkbox" id="t2"><span><span class="words">salty · sour</span><span class="say"><i>“Namkeen is salty. Nimbu is sour!”</i></span></span></label></li>
+        <li><label class="item"><input type="checkbox" id="t3"><span><span class="words">spicy · yummy</span><span class="say"><i>“Oh, spicy! Paani chahiye?”</i></span></span></label></li>
+        <li><label class="item"><input type="checkbox" id="t4"><span><span class="words">smell</span><span class="say"><i>“Smell the ghee. Nice smell!”</i></span></span></label></li>
+      </ul>
+    </div>
+
+    <div class="plate">
+      <h2>See it <span>colours &amp; shapes</span></h2>
+      <ul>
+        <li><label class="item"><input type="checkbox" id="s1"><span><span class="words">yellow · green · white</span><span class="say"><i>“Yellow dal. Green sabzi. White chawal.”</i></span></span></label></li>
+        <li><label class="item"><input type="checkbox" id="s2"><span><span class="words">round</span><span class="say"><i>“Roti is round. Plate bhi round!”</i></span></span></label></li>
+        <li><label class="item"><input type="checkbox" id="s3"><span><span class="words">big / small</span><span class="say"><i>“Big piece or small piece?”</i></span></span></label></li>
+        <li><label class="item"><input type="checkbox" id="s4"><span><span class="words">long · little</span><span class="say"><i>“Long bhindi. Little matar.”</i></span></span></label></li>
+      </ul>
+    </div>
+
+    <div class="plate">
+      <h2>Ask for it <span>request words</span></h2>
+      <ul>
+        <li><label class="item"><input type="checkbox" id="r1"><span><span class="words">more</span><span class="say">Give a small piece, then wait: <i>“More?”</i></span></span></label></li>
+        <li><label class="item"><input type="checkbox" id="r2"><span><span class="words">finished / all gone</span><span class="say"><i>“Dal finished! All gone.”</i></span></span></label></li>
+        <li><label class="item"><input type="checkbox" id="r3"><span><span class="words">yes / no</span><span class="say"><i>“Roti chahiye? Yes or no?”</i></span></span></label></li>
+        <li><label class="item"><input type="checkbox" id="r4"><span><span class="words">help · open</span><span class="say">Hand over a closed tiffin. <i>“Open? Help?”</i></span></span></label></li>
+      </ul>
+    </div>
+
+    <div class="plate">
+      <h2>Count &amp; place it <span>concept words</span></h2>
+      <ul>
+        <li><label class="item"><input type="checkbox" id="c1"><span><span class="words">one · two · three</span><span class="say"><i>“One, two, three rotis!”</i></span></span></label></li>
+        <li><label class="item"><input type="checkbox" id="c2"><span><span class="words">full / empty</span><span class="say"><i>“Glass full. Now… empty!”</i></span></span></label></li>
+        <li><label class="item"><input type="checkbox" id="c3"><span><span class="words">in · on</span><span class="say"><i>“Dal in the bowl. Roti on the plate.”</i></span></span></label></li>
+        <li><label class="item"><input type="checkbox" id="c4"><span><span class="words">first · then</span><span class="say"><i>“First wash hands, then eat.”</i></span></span></label></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="tricks" aria-label="How to talk at lunch">
+    <h2>5 ways to say it so it sticks</h2>
+    <ol>
+      <li><span><strong>Say it 3 times, naturally.</strong> “Hot roti. Careful, hot! Blow, it’s hot.”</span></li>
+      <li><span><strong>Give two choices.</strong> “Roti or chawal?” Hold both up and wait.</span></li>
+      <li><span><strong>Add one word.</strong> Child says “roti”, you say “hot roti” or “more roti”.</span></li>
+      <li><span><strong>Talk about what they’re doing.</strong> “You’re dipping. Dip, dip!”</span></li>
+      <li><span><strong>Pause before you hand it over.</strong> Count to 5 in your head and let them try first.</span></li>
+    </ol>
+  </section>
+
+  <footer>
+    <span>Tip: one plate a day is enough. Praise every try, not just the right word.</span>
+    <span>Day 22 · Follow for <strong>Day 23: dinner tip</strong></span>
+  </footer>
+</main>
+
+<script>
+(function () {
+  var KEY = "lunch-checklist-v1";
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { saved = {}; }
+  document.querySelectorAll('label.item input').forEach(function (cb) {
+    if (saved[cb.id]) cb.checked = true;
+    cb.addEventListener('change', function () {
+      saved[cb.id] = cb.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+    });
+  });
+})();
+</script>
