@@ -1,0 +1,48 @@
+1
+00:00:00,020 --> 00:00:05,700
+Comment ka matlab hai bacche ki cheez pe apni baat bolna,
+jispe bacche pe koi dabaav nahi hota. Jaise,
+
+2
+00:00:05,700 --> 00:00:11,540
+"Ye gaadi laal hai, ye kitni tez chal rahi hai."
+Ismein bacche pe koi dabaav nahi diya humne ki "Ye kya hai?"
+
+3
+00:00:11,540 --> 00:00:18,040
+baccha sawaal soche pehle phir bole. Ismein sirf humne bacche ki cheez pe
+comment kiya, uski baat ki, aur isse bina dabaav ke
+
+4
+00:00:18,040 --> 00:00:24,540
+baccha ab aage usi cheez ko bolna start kar sakta hai.
+Woh baccha gaadi ko leke koi bhi cheez aage bol sakta hai,
+
+5
+00:00:24,540 --> 00:00:31,040
+"Haan, ye bahut tez chal rahi hai," "Maine isko slow kar diya,"
+"Main chalaunga ise."
+
+6
+00:00:31,040 --> 00:00:37,220
+So this is the first step, ki humein comment bacche ki baat pe karna hai,
+humein usse sawaal nahi poochhna.
+
+7
+00:00:37,220 --> 00:00:43,720
+Comment mein aap apne bacche ke shabd ko expand bhi kar sakte ho.
+Jaise ki woh ek shabd bol raha hai "gaadi",
+
+8
+00:00:43,720 --> 00:00:48,820
+toh aapne aage bola "laal gaadi",
+"fast ja rahi hai gaadi toh bahut", "car runs fast"
+
+9
+00:00:48,820 --> 00:00:55,080
+toh aap us cheez ko expand bhi kar sakte ho when you are commenting.
+Jab aap sawaal poochhte ho toh aap use expand nahi kar sakte,
+
+10
+00:00:55,080 --> 00:01:02,250
+kyunki sawaal ka jawaab toh ek shabd ya do shabd mein hi hoga.
