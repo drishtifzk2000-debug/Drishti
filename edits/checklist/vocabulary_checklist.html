@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vocabulary Checklist</title>
+<style>
+  @page { size: A4; margin: 0; }
+  :root {
+    --ink: #1a1a1a; --muted: #5b5652; --paper: #fffaf0; --cream: #f7eede;
+    --red: #b5121b; --red-soft: #fbe3e2; --yel: #ffd400; --green: #2e9e57; --line: #e6dccb;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 210mm; height: 297mm; overflow: hidden;
+    font-family: "Inter", "Noto Color Emoji", sans-serif; color: var(--ink); background: var(--paper);
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  header {
+    background: #141414; color: #fff; padding: 7.5mm 12mm 6mm; position: relative;
+  }
+  header .tag {
+    display: inline-block; background: var(--red); color: #fff; font-weight: 800; font-size: 9pt;
+    letter-spacing: .12em; padding: 1.2mm 3mm; border-radius: 1.5mm; transform: rotate(-2deg);
+  }
+  header h1 { margin: 3mm 0 1mm; font-size: 25pt; line-height: 1.05; font-weight: 900; letter-spacing: -.01em; }
+  header h1 span { color: var(--yel); }
+  header p { margin: 0; font-size: 10.5pt; color: #d9d4cc; }
+  header .badge {
+    position: absolute; right: 12mm; top: 10mm; width: 27mm; height: 27mm; border-radius: 50%;
+    background: var(--yel); color: #141414; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; font-weight: 900; transform: rotate(8deg); text-align: center; line-height: 1;
+  }
+  header .badge b { font-size: 17pt; } header .badge small { font-size: 7.5pt; font-weight: 800; margin-top: 1mm; }
+  main { padding: 5mm 12mm 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4mm 6mm; }
+  section { background: #fff; border: 0.4mm solid var(--line); border-radius: 3mm; padding: 3.4mm 4.5mm 2.4mm; }
+  section.wide { grid-column: 1 / -1; }
+  h2 {
+    margin: 0 0 2.5mm; font-size: 12pt; font-weight: 900; display: flex; align-items: center; gap: 2mm;
+  }
+  h2 .num {
+    background: var(--red); color: #fff; width: 6.5mm; height: 6.5mm; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 9pt;
+  }
+  h2 em { font-style: normal; color: var(--muted); font-weight: 700; font-size: 9pt; margin-left: auto; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { display: grid; grid-template-columns: 5mm 1fr; gap: 2.5mm; padding: 1.25mm 0; border-top: 0.3mm dashed var(--line); font-size: 9.6pt; line-height: 1.3; }
+  li:first-child { border-top: 0; }
+  .box { width: 4.4mm; height: 4.4mm; border: 0.5mm solid var(--ink); border-radius: 1mm; margin-top: .4mm; }
+  li b { font-weight: 800; }
+  .ex { display: block; color: var(--muted); font-size: 8.8pt; margin-top: .5mm; }
+  .ex q { color: var(--red); font-weight: 700; quotes: "“" "”"; }
+  .avoid li .box { border-color: var(--red); }
+  .avoid { background: var(--red-soft); border-color: #f2c2bf; }
+  .tracker table { width: 100%; border-collapse: collapse; font-size: 9pt; table-layout: fixed; }
+  .tracker th { font-weight: 800; padding: 1.2mm 0; color: var(--muted); }
+  .tracker th:first-child { width: 42mm; }
+  .tracker td { border: 0.4mm solid var(--line); height: 6mm; text-align: center; }
+  .tracker td.lbl { text-align: left; padding-left: 2mm; font-weight: 700; width: 38mm; background: var(--cream); }
+  .words { margin-top: 2.2mm; font-size: 9.5pt; font-weight: 800; }
+  .words div { border-bottom: 0.4mm solid var(--line); height: 6mm; }
+  .flag {
+    grid-column: 1 / -1; background: #141414; color: #fff; border-radius: 3mm; padding: 3mm 4.5mm;
+    font-size: 9pt; line-height: 1.35; display: flex; gap: 3mm; align-items: center;
+  }
+  .flag b { color: var(--yel); }
+  footer {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 13mm; padding: 0 12mm; display: flex;
+    align-items: center; justify-content: space-between; font-size: 9.5pt; font-weight: 800;
+    border-top: 1mm solid var(--yel); background: var(--cream);
+  }
+  footer span { color: var(--red); }
+</style>
+</head>
+<body>
+<header>
+  <div class="tag">SPEECH TIPS FOR PARENTS</div>
+  <h1>Bacche Ki <span>Vocabulary</span><br>Badhaye: Daily Checklist ✅</h1>
+  <p>Ages 1–5 &nbsp;•&nbsp; 10–15 minutes a day &nbsp;•&nbsp; Tick what you did today</p>
+  <div class="badge"><b>18</b><small>SIMPLE<br>TIPS</small></div>
+</header>
+
+<main>
+  <section>
+    <h2><span class="num">1</span> Baat Kaise Karein <em>How to talk</em></h2>
+    <ul>
+      <li><div class="box"></div><div><b>Comment more, ask less</b><span class="ex"><q>Ye gaadi laal hai!</q> instead of <q>Ye kya hai?</q></span></div></li>
+      <li><div class="box"></div><div><b>Expand their word</b> by 1–2 words<span class="ex"><q>Gaadi</q> → <q>Laal gaadi</q> → <q>Laal gaadi fast hai!</q></span></div></li>
+      <li><div class="box"></div><div><b>Give 2 choices</b><span class="ex"><q>Paani ya doodh?</q> &nbsp;<q>Ball ya car?</q></span></div></li>
+      <li><div class="box"></div><div><b>Ask 1 open-ended question</b><span class="ex"><q>Aaj park mein kya-kya kiya?</q></span></div></li>
+      <li><div class="box"></div><div><b>Wait 5 seconds</b> after you speak<span class="ex">Give them time to think and answer</span></div></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="num">2</span> Daily Routine <em>Everyday moments</em></h2>
+    <ul>
+      <li><div class="box"></div><div><b>Mealtime talk</b>: tell them about their day<span class="ex"><q>You played on the swing today!</q></span></div></li>
+      <li><div class="box"></div><div><b>Name things</b> during bath, dressing, cooking<span class="ex"><q>Shirt pehno… blue shirt!</q></span></div></li>
+      <li><div class="box"></div><div><b>Say what they’re doing</b> as they do it<span class="ex"><q>Tum block upar rakh rahe ho!</q></span></div></li>
+      <li><div class="box"></div><div><b>Teach 1 new word</b> today<span class="ex">big/small, hot/cold, fast/slow, soft/hard</span></div></li>
+      <li><div class="box"></div><div><b>Repeat the same words</b> many times<span class="ex">Repetition helps new words stick</span></div></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="num">3</span> Play &amp; Books <em>Fun time</em></h2>
+    <ul>
+      <li><div class="box"></div><div><b>10 min floor play</b>: follow their lead<span class="ex">Play with what <i>they</i> pick, and talk about it</span></div></li>
+      <li><div class="box"></div><div><b>Picture book</b>: point &amp; name<span class="ex"><q>Dekho, billi! Billi so rahi hai.</q></span></div></li>
+      <li><div class="box"></div><div><b>Sing 1 rhyme</b> with actions<span class="ex">Pause before the last word and let them fill it in</span></div></li>
+      <li><div class="box"></div><div><b>Pretend play</b><span class="ex">Kitchen set, doll, toy phone: <q>Hello! Kaun bol raha hai?</q></span></div></li>
+    </ul>
+  </section>
+
+  <section class="avoid">
+    <h2><span class="num">4</span> Avoid <em>Common mistakes</em></h2>
+    <ul>
+      <li><div class="box"></div><div><b>No screens</b> during meals &amp; talk time</div></li>
+      <li><div class="box"></div><div><b>Don’t quiz</b> with too many questions<span class="ex">Baccha exam nahi de raha 😊</span></div></li>
+      <li><div class="box"></div><div><b>Don’t correct harshly</b>; repeat it the right way<span class="ex">Child: <q>Dodo!</q> → You: <q>Haan, doggy!</q></span></div></li>
+      <li><div class="box"></div><div><b>Celebrate every try</b>: a word, a nod, a point</div></li>
+    </ul>
+  </section>
+
+  <section class="wide tracker">
+    <h2><span class="num">5</span> My Week <em>Tick each day you practised</em></h2>
+    <table>
+      <tr><th></th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th></tr>
+      <tr><td class="lbl">Talk (comments)</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="lbl">Routine (meals, bath)</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="lbl">Play &amp; books</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    </table>
+    <div class="words">⭐ New words my child said this week:<div></div></div>
+  </section>
+
+  <div class="flag">⚠️ <div><b>When to see a speech therapist:</b> no single words by about 16 months, no 2-word phrases (like <q>more milk</q>) by 24 months, or any loss of words they used to say. Early help works best.</div></div>
+</main>
+
+<footer><div>Sawaal kam, <span>comment zyada</span> 🗣️</div><div>Follow for daily speech tips: Drishti</div></footer>
+</body>
+</html>
