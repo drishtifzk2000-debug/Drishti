@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Screen Off, Baat On — Checklist</title>
+<style>
+  @page { size: A4; margin: 0; }
+  :root {
+    --ink: #1c1828; --muted: #5b5468; --yel: #ffd640; --yel-soft: #fff4c7;
+    --pur: #7a5ac8; --pur-soft: #efe9fb; --red: #e23640; --green: #3fae72; --line: #e6e1ee;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #fff; }
+  body { font-family: "Inter", "Inter Display", Arial, sans-serif; color: var(--ink); }
+  .page { width: 210mm; height: 297mm; padding: 13mm 13mm 10mm; display: flex; flex-direction: column; gap: 4.2mm; overflow: hidden; }
+
+  header { display: flex; justify-content: space-between; align-items: flex-start; gap: 6mm; }
+  .tag { display: inline-block; background: var(--pur); color: #fff; font-weight: 800; font-size: 9pt; letter-spacing: .08em; padding: 1.4mm 3.2mm; border-radius: 99px; }
+  h1 { font-family: "Inter Display", "Inter", sans-serif; font-weight: 900; font-size: 31pt; line-height: 1.02; margin-top: 2.6mm; letter-spacing: -.01em; }
+  h1 .off { color: var(--red); } h1 .on { color: var(--pur); }
+  .sub { font-size: 11.5pt; color: var(--muted); margin-top: 2mm; font-weight: 500; }
+  .myth { background: var(--yel); border-radius: 5mm; padding: 4mm 5mm; width: 62mm; flex: none; transform: rotate(1.5deg); box-shadow: 0 2mm 5mm rgba(0,0,0,.08); }
+  .myth b { display: block; font-size: 8.5pt; letter-spacing: .1em; color: #8a5a00; }
+  .myth p { font-weight: 800; font-size: 11.5pt; line-height: 1.3; margin-top: 1.2mm; }
+  .myth p s { text-decoration-thickness: 2px; text-decoration-color: var(--red); color: #6b5a2b; font-weight: 600; }
+
+  .why { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+  .why div { border-radius: 4mm; padding: 3mm 4mm; font-size: 10.5pt; font-weight: 700; display: flex; gap: 2.5mm; align-items: center; }
+  .why .bad { background: #fdecee; } .why .good { background: #e7f6ee; }
+  .why i { font-style: normal; width: 7mm; height: 7mm; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 900; flex: none; font-size: 10pt; }
+  .bad i { background: var(--red); } .good i { background: var(--green); }
+
+  h2 { font-size: 12.5pt; font-weight: 900; letter-spacing: .02em; display: flex; align-items: center; gap: 2.5mm; }
+  h2 span { color: var(--pur); }
+  .tips { display: grid; grid-template-columns: 1fr 1fr; gap: 2.6mm 4mm; margin-top: 2mm; }
+  .tip { display: flex; gap: 2.8mm; border: 1.2px solid var(--line); border-radius: 3.5mm; padding: 2.8mm 3.2mm; break-inside: avoid; }
+  .box { width: 5.4mm; height: 5.4mm; border: 2px solid var(--pur); border-radius: 1.4mm; flex: none; margin-top: .4mm; }
+  .tip h3 { font-size: 10.4pt; font-weight: 800; line-height: 1.25; }
+  .tip h3 em { font-style: normal; color: var(--muted); font-weight: 700; font-size: 8.6pt; margin-right: 1mm; }
+  .tip p { font-size: 9pt; color: var(--muted); line-height: 1.35; margin-top: .8mm; }
+  .tip p q { color: var(--ink); font-weight: 600; quotes: "“" "”"; }
+
+  .row { display: grid; grid-template-columns: 1.05fr 1fr; gap: 4mm; }
+  .card { border-radius: 4mm; padding: 3.4mm 4mm; }
+  .guide { background: var(--pur-soft); }
+  .guide h4, .tracker h4, .flag h4 { font-size: 9pt; letter-spacing: .08em; font-weight: 900; color: var(--pur); }
+  .guide ul { list-style: none; margin-top: 1.6mm; }
+  .guide li { font-size: 9.6pt; font-weight: 600; padding: .9mm 0; display: flex; justify-content: space-between; gap: 3mm; border-bottom: 1px dashed #d7cdee; }
+  .guide li:last-child { border-bottom: 0; }
+  .guide li b { color: var(--ink); font-weight: 800; white-space: nowrap; }
+  .guide small { display: block; font-size: 7.6pt; color: var(--muted); margin-top: 1.2mm; }
+
+  .tracker { border: 1.2px solid var(--line); }
+  table { width: 100%; border-collapse: collapse; margin-top: 1.6mm; font-size: 8.6pt; }
+  th { font-weight: 800; color: var(--muted); padding: .8mm 0; font-size: 8pt; }
+  td { padding: .9mm 0; text-align: center; }
+  td:first-child { text-align: left; font-weight: 700; white-space: nowrap; padding-right: 1.5mm; }
+  td .c { display: inline-block; width: 4.4mm; height: 4.4mm; border: 1.6px solid #b9aed0; border-radius: 1.1mm; }
+
+  .flag { background: var(--yel-soft); display: flex; gap: 4mm; align-items: center; }
+  .flag p { font-size: 9.4pt; line-height: 1.4; font-weight: 500; }
+  .flag p b { font-weight: 800; }
+
+  footer { margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 2px solid var(--ink); padding-top: 3mm; }
+  footer .me { font-weight: 900; font-size: 11pt; }
+  footer .me span { display: block; font-weight: 600; font-size: 8.6pt; color: var(--muted); margin-top: .5mm; }
+  footer .note { font-size: 8pt; color: var(--muted); text-align: right; max-width: 92mm; line-height: 1.35; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div>
+      <span class="tag">FREE CHECKLIST · DIN 30</span>
+      <h1>Screen <span class="off">OFF</span>,<br>Baat <span class="on">ON</span></h1>
+      <p class="sub">10 tips — bachche ko bolna screen se nahi, <b>aapse baat karke</b> aata hai</p>
+    </div>
+    <div class="myth">
+      <b>SABSE BADA MYTH</b>
+      <p><s>"Screen se bachcha bolna seekhta hai"</s><br>Screen pe bachcha sirf sunta hai — bolta nahi.</p>
+    </div>
+  </header>
+
+  <div class="why">
+    <div class="bad"><i>✕</i>Tab / phone de kar baitha dena = passive sunna</div>
+    <div class="good"><i>✓</i>Saamne koi baat kare = active participation → bolna</div>
+  </div>
+
+  <section>
+    <h2><span>✔</span> 10 TIPS — har roz tick karo</h2>
+    <div class="tips">
+      <div class="tip"><div class="box"></div><div><h3><em>01</em>Khana khate time — screen OFF</h3><p>Har cheez ka naam lo: <q>roti</q>, <q>dal</q>, <q>garam!</q></p></div></div>
+      <div class="tip"><div class="box"></div><div><h3><em>02</em>Khelte time — screen OFF</h3><p>Saath baith ke khelo. Aap hi bachche ka sabse accha "toy" ho.</p></div></div>
+      <div class="tip"><div class="box"></div><div><h3><em>03</em>Commentary karo</h3><p>Jo bachcha kar raha hai wahi bolo: <q>Ball gayi! Ball roll!</q></p></div></div>
+      <div class="tip"><div class="box"></div><div><h3><em>04</em>"Bolo bolo" mat kaho</h3><p><q>Ye kya hai? Bolo!</q> ki jagah word khud bolo — pressure nahi.</p></div></div>
+      <div class="tip"><div class="box"></div><div><h3><em>05</em>Repeat + thoda badhao</h3><p>Bachcha: <q>Pani</q> → Aap: <q>Haan, pani chahiye.</q></p></div></div>
+      <div class="tip"><div class="box"></div><div><h3><em>06</em>5 second ruko</h3><p>Bolne ke baad wait karo — chup rehna hi mauka hai.</p></div></div>
+      <div class="tip"><div class="box"></div><div><h3><em>07</em>2 choices do</h3><p><q>Roti ya chawal?</q> — dono dikhao, aur wait karo.</p></div></div>
+      <div class="tip"><div class="box"></div><div><h3><em>08</em>Gaana gaao, beech mein ruko</h3><p><q>Twinkle twinkle little…</q> — bachcha poora kare.</p></div></div>
+      <div class="tip"><div class="box"></div><div><h3><em>09</em>Screen ki jagah "talk box"</h3><p>Bubbles, ball, gaadi, picture book — ek dabba ready rakho.</p></div></div>
+      <div class="tip"><div class="box"></div><div><h3><em>10</em>Screen deni hi pade? Saath dekho</h3><p>Jo dikh raha hai uske baare mein baat karo. Sone se 1 ghanta pehle OFF.</p></div></div>
+    </div>
+  </section>
+
+  <div class="row">
+    <div class="card guide">
+      <h4>SCREEN TIME — KITNA?</h4>
+      <ul>
+        <li>1 saal se chhote <b>Bilkul nahi</b></li>
+        <li>1 – 2 saal <b>Recommended nahi</b></li>
+        <li>2 – 5 saal <b>1 ghante se kam</b></li>
+      </ul>
+      <small>Source: WHO guidelines (2019). Video call pe family se baat — theek hai.</small>
+    </div>
+    <div class="card tracker">
+      <h4>MERA 7-DIN TRACKER</h4>
+      <table>
+        <tr><th></th><th>M</th><th>T</th><th>W</th><th>T</th><th>F</th><th>S</th><th>S</th></tr>
+        <tr><td>Khana — screen off</td><td><span class="c"></span></td><td><span class="c"></span></td><td><span class="c"></span></td><td><span class="c"></span></td><td><span class="c"></span></td><td><span class="c"></span></td><td><span class="c"></span></td></tr>
+        <tr><td>Khel — screen off</td><td><span class="c"></span></td><td><span class="c"></span></td><td><span class="c"></span></td><td><span class="c"></span></td><td><span class="c"></span></td><td><span class="c"></span></td><td><span class="c"></span></td></tr>
+        <tr><td>15 min baat-time</td><td><span class="c"></span></td><td><span class="c"></span></td><td><span class="c"></span></td><td><span class="c"></span></td><td><span class="c"></span></td><td><span class="c"></span></td><td><span class="c"></span></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="card flag">
+    <div>
+      <h4>KAB SPEECH THERAPIST SE MILEIN?</h4>
+      <p>2 saal tak <b>2 words jod ke nahi bolta</b> (jaise "mumma aao"), naam pukaarne pe <b>response nahi deta</b>, ya pehle bolta tha aur <b>ab words kam ho gaye</b> — toh wait mat karo, assessment karwao.</p>
+    </div>
+  </div>
+
+  <footer>
+    <div class="me">Drishti Narang<span>Speech Therapist for Kids · Hinglish tips for parents</span></div>
+    <div class="note">Ye general tips hain — har bachcha alag hai. Personal plan ke liye mujhe Instagram pe DM karo: <b>"SESSION"</b></div>
+  </footer>
+
+</div>
+</body>
+</html>
