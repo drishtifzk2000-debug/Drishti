@@ -1,0 +1,49 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Cap,Inter Black,74,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,6,3,2,80,80,360,1
+Style: Hook,Inter Black,190,&H0000E5FF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,2,0,1,9,5,8,40,40,170,1
+Style: Pill,Inter ExtraBold,62,&H00FFFFFF,&H00FFFFFF,&H006A4BFF,&H006A4BFF,0,0,0,0,100,100,0,0,3,16,0,5,60,60,0,1
+Style: Badge,Inter ExtraBold,40,&H00FFFFFF,&H00FFFFFF,&H006A4BFF,&H006A4BFF,0,0,0,0,100,100,1,0,3,12,0,7,60,60,150,1
+Style: Big,Inter Black,190,&H0000E5FF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,4,0,1,10,6,2,40,40,330,1
+Style: Tip,Inter ExtraBold,56,&H00FFFFFF,&H00FFFFFF,&H006A4BFF,&H006A4BFF,0,0,0,0,100,100,0,0,3,18,0,8,60,60,230,1
+Style: CTA,Inter Black,92,&H00000000,&H00FFFFFF,&H0000E5FF,&H0000E5FF,0,0,0,0,100,100,1,0,3,22,0,8,60,60,210,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 1,0:00:00.00,0:00:00.71,Cap,,0,0,0,,{\fscx80\fscy80\t(0,110,\fscx106\fscy106)\t(110,190,\fscx100\fscy100)}It's {\c&H0000E5FF&}Day 31{\c&H00FFFFFF&},
+Dialogue: 1,0:00:00.71,0:00:01.72,Cap,,0,0,0,,{\fscx80\fscy80\t(0,110,\fscx106\fscy106)\t(110,190,\fscx100\fscy100)}aur aaj ek chhoti
+Dialogue: 1,0:00:01.72,0:00:02.78,Cap,,0,0,0,,{\fscx80\fscy80\t(0,110,\fscx106\fscy106)\t(110,190,\fscx100\fscy100)}si {\c&H0000E5FF&}picture book{\c&H00FFFFFF&} se
+Dialogue: 1,0:00:02.78,0:00:04.20,Cap,,0,0,0,,{\fscx80\fscy80\t(0,110,\fscx106\fscy106)\t(110,190,\fscx100\fscy100)}bachche ko {\c&H0000E5FF&}bolna{\c&H00FFFFFF&} sikhao.
+Dialogue: 1,0:00:04.20,0:00:05.89,Cap,,0,0,0,,{\fscx80\fscy80\t(0,110,\fscx106\fscy106)\t(110,190,\fscx100\fscy100)}Kitaab padhne ki zaroorat
+Dialogue: 1,0:00:05.89,0:00:06.50,Cap,,0,0,0,,{\fscx80\fscy80\t(0,110,\fscx106\fscy106)\t(110,190,\fscx100\fscy100)}nahi hai.
+Dialogue: 1,0:00:06.50,0:00:07.85,Cap,,0,0,0,,{\fscx80\fscy80\t(0,110,\fscx106\fscy106)\t(110,190,\fscx100\fscy100)}Bas picture pe {\c&H0000E5FF&}click{\c&H00FFFFFF&}
+Dialogue: 1,0:00:07.85,0:00:08.80,Cap,,0,0,0,,{\fscx80\fscy80\t(0,110,\fscx106\fscy106)\t(110,190,\fscx100\fscy100)}karo aur bolo—
+Dialogue: 1,0:00:11.50,0:00:12.87,Cap,,0,0,0,,{\fscx80\fscy80\t(0,110,\fscx106\fscy106)\t(110,190,\fscx100\fscy100)}"Ye {\c&H0000E5FF&}aaloo{\c&H00FFFFFF&} hai.
+Dialogue: 1,0:00:12.87,0:00:15.50,Cap,,0,0,0,,{\fscx80\fscy80\t(0,110,\fscx106\fscy106)\t(110,190,\fscx100\fscy100)}Aaj humne {\c&H0000E5FF&}aaloo{\c&H00FFFFFF&} khaya tha."
+Dialogue: 1,0:00:15.50,0:00:16.94,Cap,,0,0,0,,{\fscx80\fscy80\t(0,110,\fscx106\fscy106)\t(110,190,\fscx100\fscy100)}{\c&H0000E5FF&}Page{\c&H00FFFFFF&} palatne ki koshish
+Dialogue: 1,0:00:16.94,0:00:17.50,Cap,,0,0,0,,{\fscx80\fscy80\t(0,110,\fscx106\fscy106)\t(110,190,\fscx100\fscy100)}{\c&H0000E5FF&}mat{\c&H00FFFFFF&} karo.
+Dialogue: 1,0:00:17.50,0:00:18.81,Cap,,0,0,0,,{\fscx80\fscy80\t(0,110,\fscx106\fscy106)\t(110,190,\fscx100\fscy100)}Bachche ko {\c&H0000E5FF&}bolne{\c&H00FFFFFF&} ka
+Dialogue: 1,0:00:18.81,0:00:20.40,Cap,,0,0,0,,{\fscx80\fscy80\t(0,110,\fscx106\fscy106)\t(110,190,\fscx100\fscy100)}{\c&H0000E5FF&}mauka{\c&H00FFFFFF&} do aur {\c&H0000E5FF&}wait{\c&H00FFFFFF&} karo.
+Dialogue: 1,0:00:20.40,0:00:21.80,Cap,,0,0,0,,{\fscx80\fscy80\t(0,110,\fscx106\fscy106)\t(110,190,\fscx100\fscy100)}Bachcha {\c&H0000E5FF&}ishaara{\c&H00FFFFFF&} kare toh
+Dialogue: 1,0:00:21.80,0:00:22.74,Cap,,0,0,0,,{\fscx80\fscy80\t(0,110,\fscx106\fscy106)\t(110,190,\fscx100\fscy100)}{\c&H0000E5FF&}khush{\c&H00FFFFFF&} ho jao aur
+Dialogue: 1,0:00:22.74,0:00:24.20,Cap,,0,0,0,,{\fscx80\fscy80\t(0,110,\fscx106\fscy106)\t(110,190,\fscx100\fscy100)}usi cheez ko {\c&H0000E5FF&}repeat{\c&H00FFFFFF&} karo.
+Dialogue: 1,0:00:24.20,0:00:25.31,Cap,,0,0,0,,{\fscx80\fscy80\t(0,110,\fscx106\fscy106)\t(110,190,\fscx100\fscy100)}Aaj {\c&H0000E5FF&}5 minutes{\c&H00FFFFFF&} ise
+Dialogue: 1,0:00:25.31,0:00:26.35,Cap,,0,0,0,,{\fscx80\fscy80\t(0,110,\fscx106\fscy106)\t(110,190,\fscx100\fscy100)}try karo aur kal
+Dialogue: 1,0:00:26.35,0:00:27.46,Cap,,0,0,0,,{\fscx80\fscy80\t(0,110,\fscx106\fscy106)\t(110,190,\fscx100\fscy100)}{\c&H0000E5FF&}lunch tip{\c&H00FFFFFF&} ke liye
+Dialogue: 1,0:00:27.46,0:00:28.90,Cap,,0,0,0,,{\fscx80\fscy80\t(0,110,\fscx106\fscy106)\t(110,190,\fscx100\fscy100)}mujhe {\c&H0000E5FF&}follow{\c&H00FFFFFF&} kar lena.
+Dialogue: 3,0:00:00.00,0:00:04.20,Hook,,0,0,0,,{\fad(0,250)\fscx40\fscy40\t(0,180,\fscx112\fscy112)\t(180,300,\fscx100\fscy100)}DAY 31
+Dialogue: 3,0:00:00.35,0:00:04.20,Pill,,0,0,0,,{\fad(200,250)\move(540,560,540,520,0,250)}Picture Book se\NBolna Sikhao
+Dialogue: 2,0:00:04.20,0:00:28.90,Badge,,0,0,0,,{\fad(300,300)}DAY 31
+Dialogue: 4,0:00:08.80,0:00:11.50,Big,,0,0,0,,{\fad(0,200)\fscx30\fscy30\t(0,150,\fscx118\fscy118)\t(150,260,\fscx100\fscy100)\t(900,1100,\frz-4)\t(1100,1300,\frz4)\t(1300,1450,\frz0)}AALOO!
+Dialogue: 3,0:00:15.50,0:00:17.50,Tip,,0,0,0,,{\fad(150,150)\fscx85\fscy85\t(0,150,\fscx100\fscy100)}TIP 1  ·  Page mat palto
+Dialogue: 3,0:00:17.50,0:00:20.40,Tip,,0,0,0,,{\fad(150,150)\fscx85\fscy85\t(0,150,\fscx100\fscy100)}TIP 2  ·  Wait karo
+Dialogue: 3,0:00:20.40,0:00:24.20,Tip,,0,0,0,,{\fad(150,150)\fscx85\fscy85\t(0,150,\fscx100\fscy100)}TIP 3  ·  Ishaara = Repeat
+Dialogue: 3,0:00:24.20,0:00:25.80,Tip,,0,0,0,,{\fad(150,150)}Sirf 5 minutes roz
+Dialogue: 3,0:00:25.80,0:00:28.90,CTA,,0,0,0,,{\fad(200,0)\fscx60\fscy60\t(0,180,\fscx108\fscy108)\t(180,300,\fscx100\fscy100)\t(800,1100,\fscx106\fscy106)\t(1100,1400,\fscx100\fscy100)\t(1700,2000,\fscx106\fscy106)\t(2000,2300,\fscx100\fscy100)}FOLLOW KARO\N{\fs52}Kal: Lunch Tip
