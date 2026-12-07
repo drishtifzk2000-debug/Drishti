@@ -463,14 +463,18 @@ for _ in range(170):
     sx, sy = int(rng.uniform(0, W)), int(rng.uniform(0, H))
     rad, br = rng.uniform(0.8, 2.4), rng.uniform(80, 230)
     cv2.circle(bg, (sx, sy), int(round(rad)), (br, br * .95, br * .8), -1, lineType=cv2.LINE_AA)
-fp, fm = person_layer(face_h=300, face_cx=790, face_top=420)
-rim = cv2.GaussianBlur(fm[..., 0], (0, 0), 20)[..., None] * (1 - fm)
-bg += rim * np.array([120, 230, 210]) * 0.35
-comp = bg * (1 - fm) + fp * fm
+COVER_PHOTO = False   # user asked for the cover without her photo
+if COVER_PHOTO:
+    fp, fm = person_layer(face_h=300, face_cx=790, face_top=420)
+    rim = cv2.GaussianBlur(fm[..., 0], (0, 0), 20)[..., None] * (1 - fm)
+    bg += rim * np.array([120, 230, 210]) * 0.35
+    comp = bg * (1 - fm) + fp * fm
+else:
+    comp = bg
 img = Image.fromarray(np.clip(comp, 0, 255).astype(np.uint8)).convert("RGBA")
 d = ImageDraw.Draw(img)
 # a few 4-point sparkles
-for (sx, sy, sz) in ((1040, 330, 16), (520, 250, 12), (40, 960, 12), (600, 700, 10), (1010, 1040, 22)):
+for (sx, sy, sz) in ((1040, 330, 16), (520, 250, 12), (30, 1012, 10), (600, 700, 10), (1010, 1040, 22)):
     d.polygon([(sx, sy - sz), (sx + sz * .22, sy - sz * .22), (sx + sz, sy), (sx + sz * .22, sy + sz * .22),
                (sx, sy + sz), (sx - sz * .22, sy + sz * .22), (sx - sz, sy), (sx - sz * .22, sy - sz * .22)],
               fill=(255, 245, 215))
@@ -512,8 +516,18 @@ mmi = illus.mom(spoon_out=True, mouth="talk")
 kdi = illus.high_chair_kid(hold="none", mouth="open")
 scn = Image.new("RGBA", (980, 700), (0, 0, 0, 0))
 scn.alpha_composite(mmi, (0, 60)); scn.alpha_composite(kdi, (360, 0))
-scn = scn.resize((int(scn.width * .34), int(scn.height * .34)), Image.LANCZOS)
-paste_sh(img, scn, (60, 1036 - scn.height), blur=16, op=150)
+if COVER_PHOTO:
+    scn = scn.resize((int(scn.width * .34), int(scn.height * .34)), Image.LANCZOS)
+    scx = 60
+else:
+    scn = scn.resize((int(scn.width * .6), int(scn.height * .6)), Image.LANCZOS)
+    scx = W - scn.width - 10
+paste_sh(img, scn, (scx, 1036 - scn.height), blur=16, op=150)
+if not COVER_PHOTO:
+    d = ImageDraw.Draw(img)
+    d.text((54, 850), "Swipe for", font=F("kalam", 56), fill=(150, 235, 222))
+    d.text((54, 916), "3 easy lines", font=F("kalam", 56), fill=(150, 235, 222))
+    img.alpha_composite(arrow_right(70, YELLOW), (54 + int(F("kalam", 56).getlength("3 easy lines")) + 14, 924))
 
 # bottom band: SPEECH THERAPIST / DRISHTI
 band_y = 1040
