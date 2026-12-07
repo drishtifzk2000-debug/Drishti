@@ -286,7 +286,7 @@ for i in range(n):
 d.text((W - 118, H - 62), "swipe", font=F("pop_sb", 28), fill=WHITE, anchor="rm")
 img.alpha_composite(arrow_right(44, WHITE), (W - 106, H - 84))
 d.text((60, H - 62), "with Drishti", font=F("kalam", 36), fill=(150, 235, 222), anchor="lm")
-slides.append(save(img, 0, "cover"))
+slides.append(save(img, 0, "cover_hinglish"))   # earlier cover, kept as an alternative
 
 # ---------------------------------------------------------------- 2 challenge intro
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -414,6 +414,122 @@ sd.text((TW // 2, 104), "jo bachche ke saath talk badhana chahta hai", font=F("p
 paste_sh(img, shr, (LM, 590), blur=14, op=160)
 print("last slide: share card ends 740, face top 780")
 slides.append(save(img, 6, "follow_share"))
+
+# ---------------------------------------------------------------- 1 cover (English, bold thumbnail style)
+def person_layer(face_h, face_cx, face_top):
+    s_ = face_h / FACE[3]
+    pw, ph = int(src.width * s_), int(src.height * s_)
+    p = np.asarray(src.resize((pw, ph), Image.LANCZOS)).astype(np.float32)
+    p = 255 * (np.clip(p * np.array([1.04, 1.0, 0.95]), 0, 255) / 255) ** 0.93
+    mk = cv2.resize(MASK, (pw, ph))
+    mk = cv2.erode(np.clip((mk - 0.35) / 0.65, 0, 1), np.ones((5, 5), np.uint8))   # no dark fringe
+    ramp = np.clip(np.arange(pw) / 70, 0, 1) ** 1.5                                  # photo's own left edge
+    mk *= ramp[None, :]
+    ox = int(face_cx - (FACE[0] + FACE[2] / 2) * s_); oy = int(face_top - FACE[1] * s_)
+    fp = np.zeros((H, W, 3), np.float32); fm = np.zeros((H, W), np.float32)
+    x0, y0, x1, y1 = max(ox, 0), max(oy, 0), min(ox + pw, W), min(oy + ph, H)
+    fp[y0:y1, x0:x1] = p[y0 - oy:y1 - oy, x0 - ox:x1 - ox]
+    fm[y0:y1, x0:x1] = mk[y0 - oy:y1 - oy, x0 - ox:x1 - ox]
+    return fp, cv2.GaussianBlur(fm, (0, 0), 1.5)[..., None]
+
+def italic(layer, k=0.2):
+    w_, h_ = layer.size
+    ext = int(h_ * k)
+    return layer.transform((w_ + ext, h_), Image.AFFINE, (1, k, -ext, 0, 1, 0), resample=Image.BICUBIC)
+
+def text_layer(txt, font, fill, stroke=0, stroke_fill=INK, pad_=20):
+    l_, t_, r_, b_ = font.getbbox(txt, stroke_width=stroke)
+    im_ = Image.new("RGBA", (r_ - l_ + 2 * pad_, b_ - t_ + 2 * pad_), (0, 0, 0, 0))
+    ImageDraw.Draw(im_).text((pad_ - l_, pad_ - t_), txt, font=font, fill=fill, stroke_width=stroke, stroke_fill=stroke_fill)
+    return im_
+
+def fit_font(name, txt, maxw, start):
+    sz = start
+    while F(name, sz).getlength(txt) > maxw: sz -= 2
+    return F(name, sz)
+
+yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+bg = np.zeros((H, W, 3), np.float32)
+t_ = yy / H
+bg += (np.array([12, 46, 42]) * (1 - t_)[..., None] + np.array([6, 20, 22]) * t_[..., None])
+r = np.sqrt(((xx - 760) / 520) ** 2 + ((yy - 560) / 560) ** 2)
+bg += (np.clip(1 - r, 0, 1) ** 2)[..., None] * np.array([40, 120, 105]) * 0.6
+# light flare top-right
+r2 = np.sqrt(((xx - 1000) / 260) ** 2 + ((yy - 40) / 200) ** 2)
+bg += (np.clip(1 - r2, 0, 1) ** 2.2)[..., None] * np.array([255, 235, 190]) * 0.55
+# stars
+rng = np.random.default_rng(11)
+for _ in range(170):
+    sx, sy = int(rng.uniform(0, W)), int(rng.uniform(0, H))
+    rad, br = rng.uniform(0.8, 2.4), rng.uniform(80, 230)
+    cv2.circle(bg, (sx, sy), int(round(rad)), (br, br * .95, br * .8), -1, lineType=cv2.LINE_AA)
+fp, fm = person_layer(face_h=300, face_cx=790, face_top=420)
+rim = cv2.GaussianBlur(fm[..., 0], (0, 0), 20)[..., None] * (1 - fm)
+bg += rim * np.array([120, 230, 210]) * 0.35
+comp = bg * (1 - fm) + fp * fm
+img = Image.fromarray(np.clip(comp, 0, 255).astype(np.uint8)).convert("RGBA")
+d = ImageDraw.Draw(img)
+# a few 4-point sparkles
+for (sx, sy, sz) in ((1040, 330, 16), (520, 250, 12), (40, 960, 12), (600, 700, 10), (1010, 1040, 22)):
+    d.polygon([(sx, sy - sz), (sx + sz * .22, sy - sz * .22), (sx + sz, sy), (sx + sz * .22, sy + sz * .22),
+               (sx, sy + sz), (sx - sz * .22, sy + sz * .22), (sx - sz, sy), (sx - sz * .22, sy - sz * .22)],
+              fill=(255, 245, 215))
+
+# DAY 1 sticker (white slanted tab, yellow outlined italic text)
+tab = Image.new("RGBA", (470, 170), (0, 0, 0, 0))
+ImageDraw.Draw(tab).polygon([(0, 0), (470, 0), (430, 170), (0, 170)], fill=WHITE + (255,))
+dl = italic(text_layer("DAY 1", F("pop_xb", 130), YELLOW, stroke=6), 0.22)
+tab.alpha_composite(dl, (24, (170 - dl.height) // 2 + 4))
+paste_sh(img, tab, (0, 30), blur=12, op=160)
+
+# series pill
+pf = F("pop_xb", 32)
+ptxt = "100-DAY PARENT TALK CHALLENGE"
+pw_ = int(pf.getlength(ptxt)) + 120
+pl = Image.new("RGBA", (pw_, 70), (0, 0, 0, 0)); pd = ImageDraw.Draw(pl)
+pd.rounded_rectangle([0, 0, pw_ - 1, 69], 35, fill=YELLOW + (255,), outline=(255, 240, 180, 255), width=3)
+pd.rounded_rectangle([28, 18, 66, 46], 8, fill=INK)
+pd.polygon([(34, 44), (46, 44), (32, 56)], fill=INK)
+for k_ in range(3): pd.ellipse([36 + k_ * 10, 29, 42 + k_ * 10, 35], fill=YELLOW)
+pd.text((84, 35), ptxt, font=pf, fill=INK, anchor="lm")
+paste_sh(img, pl, ((W - pw_) // 2, 236), blur=10, op=150)
+
+# headline (left column, two-tone)
+hl = [("How do I get", YELLOW), ("my child to", YELLOW), ("TALK", WHITE), ("at home?", WHITE)]
+y_ = 330
+for i_, (t, col) in enumerate(hl):
+    f_ = F("pop_xb", 132) if t == "TALK" else F("pop_xb", 70)
+    tl = text_layer(("“" if i_ == 0 else "") + t + ("”" if i_ == 3 else ""), f_, col, stroke=0)
+    paste_sh(img, tl, (36, y_), blur=10, op=200, off=(0, 6))
+    y_ += tl.height - (20 if t != "TALK" else 34)
+# Day 1 tip tag
+tg = pill("Day 1: talk at mealtime", F("pop_xb", 34), (64, 196, 180), INK, padx=30, h=64)
+paste_sh(img, tg, (50, y_ + 14), blur=10, op=160)
+tip_bottom = y_ + 14 + 64
+
+# illustration: mom feeding the child
+mmi = illus.mom(spoon_out=True, mouth="talk")
+kdi = illus.high_chair_kid(hold="none", mouth="open")
+scn = Image.new("RGBA", (980, 700), (0, 0, 0, 0))
+scn.alpha_composite(mmi, (0, 60)); scn.alpha_composite(kdi, (360, 0))
+scn = scn.resize((int(scn.width * .34), int(scn.height * .34)), Image.LANCZOS)
+paste_sh(img, scn, (60, 1036 - scn.height), blur=16, op=150)
+
+# bottom band: SPEECH THERAPIST / DRISHTI
+band_y = 1040
+band = np.asarray(img).astype(np.float32)
+g = np.clip((np.arange(H) - band_y + 30) / 60, 0, 1)[:, None, None]
+band[..., :3] = band[..., :3] * (1 - 0.82 * g)
+img = Image.fromarray(band.astype(np.uint8))
+d = ImageDraw.Draw(img)
+for k_, yl in enumerate((band_y, band_y + 6)):
+    d.line([(0, yl), (W, yl - 30)], fill=(230, 185, 80) if k_ == 0 else (120, 95, 40), width=3 - k_)
+st = italic(text_layer("SPEECH THERAPIST", fit_font("pop_xb", "SPEECH THERAPIST", 900, 110), YELLOW), 0.2)
+paste_sh(img, st, ((W - st.width) // 2, band_y + 10), blur=10, op=200)
+dr = italic(text_layer("DRISHTI", F("pop_xb", 172), WHITE), 0.2)
+paste_sh(img, dr, ((W - dr.width) // 2, band_y + 10 + st.height - 50), blur=12, op=220)
+print("cover v2: tip bottom", tip_bottom, "illus top", 1036 - scn.height, "DRISHTI bottom", band_y + 10 + st.height - 50 + dr.height)
+slides[0] = save(img, 0, "cover")
 
 # contact sheet for checking
 sheet = Image.new("RGB", (4 * 270 + 50, 2 * 338 + 30), (240, 240, 240))
