@@ -289,89 +289,114 @@ d.text((60, H - 62), "with Drishti", font=F("kalam", 36), fill=(150, 235, 222), 
 slides.append(save(img, 0, "cover"))
 
 # ---------------------------------------------------------------- 2 challenge intro
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import illus
 img = light_base(); chrome(img, 1); d = ImageDraw.Draw(img)
 d.text((LM, 190), "Aaj se shuru:", font=F("kalam", 60), fill=TEAL)
 y = draw_rich(img, (LM, 260), "*100 din* ka Parent Talk Challenge", F("baloo", 88), INK, TW, lh=0.82)
 y = draw_rich(img, (LM, y + 20), "Har din *ek chhoti si aadat*, jisse aapka bachcha *zyada bolega*.",
               F("pop_sb", 44), (70, 60, 52), TW, lh=1.08)
-g = hundred_grid(cell=36, gap=10)
-gx, gy = (W - g.width) // 2, y + 70
-print('grid bottom', gy + g.height)
-img.alpha_composite(g, (gx, gy))
-d.text((gx, gy - 22), "Aaj yahan se shuru", font=F("kalam", 40), fill=CORAL, anchor="ls")
-d.line([(gx + 30, gy - 16), (gx + 25, gy - 8)], fill=CORAL, width=5)
+kid = illus.high_chair_kid(hold="none", mouth="open")
+kid = kid.resize((int(kid.width * .78), int(kid.height * .78)), Image.LANCZOS)
+img.alpha_composite(kid, (LM - 20, H - 120 - kid.height))
+# progress: day 1 of 100
+px0, py0 = LM + kid.width + 10, y + 120
+d.text((px0, py0), "Din", font=F("pop_sb", 40), fill=(110, 98, 88))
+d.text((px0, py0 + 50), "1", font=F("pop_xb", 170), fill=INK)
+d.text((px0 + F("pop_xb", 170).getlength("1") + 14, py0 + 150), "/ 100", font=F("pop_xb", 56), fill=(170, 150, 125))
+bw_ = W - LM - px0
+d.rounded_rectangle([px0, py0 + 290, px0 + bw_, py0 + 318], 14, fill=(236, 222, 200))
+d.rounded_rectangle([px0, py0 + 290, px0 + max(28, bw_ // 100), py0 + 318], 14, fill=YELLOW)
+d.text((px0, py0 + 344), "Roz ek naya", font=F("kalam", 46), fill=TEAL)
+d.text((px0, py0 + 400), "tareeka", font=F("kalam", 46), fill=TEAL)
 slides.append(save(img, 1, "challenge"))
 
-# ---------------------------------------------------------------- 3 Din 1 idea
+# ---------------------------------------------------------------- 3 Din 1 idea (mom + kid at the table)
 img = light_base(); chrome(img, 2); d = ImageDraw.Draw(img)
 tagd = pill("DIN 1", F("pop_xb", 40), YELLOW, INK, padx=34, h=76)
 img.alpha_composite(tagd, (LM, 180))
 d.text((LM + tagd.width + 24, 180 + 38), "Khana khate waqt", font=F("baloo", 74), fill=INK, anchor="lm")
-y = draw_rich(img, (LM, 300), "Bachche ko *batao* ki wo *kya kha raha hai*.", F("baloo", 70), INK, TW, lh=1.05)
-pl = plate_illustration(560)
-paste_sh(img, pl, ((W - pl.width) // 2, y + 40), blur=22, op=90, off=(0, 16))
-d.text((W // 2, y + 40 + pl.height + 34), "Aap bolo, bachcha sune.", font=F("kalam", 52), fill=TEAL, anchor="ma")
+y = draw_rich(img, (LM, 300), "Bachche ko *batao* ki wo *kya kha raha hai*.", F("baloo", 70), INK, TW, lh=1.0)
+mm = illus.mom(pointing=True)
+mm = mm.resize((int(mm.width * .82), int(mm.height * .82)), Image.LANCZOS)
+kd = illus.high_chair_kid(hold="roti", mouth="o")
+kd = kd.resize((int(kd.width * .78), int(kd.height * .78)), Image.LANCZOS)
+base_y = H - 118
+img.alpha_composite(mm, (10, base_y - mm.height))
+img.alpha_composite(kd, (W - kd.width - 10, base_y - kd.height))
+sb = speech_bubble("Roti garam hai!", F("baloo", 50), WHITE, INK, tail="left", padx=34, pady=16)
+paste_sh(img, sb, (150, base_y - mm.height - sb.height + 10), blur=12, op=80)
 slides.append(save(img, 2, "din1_idea"))
 
-# ---------------------------------------------------------------- 4 the 3 lines
+# ---------------------------------------------------------------- 4 the 3 lines (with food pictures)
 img = light_base(); chrome(img, 3); d = ImageDraw.Draw(img)
-y = draw_rich(img, (LM, 180), "Bas *3 line* bolo", F("baloo", 96), INK, TW, lh=1.0)
+y = draw_rich(img, (LM, 180), "Bas *3 line* bolo", F("baloo", 96), INK, TW, lh=0.85)
 d.text((LM, y + 4), "jaise:", font=F("kalam", 52), fill=TEAL)
-fb = F("baloo", 74)
-items = [("Roti garam hai.", WHITE, "left"), ("Dal yellow hai.", YELLOW, "right"), ("Aur chahiye?", (200, 238, 230), "left")]
-by = y + 110
-for i, (t, col, tail) in enumerate(items):
-    b = speech_bubble(f"“{t}”", fb, col, INK, tail)
-    bx = LM + 70 if tail == "left" else W - LM - b.width
+fb = F("baloo", 70)
+items = [("Roti garam hai.", WHITE, "roti"), ("Dal yellow hai.", YELLOW, "dal"), ("Aur chahiye?", (200, 238, 230), "spoon")]
+by = y + 100
+for i, (t, col, ic) in enumerate(items):
+    b = speech_bubble(f"“{t}”", fb, col, INK, "left" if i % 2 == 0 else "right")
+    icon = illus.food_icon(ic, 230)
+    if i % 2 == 0:
+        bx, ix = LM + 40, W - LM - 230 + 20
+    else:
+        bx, ix = W - LM - b.width, LM - 20
+    img.alpha_composite(icon, (ix, by - 50))
     paste_sh(img, b, (bx, by), blur=14, op=90, off=(0, 8))
     num = Image.new("RGBA", (84, 84), (0, 0, 0, 0)); nd = ImageDraw.Draw(num)
     nd.ellipse([0, 0, 83, 83], fill=INK + (255,)); nd.text((42, 43), str(i + 1), font=F("pop_xb", 44), fill=YELLOW, anchor="mm")
     img.alpha_composite(num, (bx - 42, by - 30))
-    by += b.height + 60
+    by += b.height + 75
 slides.append(save(img, 3, "3_lines"))
 
-# ---------------------------------------------------------------- 5 rules
+# ---------------------------------------------------------------- 5 rules (+ listening kid)
 img = light_base(); chrome(img, 4); d = ImageDraw.Draw(img)
 d.text((LM, 180), "Yaad rakhein", font=F("baloo", 96), fill=INK)
-rows = [(cross(92), "Sawaal nahi", "“Bolo, ye kya hai?” test mat lo"),
-        (cross(92), "Pressure nahi", "Bachche se bulwane ki zid nahi"),
-        (tick(92), "Bas bolte raho", "Aap simple line bolo, roz")]
-ry = 340
+rows = [(cross(80), "Sawaal nahi", "“Bolo, ye kya hai?” test mat lo"),
+        (cross(80), "Pressure nahi", "Bachche se bulwane ki zid nahi"),
+        (tick(80), "Bas bolte raho", "Aap simple line bolo, roz")]
+ry = 330
 for ic, h1, h2 in rows:
-    card = Image.new("RGBA", (TW, 170), (0, 0, 0, 0)); cd = ImageDraw.Draw(card)
-    cd.rounded_rectangle([0, 0, TW - 1, 169], 34, fill=WHITE + (255,))
-    card.alpha_composite(ic, (34, 39))
-    cd.text((156, 52), h1, font=F("baloo", 60), fill=INK, anchor="lm")
-    cd.text((158, 116), h2, font=F("pop_sb", 32), fill=(110, 98, 88), anchor="lm")
+    card = Image.new("RGBA", (TW, 140), (0, 0, 0, 0)); cd = ImageDraw.Draw(card)
+    cd.rounded_rectangle([0, 0, TW - 1, 139], 30, fill=WHITE + (255,))
+    card.alpha_composite(ic, (30, 30))
+    cd.text((136, 44), h1, font=F("baloo", 54), fill=INK, anchor="lm")
+    cd.text((138, 100), h2, font=F("pop_sb", 30), fill=(110, 98, 88), anchor="lm")
     paste_sh(img, card, (LM, ry), blur=14, op=70, off=(0, 8))
-    ry += 200
-q = Image.new("RGBA", (TW, 190), (0, 0, 0, 0)); qd = ImageDraw.Draw(q)
-qd.rounded_rectangle([0, 0, TW - 1, 189], 34, fill=INK + (255,))
-qd.text((TW // 2, 62), "Bachche ko pehle", font=F("pop_sb", 40), fill=WHITE, anchor="mm")
-qd.text((TW // 2, 128), "sunna hi seekhna hai.", font=F("baloo", 66), fill=YELLOW, anchor="mm")
-paste_sh(img, q, (LM, ry + 20), blur=16, op=110)
+    ry += 162
+lk = illus.high_chair_kid(hold="none", mouth="smile", eyes="closed", hand_ear=True)
+lk = lk.crop((0, 0, lk.width, 545))
+lk = lk.resize((int(lk.width * .62), int(lk.height * .62)), Image.LANCZOS)
+img.alpha_composite(lk, (W - lk.width - 30, H - 118 - lk.height))
+qw = W - LM - lk.width - 10
+q = Image.new("RGBA", (qw, 250), (0, 0, 0, 0)); qd = ImageDraw.Draw(q)
+qd.rounded_rectangle([0, 0, qw - 1, 249], 34, fill=INK + (255,))
+qd.text((40, 44), "Bachche ko pehle", font=F("pop_sb", 38), fill=WHITE, anchor="lm")
+qd.text((40, 118), "sunna hi", font=F("baloo", 70), fill=YELLOW, anchor="lm")
+qd.text((40, 192), "seekhna hai.", font=F("baloo", 70), fill=YELLOW, anchor="lm")
+paste_sh(img, q, (LM, H - 118 - 40 - 250 - 20), blur=16, op=110)
 slides.append(save(img, 4, "rules"))
 
-# ---------------------------------------------------------------- 6 today's task (save)
+# ---------------------------------------------------------------- 6 today's task (save) with food pictures
 img = light_base(); chrome(img, 5); d = ImageDraw.Draw(img)
 d.text((LM, 180), "Aaj ka task", font=F("baloo", 96), fill=INK)
 draw_rich(img, (LM, 300), "Har meal pe *3 line* bolo. Tick karte jao:", F("pop_sb", 42), (70, 60, 52), TW, lh=1.3)
-meals = [("Nashta", "“Doodh thanda hai.”"), ("Lunch", "“Roti garam hai.”"), ("Dinner", "“Dal yellow hai.”")]
-cy = 430
-for mname, ex in meals:
-    card = Image.new("RGBA", (TW, 150), (0, 0, 0, 0)); cd = ImageDraw.Draw(card)
-    cd.rounded_rectangle([0, 0, TW - 1, 149], 30, fill=WHITE + (255,))
-    card.alpha_composite(checkbox(70), (36, 40))
-    cd.text((140, 50), mname, font=F("baloo", 56), fill=INK, anchor="lm")
-    cd.text((142, 108), "Jaise " + ex, font=F("pop_sb", 30), fill=(120, 108, 96), anchor="lm")
-    d3 = "3 line"
-    pw_ = int(F("pop_xb", 28).getlength(d3)) + 40
-    cd.rounded_rectangle([TW - pw_ - 30, 52, TW - 30, 100], 24, fill=SOFT + (255,))
-    cd.text((TW - 30 - pw_ // 2, 77), d3, font=F("pop_xb", 28), fill=INK, anchor="mm")
+meals = [("Nashta", "“Doodh thanda hai.”", "milk"), ("Lunch", "“Roti garam hai.”", "roti"),
+         ("Dinner", "“Dal yellow hai.”", "dal")]
+cy = 420
+for mname, ex, ic in meals:
+    card = Image.new("RGBA", (TW, 160), (0, 0, 0, 0)); cd = ImageDraw.Draw(card)
+    cd.rounded_rectangle([0, 0, TW - 1, 159], 30, fill=WHITE + (255,))
+    card.alpha_composite(checkbox(66), (34, 47))
+    cd.text((134, 56), mname, font=F("baloo", 56), fill=INK, anchor="lm")
+    cd.text((136, 114), "Jaise " + ex, font=F("pop_sb", 30), fill=(120, 108, 96), anchor="lm")
     paste_sh(img, card, (LM, cy), blur=14, op=70, off=(0, 8))
-    cy += 180
+    icon = illus.food_icon(ic, 190)
+    img.alpha_composite(icon, (W - LM - 190 + 6, cy - 22))
+    cy += 186
 sv = pill("Save karo, taaki aaj yaad rahe", F("pop_xb", 38), TEAL, WHITE, padx=44, h=84)
-paste_sh(img, sv, ((W - sv.width) // 2, cy + 40), blur=12, op=100)
+paste_sh(img, sv, ((W - sv.width) // 2, cy + 30), blur=12, op=100)
 slides.append(save(img, 5, "aaj_ka_task"))
 
 # ---------------------------------------------------------------- 7 next + follow + share (photo)
