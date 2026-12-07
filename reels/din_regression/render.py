@@ -230,7 +230,7 @@ def build_question():
     """H1 + H3: series label + yellow parent-question box (full hook, visible from frame 1)."""
     cw = 980
     pill_f = F("pop", 30)
-    lab = "PARENTS KA SAWAAL"
+    lab = "PARENTS KE SAWAAL  \u00b7  DAY 1"
     pw = int(pill_f.getlength(lab)) + 100
     pill = rounded((pw, 58), 29, (255, 255, 255, 240))
     pill.alpha_composite(chat_icon(34), (22, 12))

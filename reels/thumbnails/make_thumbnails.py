@@ -160,8 +160,38 @@ img = compose_bg()
 tb = title_block(compact=True)
 img.alpha_composite(tb, ((W - tb.width) // 2, 292))
 img.alpha_composite(chat_q(100, YELLOW, INK, True, 10), (30, 290))
-img.alpha_composite(chat_q(80, WHITE, INK, False, -12), (944, 460))
-qb = question_bubble(["Bachcha pehle bolta tha…", "ab nahi bolta?"], 72)
-img.alpha_composite(qb, ((W - qb.width) // 2, 1418))
-finish(img, "parents_ke_sawaal_ep_bolna_band_cover.jpg")
+
+def day_badge(n, size=150):
+    k = 4; s = size * k
+    b = Image.new("RGBA", (s, s), (0, 0, 0, 0)); d = ImageDraw.Draw(b)
+    d.ellipse([0, 0, s - 1, s - 1], fill=TEAL + (255,))
+    d.ellipse([s * 0.06, s * 0.06, s * 0.94, s * 0.94], outline=WHITE + (255,), width=int(s * 0.025))
+    d.text((s / 2, s * 0.33), "DAY", font=F("pop_xb", int(s * 0.2)), fill=WHITE, anchor="mm")
+    d.text((s / 2, s * 0.64), str(n), font=F("pop_xb", int(s * 0.44)), fill=WHITE, anchor="mm")
+    b = b.resize((size, size), Image.LANCZOS).rotate(-10, resample=Image.BICUBIC, expand=True)
+    return shadowed(b, blur=12, op=170)
+
+def day_question(day, lines, size=62):
+    """yellow parent-question bubble headed 'DAY n KA SAWAAL'"""
+    f, hf = F("baloo", size), F("pop_xb", 30)
+    lh = int(size * 1.08)
+    head = f"DAY {day} KA SAWAAL"
+    w = int(max(f.getlength(l) for l in lines)) + 110
+    hh = 46
+    h = 18 + hh + 6 + lh * len(lines) + 18
+    b = Image.new("RGBA", (w, h + 40), (0, 0, 0, 0)); d = ImageDraw.Draw(b)
+    d.rounded_rectangle([0, 0, w - 1, h - 1], 38, fill=YELLOW + (255,))
+    d.polygon([(w - 190, h - 2), (w - 110, h - 2), (w - 70, h + 36)], fill=YELLOW + (255,))
+    hw = int(hf.getlength(head)) + 44
+    d.rounded_rectangle([(w - hw) // 2, 18, (w + hw) // 2, 18 + hh], hh // 2, fill=INK + (255,))
+    d.text((w // 2, 18 + hh // 2), head, font=hf, fill=YELLOW, anchor="mm")
+    for i, l in enumerate(lines):
+        d.text((w // 2, 18 + hh + 6 + lh * i + lh // 2), l, font=f, fill=INK, anchor="mm")
+    return shadowed(b, blur=18, op=170, off=(0, 10))
+
+badge = day_badge(1)
+img.alpha_composite(badge, (W - badge.width - 6, 270))
+qb = day_question(1, ["Bachcha pehle bolta tha…", "ab nahi bolta?"])
+img.alpha_composite(qb, ((W - qb.width) // 2, 1414))
+finish(img, "parents_ke_sawaal_day1_cover.jpg")
 print("ok")
