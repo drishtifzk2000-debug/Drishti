@@ -1,0 +1,218 @@
+<title>Playtime Talk Checklist</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE everyday, warm; a sibling of the Lunchtime Word Checklist (same family, playroom colours)
+   IDEA a toy-box sheet: ten play cards a parent ticks off through the week
+   PICTURE a row of toys drawn in the header (blocks, ball, bubbles, car)
+   COLOUR paper white, ink brown-black, teal leads, haldi yellow and coral as toy accents
+   TYPE Bricolage Grotesque (series display face) + Inter
+   LAYOUT header with toys on the right; 10 cards in 2 columns; golden-rules band; footer. Phone: one column */
+:root {
+  --paper: #fffdf9; --ink: #24170f; --muted: #6b5a50; --teal: #12766d; --haldi: #ffd23f; --coral: #e2574c;
+  --card: #f3faf8; --line: #d7e9e5; --on-teal: #ffffff;
+  --display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #121a19; --ink: #eef5f3; --muted: #a9bbb7; --teal: #5cc9bd; --coral: #f08a80;
+  --card: #1b2624; --line: #2c3c39; --on-teal: #121a19; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --paper: #121a19; --ink: #eef5f3; --muted: #a9bbb7; --teal: #5cc9bd; --coral: #f08a80;
+  --card: #1b2624; --line: #2c3c39; --on-teal: #121a19; color-scheme: dark }
+* { box-sizing: border-box; min-width: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.45; margin: 0; }
+.sheet { max-width: 880px; margin: 0 auto; padding-block: 28px 32px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 18px; }
+
+header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 20px; align-items: end; }
+.head-text { display: grid; gap: 6px; }
+.eyebrow { justify-self: start; background: var(--teal); color: var(--on-teal); font-weight: 700; font-size: 12px;
+  letter-spacing: .06em; text-transform: uppercase; padding: 5px 12px; border-radius: 999px; }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(30px, 6vw, 44px); line-height: 1.02; margin: 4px 0 0;
+  letter-spacing: -0.02em; text-wrap: balance; }
+h1 mark { background: linear-gradient(transparent 58%, var(--haldi) 58%); color: inherit; padding: 0 2px; }
+.lede { margin: 0; color: var(--muted); max-width: 60ch; }
+.toys { width: 190px; height: 120px; }
+@media (max-width: 620px) { header { grid-template-columns: 1fr; } .toys { width: 160px; height: 100px; order: -1; } }
+
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; list-style: none; margin: 0; padding: 0; counter-reset: c; }
+@media (max-width: 620px) { .cards { grid-template-columns: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 11px 14px 10px; counter-increment: c; }
+.card label { display: grid; grid-template-columns: 30px 1fr 20px; gap: 10px; align-items: start; cursor: pointer; }
+.card .n { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--haldi);
+  color: #24170f; font-weight: 800; font-size: 13px; }
+.card .n::before { content: counter(c); }
+.card h2 { font-family: var(--display); font-weight: 700; font-size: 17px; margin: 2px 0 2px; }
+.need { font-size: 12.5px; color: var(--muted); margin: 0 0 4px; }
+.say { margin: 0; font-size: 13.5px; }
+.say i { font-style: normal; font-weight: 600; color: var(--teal); }
+.goal { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.goal span { font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); }
+.card input { appearance: none; width: 18px; height: 18px; margin: 5px 0 0; border: 2px solid var(--teal); border-radius: 5px;
+  display: grid; place-items: center; cursor: pointer; background: var(--paper); }
+.card input:checked { background: var(--teal); }
+.card input:checked::after { content: ""; width: 4px; height: 9px; border: solid var(--on-teal); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+.card input:focus-visible { outline: 3px solid var(--haldi); outline-offset: 2px; }
+.card:has(input:checked) { border-color: var(--teal); }
+
+.rules { border: 2px solid var(--teal); border-radius: 14px; padding: 12px 16px; display: grid; gap: 8px; }
+.rules h2 { font-family: var(--display); font-size: 18px; margin: 0; color: var(--teal); }
+.rules ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 18px; }
+@media (max-width: 720px) { .rules ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 460px) { .rules ul { grid-template-columns: 1fr; } }
+.rules li { font-size: 13.5px; padding-left: 14px; position: relative; }
+.rules li::before { content: ""; position: absolute; left: 0; top: .55em; width: 7px; height: 7px; border-radius: 2px; background: var(--coral); }
+.rules strong { font-weight: 700; }
+
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; font-size: 12.5px; color: var(--muted);
+  border-top: 1px dashed var(--line); padding-top: 10px; }
+footer strong { color: var(--teal); }
+.progress { font-weight: 600; color: var(--ink); }
+
+@page { size: A4; margin: 10mm 12mm; }
+@media print {
+  :root { --paper: #fffdf9; --ink: #24170f; --muted: #6b5a50; --teal: #12766d; --coral: #e2574c; --card: #f3faf8; --line: #d7e9e5; --on-teal: #fff; color-scheme: light; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-size: 12.5px; line-height: 1.3; }
+  .sheet { max-width: none; padding: 0; gap: 10px; }
+  h1 { font-size: 33px; }
+  .lede { font-size: 13px; }
+  .toys { width: 160px; height: 100px; }
+  .cards { grid-template-columns: repeat(2, 1fr); gap: 9px; }
+  .card { padding: 8px 12px 7px; break-inside: avoid; }
+  .card h2 { font-size: 15.5px; }
+  .say { font-size: 12.3px; }
+  .need { font-size: 11.5px; margin-bottom: 2px; }
+  .goal { margin-top: 4px; }
+  .goal span { font-size: 10.5px; padding: 1px 7px; }
+  .rules { padding: 9px 14px; gap: 6px; }
+  .rules h2 { font-size: 16px; }
+  .rules ul { grid-template-columns: repeat(3, 1fr); }
+  .rules li { font-size: 12px; }
+  footer { font-size: 11.5px; padding-top: 7px; }
+  .progress { display: none; }
+}
+</style>
+
+<main class="sheet">
+  <header>
+    <div class="head-text">
+      <span class="eyebrow">Speech at home · Playtime</span>
+      <h1>10 Playtime Ideas for a <mark>Talkative</mark> Child</h1>
+      <p class="lede">Play is where children learn to talk. Pick one game a day, play for 10–15 minutes, face to face, and tick it off. You don’t need new toys. Everything here is already at home.</p>
+    </div>
+    <svg class="toys" viewBox="0 0 190 120" role="img" aria-label="Toys: stacked blocks, a ball, bubbles and a toy car">
+      <ellipse cx="95" cy="112" rx="88" ry="6" fill="#000" opacity=".08"/>
+      <rect x="8" y="78" width="30" height="30" rx="5" fill="#e2574c"/><rect x="40" y="78" width="30" height="30" rx="5" fill="#12766d"/>
+      <rect x="24" y="46" width="30" height="30" rx="5" fill="#ffd23f"/>
+      <text x="39" y="68" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="17" fill="#24170f">A</text>
+      <circle cx="96" cy="90" r="19" fill="#ffd23f"/><path d="M77 90a19 19 0 0 0 38 0" fill="#e2574c"/><path d="M80 80q16 8 32 0" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>
+      <rect x="124" y="84" width="58" height="18" rx="7" fill="#12766d"/><path d="M136 84l8-14h20l10 14z" fill="#12766d"/><path d="M147 74h14l6 10h-24z" fill="#cfeee9"/>
+      <circle cx="139" cy="104" r="7" fill="#24170f"/><circle cx="168" cy="104" r="7" fill="#24170f"/>
+      <circle cx="120" cy="30" r="13" fill="none" stroke="#5cc9bd" stroke-width="2.5"/><circle cx="146" cy="16" r="8" fill="none" stroke="#5cc9bd" stroke-width="2.5"/>
+      <circle cx="96" cy="44" r="6" fill="none" stroke="#5cc9bd" stroke-width="2.5"/><circle cx="116" cy="25" r="3" fill="#fff" opacity=".9"/>
+    </svg>
+  </header>
+
+  <ol class="cards" aria-label="Ten playtime ideas">
+    <li class="card"><label><span class="n"></span><span>
+      <h2>Bubbles</h2><p class="need">Bubble bottle (or soap water and a straw)</p>
+      <p class="say">Blow a few, then hold the wand near your lips and wait. <i>“Pop! Pop! … More?”</i> <i>“Big bubble! Small bubble.”</i></p>
+      <span class="goal"><span>more</span><span>pop</span><span>big / small</span></span></span>
+      <input type="checkbox" id="p1" aria-label="Tried bubbles"></label></li>
+
+    <li class="card"><label><span class="n"></span><span>
+      <h2>Ready, set… GO!</h2><p class="need">Toy car or a ball</p>
+      <p class="say">Hold the car still: <i>“Ready, set…”</i> and pause. Let your child say <i>“go!”</i>, then let it zoom.</p>
+      <span class="goal"><span>go</span><span>stop</span><span>fast / slow</span></span></span>
+      <input type="checkbox" id="p2" aria-label="Tried ready set go"></label></li>
+
+    <li class="card"><label><span class="n"></span><span>
+      <h2>Peekaboo with a dupatta</h2><p class="need">Dupatta, towel or cushion</p>
+      <p class="say">Hide your face or a toy. <i>“Mumma kahan gayi?”</i> Wait… <i>“Peekaboo! Ye rahi!”</i></p>
+      <span class="goal"><span>where</span><span>hi / bye</span><span>here</span></span></span>
+      <input type="checkbox" id="p3" aria-label="Tried peekaboo"></label></li>
+
+    <li class="card"><label><span class="n"></span><span>
+      <h2>Build and crash</h2><p class="need">Blocks, steel glasses or small boxes</p>
+      <p class="say">Stack one at a time: <i>“Up… up… up!”</i> Then together: <i>“Crash! Gir gaya!”</i></p>
+      <span class="goal"><span>up / down</span><span>one more</span><span>uh-oh</span></span></span>
+      <input type="checkbox" id="p4" aria-label="Tried build and crash"></label></li>
+
+    <li class="card"><label><span class="n"></span><span>
+      <h2>Animal sounds bag</h2><p class="need">Toy animals or picture cards in a cloth bag</p>
+      <p class="say">Pull one out slowly. <i>“Kaun aaya? Cow! Moo!”</i> Make the sound, then wait for your child’s turn.</p>
+      <span class="goal"><span>animal names</span><span>sounds</span><span>who</span></span></span>
+      <input type="checkbox" id="p5" aria-label="Tried animal sounds bag"></label></li>
+
+    <li class="card"><label><span class="n"></span><span>
+      <h2>Pretend kitchen</h2><p class="need">Small bowls, spoons, a doll or teddy</p>
+      <p class="say"><i>“Chai banate hain. Stir, stir. Hot!”</i> <i>“Teddy ko khilao. Yum!”</i> <i>“Aur chahiye?”</i></p>
+      <span class="goal"><span>action words</span><span>hot / cold</span><span>eat / drink</span></span></span>
+      <input type="checkbox" id="p6" aria-label="Tried pretend kitchen"></label></li>
+
+    <li class="card"><label><span class="n"></span><span>
+      <h2>Roll the ball, take turns</h2><p class="need">Any ball; sit facing each other</p>
+      <p class="say"><i>“Meri baari… roll!”</i> <i>“Teri baari!”</i> Name each turn so your child hears the pattern.</p>
+      <span class="goal"><span>my turn / your turn</span><span>roll</span><span>catch</span></span></span>
+      <input type="checkbox" id="p7" aria-label="Tried ball turns"></label></li>
+
+    <li class="card"><label><span class="n"></span><span>
+      <h2>Surprise box</h2><p class="need">A shoebox or dabba with 3–4 everyday things</p>
+      <p class="say">Shake it: <i>“Kya hai andar?”</i> Wait for <i>“open”</i>. Take out one thing and name it: <i>“Spoon!”</i></p>
+      <span class="goal"><span>open</span><span>naming</span><span>what’s this</span></span></span>
+      <input type="checkbox" id="p8" aria-label="Tried surprise box"></label></li>
+
+    <li class="card"><label><span class="n"></span><span>
+      <h2>Song with a pause</h2><p class="need">A song your child knows, e.g. “Machhli jal ki rani hai”</p>
+      <p class="say">Sing it, and stop just before the last word: <i>“Machhli jal ki rani…”</i> Look at your child and wait.</p>
+      <span class="goal"><span>fill the gap</span><span>actions</span><span>rhythm</span></span></span>
+      <input type="checkbox" id="p9" aria-label="Tried song with a pause"></label></li>
+
+    <li class="card"><label><span class="n"></span><span>
+      <h2>Water play</h2><p class="need">Bucket or tub, two mugs (bath time works)</p>
+      <p class="say"><i>“Pour… splash!”</i> <i>“Mug full. Ab empty!”</i> <i>“Paani thanda hai.”</i></p>
+      <span class="goal"><span>pour / splash</span><span>full / empty</span><span>wet</span></span></span>
+      <input type="checkbox" id="p10" aria-label="Tried water play"></label></li>
+  </ol>
+
+  <section class="rules" aria-label="How to play so your child talks more">
+    <h2>Golden rules while you play</h2>
+    <ul>
+      <li><strong>Get face to face.</strong> Sit on the floor at your child’s eye level.</li>
+      <li><strong>Pause and wait.</strong> Count to 5 in your head before you help.</li>
+      <li><strong>Keep it short.</strong> Use 1–2 word phrases: “Big ball”, “More bubbles”.</li>
+      <li><strong>Copy and add.</strong> Child says “ball”, you say “red ball”.</li>
+      <li><strong>Talk, don’t test.</strong> Skip “Bolo, ye kya hai?” Just name things.</li>
+      <li><strong>No pressure, just repeat.</strong> Praise every try, every day.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <span class="progress" id="progress" aria-live="polite">0 of 10 tried</span>
+    <span>Pick one game a day. Same game again is fine: repetition builds words.</span>
+    <span>Parents ke Sawaal with <strong>Drishti</strong> · Speech therapist</span>
+  </footer>
+</main>
+
+<script>
+{
+  const KEY = "playtime-checklist-v1";
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { saved = {}; }
+  const boxes = [...document.querySelectorAll(".card input")];
+  const out = document.getElementById("progress");
+  const update = () => { const n = boxes.filter(b => b.checked).length; out.textContent = n + " of 10 tried" + (n === 10 ? " · well done!" : ""); };
+  boxes.forEach(cb => {
+    if (saved[cb.id]) cb.checked = true;
+    cb.addEventListener("change", () => {
+      saved[cb.id] = cb.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+      update();
+    });
+  });
+  update();
+}
+</script>
