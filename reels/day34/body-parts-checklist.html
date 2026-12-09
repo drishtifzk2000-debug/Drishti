@@ -1,0 +1,250 @@
+<title>Body Parts Playtime Checklist</title>
+<meta name="claude:search" content="A printable one-page checklist of ten body-parts games parents can play at home to help a young child learn words like naak, aankh, kaan and haath. It shows the four-step Naak kahan hai method, ten tickable play cards with what to say, a word ladder and golden rules. Warm paper sheet with teal, yellow and coral, and a drawn child's face with labels.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE everyday, warm; a sibling of the Playtime Talk Checklist (same series look)
+   IDEA a play sheet from Day 34: the reel's 4-step method on top, then ten body-parts games to tick through the week
+   PICTURE a drawn child's face in the header with naak / aankh / kaan / muh labels
+   COLOUR paper white, ink brown-black, teal leads, haldi yellow and coral as accents
+   TYPE Bricolage Grotesque (series display face) + Inter
+   LAYOUT header with face on the right; 4-step strip; 10 cards in 2 columns; word ladder + rules; footer. Phone: one column */
+:root {
+  --paper: #fffdf9; --ink: #24170f; --muted: #6b5a50; --teal: #12766d; --haldi: #ffd23f; --coral: #e2574c; --blue: #4b73af; --green: #2e9e5b;
+  --card: #f3faf8; --line: #d7e9e5; --on-teal: #ffffff;
+  --display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #121a19; --ink: #eef5f3; --muted: #a9bbb7; --teal: #5cc9bd; --coral: #f08a80; --blue: #8fb0e6; --green: #6fd39a;
+  --card: #1b2624; --line: #2c3c39; --on-teal: #121a19; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --paper: #121a19; --ink: #eef5f3; --muted: #a9bbb7; --teal: #5cc9bd; --coral: #f08a80; --blue: #8fb0e6; --green: #6fd39a;
+  --card: #1b2624; --line: #2c3c39; --on-teal: #121a19; color-scheme: dark }
+* { box-sizing: border-box; min-width: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.45; margin: 0; }
+.sheet { max-width: 880px; margin: 0 auto; padding-block: 28px 32px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 16px; }
+
+header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 20px; align-items: end; }
+.head-text { display: grid; gap: 6px; }
+.eyebrow { justify-self: start; background: var(--teal); color: var(--on-teal); font-weight: 700; font-size: 12px; padding: 5px 12px; border-radius: 999px; }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(30px, 6vw, 44px); line-height: 1.02; margin: 4px 0 0; letter-spacing: -0.02em; text-wrap: balance; }
+h1 mark { background: linear-gradient(transparent 58%, var(--haldi) 58%); color: inherit; padding: 0 2px; }
+.lede { margin: 0; color: var(--muted); max-width: 60ch; }
+.face { width: 200px; height: 150px; }
+@media (max-width: 620px) { header { grid-template-columns: 1fr; } .face { width: 180px; height: 135px; order: -1; } }
+
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; list-style: none; margin: 0; padding: 12px; border-radius: 14px; background: var(--haldi); color: #24170f; }
+@media (max-width: 720px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 420px) { .steps { grid-template-columns: 1fr; } }
+.steps-title { grid-column: 1 / -1; font-family: var(--display); font-weight: 800; font-size: 17px; margin: 0 0 2px; }
+.steps li { background: #fffdf4; border-radius: 10px; padding: 8px 10px; font-size: 13px; display: grid; grid-template-columns: 24px 1fr; gap: 8px; align-items: start; }
+.steps b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: #fff; font-size: 12px; }
+.steps li:nth-child(2) b { background: #12766d; } .steps li:nth-child(3) b { background: #4b73af; }
+.steps li:nth-child(4) b { background: #e2574c; } .steps li:nth-child(5) b { background: #2e9e5b; }
+.steps i { font-style: normal; font-weight: 700; }
+
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; list-style: none; margin: 0; padding: 0; counter-reset: c; }
+@media (max-width: 620px) { .cards { grid-template-columns: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px 9px; counter-increment: c; }
+.card label { display: grid; grid-template-columns: 30px 1fr 20px; gap: 10px; align-items: start; cursor: pointer; }
+.card .n { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--haldi); color: #24170f; font-weight: 800; font-size: 13px; }
+.card .n::before { content: counter(c); }
+.card h2 { font-family: var(--display); font-weight: 700; font-size: 17px; margin: 2px 0 2px; }
+.need { font-size: 12.5px; color: var(--muted); margin: 0 0 3px; }
+.say { margin: 0; font-size: 13.5px; }
+.say i { font-style: normal; font-weight: 600; color: var(--teal); }
+.goal { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.goal span { font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); }
+.card input { appearance: none; width: 18px; height: 18px; margin: 5px 0 0; border: 2px solid var(--teal); border-radius: 5px; display: grid; place-items: center; cursor: pointer; background: var(--paper); }
+.card input:checked { background: var(--teal); }
+.card input:checked::after { content: ""; width: 4px; height: 9px; border: solid var(--on-teal); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+.card input:focus-visible { outline: 3px solid var(--haldi); outline-offset: 2px; }
+.card:has(input:checked) { border-color: var(--teal); }
+
+.bottom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 12px; }
+@media (max-width: 720px) { .bottom { grid-template-columns: 1fr; } }
+.ladder, .rules { border: 2px solid var(--teal); border-radius: 14px; padding: 10px 14px; display: grid; gap: 6px; align-content: start; }
+.ladder h2, .rules h2 { font-family: var(--display); font-size: 17px; margin: 0; color: var(--teal); }
+.rungs { display: grid; gap: 5px; }
+.rung { display: grid; grid-template-columns: 62px 1fr; gap: 8px; align-items: center; font-size: 13px; }
+.rung span:first-child { font-weight: 700; color: var(--muted); font-size: 12px; }
+.rung .w { display: flex; flex-wrap: wrap; gap: 4px; }
+.rung .w em { font-style: normal; font-weight: 600; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); }
+.rules ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 16px; }
+@media (max-width: 460px) { .rules ul { grid-template-columns: 1fr; } }
+.rules li { font-size: 13px; padding-left: 14px; position: relative; }
+.rules li::before { content: ""; position: absolute; left: 0; top: .55em; width: 7px; height: 7px; border-radius: 2px; background: var(--coral); }
+
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; font-size: 12.5px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 10px; }
+footer strong { color: var(--teal); }
+.progress { font-weight: 600; color: var(--ink); }
+
+@page { size: A4; margin: 9mm 11mm; }
+@media print {
+  :root { --paper: #fffdf9; --ink: #24170f; --muted: #6b5a50; --teal: #12766d; --coral: #e2574c; --card: #f3faf8; --line: #d7e9e5; --on-teal: #fff; color-scheme: light; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-size: 12.5px; line-height: 1.3; }
+  .sheet { max-width: none; padding: 0; gap: 7px; }
+  h1 { font-size: 29px; } .lede { font-size: 11.5px; } .head-text { gap: 3px; }
+  .face { width: 140px; height: 105px; }
+  .steps { padding: 9px; gap: 6px; } .steps-title { font-size: 15px; } .steps li { font-size: 11.5px; padding: 6px 8px; }
+  .cards { gap: 7px; }
+  .card { padding: 5px 10px 5px; break-inside: avoid; }
+  .card label { gap: 8px; }
+  .card h2 { font-size: 14.5px; margin: 0; } .say { font-size: 11.3px; line-height: 1.25; } .need { font-size: 10.5px; margin-bottom: 1px; }
+  .goal { margin-top: 3px; } .goal span { font-size: 10.5px; padding: 1px 7px; }
+  .ladder, .rules { padding: 7px 12px; gap: 4px; } .ladder h2, .rules h2 { font-size: 15px; }
+  .rung { font-size: 11.5px; } .rung .w em { font-size: 11px; padding: 1px 7px; }
+  .rules li { font-size: 11.5px; }
+  footer { font-size: 11px; padding-top: 6px; }
+  .progress { display: none; }
+}
+</style>
+
+<main class="sheet">
+  <header>
+    <div class="head-text">
+      <span class="eyebrow">Day 34 of 100 · Playtime</span>
+      <h1>Body Parts Game: 10 Ideas for <mark>Naye Words</mark></h1>
+      <p class="lede">Roz sirf 5 minute, face to face. Ek game chuno, khelo aur tick karo. Pehle 2–3 body parts se shuru karo: naak, aankh, muh. Bachcha ishaara kare ya bole, dono celebrate karo.</p>
+    </div>
+    <svg class="face" viewBox="0 0 200 150" role="img" aria-label="A child's face with labels for naak, aankh, kaan and muh">
+      <ellipse cx="100" cy="143" rx="62" ry="5" fill="#000" opacity=".08"/>
+      <circle cx="58" cy="78" r="11" fill="#e3a77a"/><circle cx="142" cy="78" r="11" fill="#e3a77a"/>
+      <circle cx="100" cy="78" r="46" fill="#f2c39a"/>
+      <path d="M56 70q4-40 44-42q40 2 44 42q-10-22-44-22q-34 0-44 22z" fill="#3a2418"/>
+      <circle cx="84" cy="76" r="5" fill="#24170f"/><circle cx="116" cy="76" r="5" fill="#24170f"/>
+      <circle cx="86" cy="74" r="1.6" fill="#fff"/><circle cx="118" cy="74" r="1.6" fill="#fff"/>
+      <path d="M100 80q-4 10 0 12q4 0 5-2" fill="none" stroke="#c98a5e" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M88 102q12 9 24 0" fill="none" stroke="#e2574c" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="74" cy="92" r="6" fill="#e2574c" opacity=".18"/><circle cx="126" cy="92" r="6" fill="#e2574c" opacity=".18"/>
+      <g font-family="Inter, sans-serif" font-weight="700" font-size="11">
+        <line x1="120" y1="76" x2="160" y2="30" stroke="#12766d" stroke-width="1.5"/><rect x="152" y="16" width="44" height="18" rx="9" fill="#12766d"/><text x="174" y="29" text-anchor="middle" fill="#fff">aankh</text>
+        <line x1="104" y1="88" x2="170" y2="100" stroke="#4b73af" stroke-width="1.5"/><rect x="160" y="92" width="38" height="18" rx="9" fill="#4b73af"/><text x="179" y="105" text-anchor="middle" fill="#fff">naak</text>
+        <line x1="48" y1="78" x2="22" y2="52" stroke="#2e9e5b" stroke-width="1.5"/><rect x="2" y="38" width="36" height="18" rx="9" fill="#2e9e5b"/><text x="20" y="51" text-anchor="middle" fill="#fff">kaan</text>
+        <line x1="90" y1="104" x2="34" y2="122" stroke="#e2574c" stroke-width="1.5"/><rect x="8" y="114" width="34" height="18" rx="9" fill="#e2574c"/><text x="25" y="127" text-anchor="middle" fill="#fff">muh</text>
+      </g>
+    </svg>
+  </header>
+
+  <ol class="steps" aria-label="The 4-step method from the reel">
+    <p class="steps-title">Har game mein ye 4 steps</p>
+    <li><b>1</b><span>Poocho: <i>“Naak kahan hai?”</i></span></li>
+    <li><b>2</b><span>Apni naak touch karo, phir bachche ki: <i>“Ye tumhaari naak.”</i></span></li>
+    <li><b>3</b><span><i>Ruko</i>… phir poocho: <i>“Aankh kahan hai?”</i></span></li>
+    <li><b>4</b><span>Ishaara ya bole: <i>khush ho jao</i> aur repeat karo.</span></li>
+  </ol>
+
+  <ol class="cards" aria-label="Ten body parts games">
+    <li class="card"><label><span class="n"></span><span>
+      <h2>Naak kahan hai?</h2><p class="need">Kuch nahi chahiye, bas aap aur bachcha</p>
+      <p class="say"><i>“Ye meri naak.”</i> Phir bachche ki naak touch karo: <i>“Ye tumhaari naak!”</i></p>
+      <span class="goal"><span>naak</span><span>meri / tumhaari</span></span></span>
+      <input type="checkbox" id="b1" aria-label="Played Naak kahan hai"></label></li>
+
+    <li class="card"><label><span class="n"></span><span>
+      <h2>Mirror game</h2><p class="need">Shisha (mirror) ke saamne baitho</p>
+      <p class="say">Mirror mein dekho: <i>“Aankh kahan hai? Ye rahi aankh!”</i> Bachche ko mirror mein point karne do.</p>
+      <span class="goal"><span>aankh</span><span>ye raha</span></span></span>
+      <input type="checkbox" id="b2" aria-label="Played mirror game"></label></li>
+
+    <li class="card"><label><span class="n"></span><span>
+      <h2>Teddy ko naha do</h2><p class="need">Teddy ya doll, ek geela kapda</p>
+      <p class="say"><i>“Teddy ke haath dho… ab pair!”</i> Bachche se poocho: <i>“Ab kya dhoyein?”</i></p>
+      <span class="goal"><span>haath</span><span>pair</span><span>pet</span></span></span>
+      <input type="checkbox" id="b3" aria-label="Played teddy bath"></label></li>
+
+    <li class="card"><label><span class="n"></span><span>
+      <h2>Sticker kahan gaya?</h2><p class="need">Bindi ya chhote stickers</p>
+      <p class="say">Bachche ki naak pe sticker lagao: <i>“Sticker kahan hai?”</i> Wait karo, phir: <i>“Naak pe!”</i></p>
+      <span class="goal"><span>naak / haath</span><span>kahan</span></span></span>
+      <input type="checkbox" id="b4" aria-label="Played sticker game"></label></li>
+
+    <li class="card"><label><span class="n"></span><span>
+      <h2>Aankh band, aankh khuli</h2><p class="need">Apne haath</p>
+      <p class="say">Haathon se aankhen dhako: <i>“Aankhen kahan gayi?”</i> Ruko… <i>“Ye rahi!”</i></p>
+      <span class="goal"><span>aankh</span><span>band / khuli</span></span></span>
+      <input type="checkbox" id="b5" aria-label="Played eyes peekaboo"></label></li>
+
+    <li class="card"><label><span class="n"></span><span>
+      <h2>Nahaate waqt naming</h2><p class="need">Bath time, sabun</p>
+      <p class="say">Sabun lagate hue bolo: <i>“Pet pe sabun! Ab pair pe!”</i> Ek part pe ruko aur bachche ko bolne do.</p>
+      <span class="goal"><span>pet</span><span>pair</span><span>sir</span></span></span>
+      <input type="checkbox" id="b6" aria-label="Played bath time naming"></label></li>
+
+    <li class="card"><label><span class="n"></span><span>
+      <h2>Kapde pehnao</h2><p class="need">Topi, mojey, chashma (ya dupatta)</p>
+      <p class="say"><i>“Topi kahan? Sir pe!”</i> <i>“Mojey? Pair mein!”</i> Galat jagah lagao aur hanso: <i>“Topi pair pe? Nahi!”</i></p>
+      <span class="goal"><span>sir</span><span>pair</span><span>nahi</span></span></span>
+      <input type="checkbox" id="b7" aria-label="Played dressing up"></label></li>
+
+    <li class="card"><label><span class="n"></span><span>
+      <h2>Gudgudi game</h2><p class="need">Kuch nahi chahiye</p>
+      <p class="say"><i>“Main… pet… pakdungi!”</i> Gudgudi se pehle ruko. Bachcha <i>“aur”</i> ya ishaara kare toh dobara.</p>
+      <span class="goal"><span>pet</span><span>aur</span><span>phir se</span></span></span>
+      <input type="checkbox" id="b8" aria-label="Played tickle game"></label></li>
+
+    <li class="card"><label><span class="n"></span><span>
+      <h2>Gaana with actions</h2><p class="need">Ek gaana jisme body parts hon, jaise “Head, shoulders, knees and toes”</p>
+      <p class="say">Gaate hue touch karo, aur kabhi kabhi ek word pe ruko taaki bachcha bole ya touch kare.</p>
+      <span class="goal"><span>sir</span><span>kaan</span><span>actions</span></span></span>
+      <input type="checkbox" id="b9" aria-label="Played song with actions"></label></li>
+
+    <li class="card"><label><span class="n"></span><span>
+      <h2>Chehra banao</h2><p class="need">Paper aur crayon</p>
+      <p class="say">Ek gol banao. <i>“Aankh lagaayein? Ab naak!”</i> Bachche se poocho: <i>“Ab kya banaayein?”</i></p>
+      <span class="goal"><span>aankh</span><span>naak</span><span>muh</span></span></span>
+      <input type="checkbox" id="b10" aria-label="Played draw a face"></label></li>
+  </ol>
+
+  <section class="bottom">
+    <div class="ladder" aria-label="Word ladder">
+      <h2>Words ki seedhi</h2>
+      <div class="rungs">
+        <div class="rung"><span>Pehle</span><span class="w"><em>naak</em><em>aankh</em><em>muh</em></span></div>
+        <div class="rung"><span>Phir</span><span class="w"><em>haath</em><em>pair</em><em>kaan</em><em>pet</em></span></div>
+        <div class="rung"><span>Aage</span><span class="w"><em>baal</em><em>daant</em><em>ungli</em><em>sir</em></span></div>
+      </div>
+    </div>
+    <div class="rules" aria-label="Golden rules">
+      <h2>Golden rules</h2>
+      <ul>
+        <li><strong>Face to face baitho</strong> taaki bachcha aapka muh dekhe.</li>
+        <li><strong>Ruko.</strong> Sawaal ke baad 5 tak gino.</li>
+        <li><strong>Ishaara bhi jawaab hai.</strong> Use bhi celebrate karo.</li>
+        <li><strong>Sahi word repeat karo:</strong> “Haan! Ye tumhaari aankh.”</li>
+        <li><strong>Test mat lo.</strong> Khel ki tarah rakho, pressure nahi.</li>
+        <li><strong>Roz 5 minute</strong> kaafi hain. Same game dobara chalega.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <span class="progress" id="progress" aria-live="polite">0 of 10 played</span>
+    <span>Ek din, ek game. Repetition se words pakke hote hain.</span>
+    <span>Parents ke Sawaal with <strong>Drishti</strong> · Speech therapist</span>
+  </footer>
+</main>
+
+<script>
+{
+  const KEY = "body-parts-checklist-v1";
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { saved = {}; }
+  const boxes = [...document.querySelectorAll(".card input")];
+  const out = document.getElementById("progress");
+  const update = () => { const n = boxes.filter(b => b.checked).length; out.textContent = n + " of 10 played" + (n === 10 ? " · shabaash!" : ""); };
+  boxes.forEach(cb => {
+    if (saved[cb.id]) cb.checked = true;
+    cb.addEventListener("change", () => {
+      saved[cb.id] = cb.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+      update();
+    });
+  });
+  update();
+}
+</script>
