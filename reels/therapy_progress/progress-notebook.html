@@ -1,0 +1,197 @@
+<title>Progress Notebook Format</title>
+<meta name="claude:search" content="A printable one-page progress notebook for parents of children in speech therapy. Parents write the monthly therapy goal, a daily log of what was learned in therapy and practised at home, and a before-and-after list of new skills. Ruled notebook look with a spiral edge, teal and yellow accents, fill-in lines and one example row.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Caveat:wght@600&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE everyday, calm; third sheet in the Parents ke Sawaal series (same family as the playtime checklist)
+   IDEA a school notebook page: spiral edge, ruled lines, handwritten example entries
+   PICTURE the notebook itself, with a small drawn notebook in the header
+   COLOUR paper white, ink brown-black, teal leads, haldi yellow, coral for "pehle" and green for "ab"
+   TYPE Bricolage Grotesque (series face) + Inter; Caveat for handwritten examples
+   LAYOUT header; goal box + check box side by side; daily log table; pehle vs ab two columns; footer. Phone: one column */
+:root {
+  --paper: #fffdf9; --ink: #24170f; --muted: #6b5a50; --teal: #12766d; --haldi: #ffd23f; --coral: #d9483d; --green: #1f8a4c;
+  --card: #f3faf8; --line: #d7e9e5; --rule: #cfe0dc; --on-teal: #ffffff; --hand: #2b56a8;
+  --display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --script: "Caveat", "Segoe Print", cursive;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #121a19; --ink: #eef5f3; --muted: #a9bbb7; --teal: #5cc9bd; --coral: #f08a80; --green: #6fd39a;
+  --card: #1b2624; --line: #2c3c39; --rule: #2c3c39; --on-teal: #121a19; --hand: #9db8ff; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --paper: #121a19; --ink: #eef5f3; --muted: #a9bbb7; --teal: #5cc9bd; --coral: #f08a80; --green: #6fd39a;
+  --card: #1b2624; --line: #2c3c39; --rule: #2c3c39; --on-teal: #121a19; --hand: #9db8ff; color-scheme: dark }
+* { box-sizing: border-box; min-width: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.45; margin: 0; }
+.sheet { max-width: 880px; margin: 0 auto; padding-block: 28px 32px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 16px; }
+
+header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 20px; align-items: end; }
+.head-text { display: grid; gap: 6px; }
+.eyebrow { justify-self: start; background: var(--teal); color: var(--on-teal); font-weight: 700; font-size: 12px;
+  padding: 5px 12px; border-radius: 999px; }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(30px, 6vw, 44px); line-height: 1.02; margin: 4px 0 0; letter-spacing: -0.02em; }
+h1 mark { background: linear-gradient(transparent 58%, var(--haldi) 58%); color: inherit; padding: 0 2px; }
+.lede { margin: 0; color: var(--muted); max-width: 62ch; }
+.nb { width: 150px; height: 118px; }
+@media (max-width: 620px) { header { grid-template-columns: 1fr; } .nb { width: 130px; height: 102px; order: -1; } }
+
+h2 { font-family: var(--display); font-weight: 700; font-size: 18px; margin: 0; display: flex; align-items: center; gap: 8px; }
+h2 .n { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--haldi); color: #24170f; font-size: 13px; font-weight: 800; flex: none; }
+.hint { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+.box { border: 1px solid var(--line); background: var(--card); border-radius: 14px; padding: 12px 16px; display: grid; gap: 8px; }
+
+.top { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 12px; }
+@media (max-width: 680px) { .top { grid-template-columns: 1fr; } }
+.field { display: grid; gap: 2px; }
+.field span { font-size: 12.5px; font-weight: 600; color: var(--teal); }
+.write { border-bottom: 1.5px solid var(--rule); min-height: 26px; }
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.checks li { display: grid; grid-template-columns: 18px 1fr; gap: 8px; font-size: 13.5px; align-items: start; }
+.sq { width: 16px; height: 16px; border: 2px solid var(--teal); border-radius: 4px; margin-top: 2px; }
+.checks em { font-style: normal; color: var(--muted); }
+
+/* ruled notebook table */
+.page { position: relative; border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px 10px 34px; display: grid; gap: 6px; }
+.page::before { content: ""; position: absolute; left: 10px; top: 14px; bottom: 14px; width: 10px;
+  background: radial-gradient(circle at 5px 5px, var(--paper) 3px, var(--teal) 3.5px, var(--teal) 4.5px, transparent 5px) 0 0 / 10px 22px repeat-y; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; font-size: 12px; font-weight: 700; color: var(--teal); padding: 4px 8px 5px; border-bottom: 2px solid var(--teal); vertical-align: bottom; }
+td { border-bottom: 1.5px solid var(--rule); height: 30px; padding: 2px 8px; vertical-align: bottom; }
+td + td, th + th { border-left: 1px dashed var(--rule); }
+.ex td { font-family: var(--script); font-size: 18px; color: var(--hand); line-height: 1.1; }
+.ex td:first-child::after { content: " (example)"; font-family: var(--body); font-size: 10.5px; color: var(--muted); }
+.log col.d { width: 13%; }
+.log col.m { width: 13%; }
+
+.pa { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 18px; }
+@media (max-width: 560px) { .pa { grid-template-columns: 1fr; } }
+.pa h3 { margin: 0 0 2px; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; padding-bottom: 4px; border-bottom: 2px solid currentColor; }
+.pehle h3 { color: var(--coral); } .ab h3 { color: var(--green); }
+.pa ul { list-style: none; margin: 0; padding: 0; }
+.pa li { border-bottom: 1.5px solid var(--rule); height: 30px; display: flex; align-items: flex-end; padding: 0 4px 2px; }
+.pa li.ex { font-family: var(--script); font-size: 18px; color: var(--hand); line-height: 1.1; }
+.pa .mark { font-weight: 800; font-size: 15px; }
+
+.tips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 18px; list-style: none; margin: 0; padding: 0; }
+@media (max-width: 720px) { .tips { grid-template-columns: 1fr; } }
+.tips li { font-size: 13px; padding-left: 14px; position: relative; }
+.tips li::before { content: ""; position: absolute; left: 0; top: .55em; width: 7px; height: 7px; border-radius: 2px; background: var(--coral); }
+
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; font-size: 12.5px; color: var(--muted);
+  border-top: 1px dashed var(--line); padding-top: 10px; }
+footer strong { color: var(--teal); }
+
+@page { size: A4; margin: 9mm 11mm; }
+@media print {
+  :root { --paper: #fffdf9; --ink: #24170f; --muted: #6b5a50; --teal: #12766d; --coral: #d9483d; --green: #1f8a4c; --card: #f3faf8; --line: #d7e9e5; --rule: #cfe0dc; --on-teal: #fff; --hand: #2b56a8; color-scheme: light; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-size: 12.5px; line-height: 1.3; }
+  .sheet { max-width: none; padding: 0; gap: 9px; }
+  h1 { font-size: 32px; }
+  .lede { font-size: 12.5px; }
+  .nb { width: 120px; height: 94px; }
+  h2 { font-size: 15.5px; } h2 .n { width: 22px; height: 22px; font-size: 12px; }
+  .hint { font-size: 11.5px; }
+  .box { padding: 8px 12px; gap: 5px; }
+  .write { min-height: 22px; }
+  .checks { gap: 4px; } .checks li { font-size: 12px; }
+  .page { padding: 8px 12px 6px 30px; gap: 4px; }
+  table { font-size: 11.5px; } th { font-size: 11px; padding: 3px 6px; }
+  td { height: 25px; } .pa li { height: 25px; }
+  .ex td, .pa li.ex { font-size: 16px; }
+  .tips li { font-size: 11.5px; }
+  footer { font-size: 11px; padding-top: 6px; }
+}
+</style>
+
+<main class="sheet">
+  <header>
+    <div class="head-text">
+      <span class="eyebrow">Parents ke Sawaal · Progress notebook</span>
+      <h1>Pehle vs Ab: <mark>Progress</mark> Notebook</h1>
+      <p class="lede">Ek simple notebook rakho aur har din 2 minute likho. Mahine ke end mein page palto: jo chhote chhote changes roz nahi dikhte, wo yahan saaf dikhenge. Therapist ke saath baat karte waqt ye notebook saath le jao.</p>
+    </div>
+    <svg class="nb" viewBox="0 0 150 118" role="img" aria-label="An open notebook with a pencil">
+      <ellipse cx="75" cy="112" rx="66" ry="5" fill="#000" opacity=".08"/>
+      <rect x="22" y="8" width="104" height="100" rx="8" fill="#12766d"/>
+      <rect x="28" y="12" width="96" height="92" rx="5" fill="#fffdf9"/>
+      <g stroke="#cfe0dc" stroke-width="2"><line x1="40" y1="34" x2="116" y2="34"/><line x1="40" y1="50" x2="116" y2="50"/><line x1="40" y1="66" x2="116" y2="66"/><line x1="40" y1="82" x2="116" y2="82"/></g>
+      <g fill="#12766d"><circle cx="28" cy="22" r="4"/><circle cx="28" cy="40" r="4"/><circle cx="28" cy="58" r="4"/><circle cx="28" cy="76" r="4"/><circle cx="28" cy="94" r="4"/></g>
+      <path d="M44 29l6 6M50 29l-6 6" stroke="#d9483d" stroke-width="3" stroke-linecap="round"/>
+      <path d="M44 45l3 4 6-8" stroke="#1f8a4c" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M58 31q8-4 16 0t16 0" stroke="#2b56a8" stroke-width="2" fill="none"/><path d="M58 47q10-4 20 0t20 0" stroke="#2b56a8" stroke-width="2" fill="none"/>
+      <g transform="rotate(38 118 70)"><rect x="112" y="30" width="12" height="64" rx="2" fill="#ffd23f"/><rect x="112" y="30" width="12" height="9" fill="#e2574c"/><path d="M112 94h12l-6 12z" fill="#f2d7b4"/><path d="M116 102h4l-2 4z" fill="#24170f"/></g>
+    </svg>
+  </header>
+
+  <section class="top">
+    <div class="box" aria-label="Is mahine ka goal">
+      <h2><span class="n">1</span>Is mahine ka goal</h2>
+      <p class="hint">Therapist se poocho: “Is mahine ka goal kya hai? Mera bachcha kya seekhega?”</p>
+      <label class="field"><span>Mahina</span><div class="write"></div></label>
+      <label class="field"><span>Therapy goal</span><div class="write"></div><div class="write"></div></label>
+      <label class="field"><span>Ghar pe main kya karwaun?</span><div class="write"></div></label>
+    </div>
+    <div class="box" aria-label="Ek baar check karo">
+      <h2><span class="n">2</span>Ek baar check karo</h2>
+      <ul class="checks">
+        <li><span class="sq"></span><span>Goal therapist se poocha aur likha</span></li>
+        <li><span class="sq"></span><span>Daily “ghar pe kya karwaun?” poochna shuru kiya</span></li>
+        <li><span class="sq"></span><span>Hearing test hua? <em>Date: ______ &nbsp;Result: ______</em></span></li>
+        <li><span class="sq"></span><span>Mahine ke end mein therapist ke saath notebook dekhi</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="page" aria-label="Roz ka log">
+    <h2><span class="n">3</span>Roz ka log</h2>
+    <div class="scroll">
+      <table class="log">
+        <colgroup><col class="d"><col><col><col class="m"><col></colgroup>
+        <thead><tr><th>Date</th><th>Therapy mein aaj kya seekha</th><th>Ghar pe kya practice kiya</th><th>Kitni der</th><th>Bachche ne kya kiya / naya kya bola</th></tr></thead>
+        <tbody>
+          <tr class="ex"><td>3 Dec</td><td>“more” bolna</td><td>khana khaate waqt roti dikha ke wait kiya</td><td>10 min</td><td>“mo..” bola, 2 baar!</td></tr>
+          <tr><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td></td><td></td><td></td><td></td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="page" aria-label="Pehle vs Ab">
+    <h2><span class="n">4</span>Pehle vs Ab</h2>
+    <p class="hint">Har naya change likho, chahe chhota ho: ek naya sound, eye contact, ishaara, turn lena.</p>
+    <div class="pa">
+      <div class="pehle">
+        <h3><span class="mark">✗</span> Pehle nahi karta tha</h3>
+        <ul><li class="ex">Paani chahiye toh sirf rota tha</li><li></li><li></li><li></li><li></li></ul>
+      </div>
+      <div class="ab">
+        <h3><span class="mark">✓</span> Ab kar raha hai <small style="font-weight:500;color:var(--muted)">(date ke saath)</small></h3>
+        <ul><li class="ex">Glass ki taraf point karta hai (28 Nov)</li><li></li><li></li><li></li><li></li></ul>
+      </div>
+    </div>
+  </section>
+
+  <ul class="tips" aria-label="Likhne ke tips">
+    <li><strong>Roz 2 minute.</strong> Soney se pehle likh lo, warna bhool jaate hain.</li>
+    <li><strong>Exact likho.</strong> “Thoda better” nahi, likho: “ba-ba bola”.</li>
+    <li><strong>Doubt ho toh</strong> notebook therapist ko dikhao, ya second opinion lo.</li>
+  </ul>
+
+  <footer>
+    <span>Blue handwriting wali lines sirf example hain.</span>
+    <span>Parents ke Sawaal with <strong>Drishti</strong> · Speech therapist</span>
+  </footer>
+</main>
