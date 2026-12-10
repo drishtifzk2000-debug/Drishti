@@ -1,8 +1,8 @@
-"""YouTube thumbnail (1280x720) for the full Expansion Technique video.
+"""YouTube thumbnail (1280x720) in the reference thumbnail style (reels/reference/thumbnails/THUMBNAIL_STYLE.md).
 
-Usage: python3 thumbnail.py <frame.png> <out.png>
-The frame is a raw still from the source clip (part 3, t=10.5s). Fonts come from ../../reels/din_regression/fonts,
-the 3D emoji from ../youtube_expansion_part6/assets (Microsoft Fluent UI Emoji, MIT).
+Usage: python3 thumbnail.py <frame.png> <selfie_segmenter.tflite> <out.png>
+<frame.png> is a raw still from part 1 at t=26.95s, mirrored back (hflip) so the book title reads correctly.
+Fonts come from ../../reels/din_regression/fonts.
 """
 import os, sys
 import numpy as np
@@ -11,78 +11,92 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FD = os.path.join(HERE, "..", "..", "reels", "din_regression", "fonts")
-AD = os.path.join(HERE, "..", "youtube_expansion_part6", "assets")
 W, H = 1280, 720
-YELLOW, WHITE, INK = (255, 210, 63), (255, 255, 255), (20, 16, 14)
-CORAL, GREEN = (226, 92, 80), (46, 158, 91)
-F = lambda n, s: ImageFont.truetype(os.path.join(FD, {"xb": "Poppins-ExtraBold.ttf", "b": "Poppins-Bold.ttf"}[n]), s)
+RED, WHITE = (229, 20, 20), (255, 255, 255)
+F = lambda n, s: ImageFont.truetype(os.path.join(FD, n), s)
 
-src = Image.open(sys.argv[1]).convert("RGB")
-# face ~ (633, 297) in the 1280x720 frame -> scale and put it on the right third
-sc = 1.42
-big = src.resize((int(src.width * sc), int(src.height * sc)), Image.LANCZOS)
-fx, fy = 633 * sc, 297 * sc
-ox, oy = int(905 - fx), int(320 - fy)
-can = Image.new("RGB", (W, H), (10, 9, 9))
-can.paste(big.filter(ImageFilter.UnsharpMask(2, 70, 2)), (ox, oy))
-# subtle grade: lift face, warm
-a = np.asarray(can).astype(np.float32)
-a = np.clip((a - 128) * 1.08 + 128 + 6, 0, 255); a[..., 0] *= 1.03; a[..., 2] *= 0.97
-can = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert("RGBA")
+FRAME, SEG, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
+src = np.array(Image.open(FRAME).convert("RGB"))
+FACE = (688, 298)            # face centre in the 1280x720 still (Haar box 564,174,248,248)
+BOOK_BOX = (440, 330, 650, 560)
 
-# left dark gradient so text pops; warm spotlight behind the head
-grad = np.zeros((H, W, 4), np.uint8)
-x = np.arange(W)
-alpha = np.clip((760 - x) / 420, 0, 1) ** 1.2 * 235
-grad[..., :3] = (12, 10, 10); grad[..., 3] = alpha.astype(np.uint8)[None, :]
-can.alpha_composite(Image.fromarray(grad))
-glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-ImageDraw.Draw(glow).ellipse([700, -40, 1180, 520], fill=(255, 190, 60, 50))
-can.alpha_composite(glow.filter(ImageFilter.GaussianBlur(90)))
+# ---- person cut-out: selfie segmenter + the bright book inside its box
+import mediapipe as mp
+from mediapipe.tasks import python as mpp
+from mediapipe.tasks.python import vision
+seg = vision.ImageSegmenter.create_from_options(vision.ImageSegmenterOptions(
+    base_options=mpp.BaseOptions(model_asset_path=SEG), output_confidence_masks=True))
+m = seg.segment(mp.Image(image_format=mp.ImageFormat.SRGB, data=np.ascontiguousarray(src))).confidence_masks[0].numpy_view()
+m = (m[..., 0] if m.ndim == 3 else m).astype(np.float32)
+m = np.clip((m - 0.3) / 0.4, 0, 1)
+x0, y0, x1, y1 = BOOK_BOX
+lum = cv2.cvtColor(src, cv2.COLOR_RGB2GRAY).astype(np.float32)
+bm = np.zeros_like(m); bm[y0:y1, x0:x1] = np.clip((lum[y0:y1, x0:x1] - 45) / 40, 0, 1)
+bm = cv2.morphologyEx(bm, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+alpha = cv2.GaussianBlur(np.maximum(m, bm), (0, 0), 1.6)
 
-d = ImageDraw.Draw(can)
+# ---- grade the subject: clarity + contrast + warmth (reference thumbnails are crisp and punchy)
+img = src.astype(np.float32)
+blur = cv2.GaussianBlur(img, (0, 0), 3)
+img = img + 0.9 * (img - blur)                        # clarity
+img = (img - 128) * 1.10 + 128 + 8
+img[..., 0] *= 1.03; img[..., 2] *= 0.96
+img = np.clip(img, 0, 255)
 
-def stroked(xy, text, font, fill, stroke=9, anchor="la"):
+# scale so the face is big and sits right of centre
+sc = 1.62
+tx, ty = 860 - FACE[0] * sc, 330 - FACE[1] * sc
+M = np.float32([[sc, 0, tx], [0, sc, ty]])
+subj = cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_CUBIC)
+a = cv2.warpAffine(alpha, M, (W, H), flags=cv2.INTER_LINEAR)
+subj = np.clip(subj + 0.6 * (subj - cv2.GaussianBlur(subj, (0, 0), 1.2)), 0, 255)   # re-sharpen after upscale
+
+# ---- background: dark charcoal, soft texture, red glow (as in the references)
+yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+bg = np.zeros((H, W, 3), np.float32) + np.array([30, 31, 34], np.float32)
+rng = np.random.default_rng(7)
+tex = cv2.GaussianBlur(rng.normal(0, 1, (H // 4, W // 4)).astype(np.float32), (0, 0), 3)
+bg += cv2.resize(tex, (W, H))[..., None] * 9
+glow = np.exp(-(((xx - 1080) / 420) ** 2 + ((yy - 40) / 260) ** 2))
+bg += glow[..., None] * np.array([150, 10, 10], np.float32)
+glow2 = np.exp(-(((xx - 860) / 330) ** 2 + ((yy - 360) / 330) ** 2))
+bg += glow2[..., None] * np.array([40, 36, 36], np.float32)        # soft light behind the head
+vig = 1 - 0.55 * np.clip(((xx - W / 2) / (W * 0.62)) ** 2 + ((yy - H / 2) / (H * 0.7)) ** 2, 0, 1)
+bg *= vig[..., None]
+# rim light: blurred mask, slightly bigger than the subject
+rim = cv2.GaussianBlur(cv2.dilate(a, np.ones((9, 9), np.uint8)), (0, 0), 10)
+bg += (rim - a).clip(0, 1)[..., None] * np.array([255, 200, 190], np.float32) * 0.16
+comp = bg * (1 - a[..., None]) + subj * a[..., None]
+can = Image.fromarray(np.clip(comp, 0, 255).astype(np.uint8)).convert("RGBA")
+
+# ---- headline: big white words + one red box (reference rule)
+def text_shadow(xy, text, font):
     sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ImageDraw.Draw(sh).text((xy[0] + 6, xy[1] + 8), text, font=font, fill=(0, 0, 0, 200), anchor=anchor, stroke_width=stroke, stroke_fill=(0, 0, 0, 200))
-    can.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6)))
-    ImageDraw.Draw(can).text(xy, text, font=font, fill=fill, anchor=anchor, stroke_width=stroke, stroke_fill=INK)
-
-def pill(x, y, text, font, bg, fg, padx=26, h=None, r=None):
-    tw = font.getlength(text); h = h or int(font.size * 1.55); r = r or h // 2
-    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ImageDraw.Draw(sh).rounded_rectangle([x + 4, y + 8, x + tw + 2 * padx + 4, y + h + 8], r, fill=(0, 0, 0, 150))
+    ImageDraw.Draw(sh).text((xy[0] + 3, xy[1] + 6), text, font=font, fill=(0, 0, 0, 190))
     can.alpha_composite(sh.filter(ImageFilter.GaussianBlur(7)))
-    dd = ImageDraw.Draw(can)
-    dd.rounded_rectangle([x, y, x + tw + 2 * padx, y + h], r, fill=bg)
-    dd.text((x + padx, y + h / 2 + 2), text, font=font, fill=fg, anchor="lm")
-    return x + tw + 2 * padx
+    ImageDraw.Draw(can).text(xy, text, font=font, fill=WHITE)
 
-# top label
-pill(46, 40, "EXPANSION TECHNIQUE", F("xb", 34), YELLOW, INK, h=60)
-# headline
-stroked((46, 128), "BACHCHA SIRF", F("xb", 84), WHITE)
-stroked((46, 222), "1 WORD", F("xb", 128), YELLOW)
-stroked((46, 362), "BOLTA HAI?", F("xb", 84), WHITE)
-# word blocks: paani -> paani chahiye?
-y = 500
-x1 = pill(46, y, "paani", F("xb", 46), CORAL, WHITE, h=82, r=22)
-ax = x1 + 18; ay = y + 41
+f1 = F("Poppins-ExtraBold.ttf", 118)
+text_shadow((44, 4), "1 Word Se", f1)
+f2 = F("Poppins-ExtraBold.ttf", 112)
+t2 = "Sentence!"
+bx0, by0 = 40, 158
+bw = int(f2.getlength(t2)) + 44; bh = 138
+sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+ImageDraw.Draw(sh).rectangle([bx0 + 4, by0 + 10, bx0 + bw + 4, by0 + bh + 10], fill=(0, 0, 0, 170))
+can.alpha_composite(sh.filter(ImageFilter.GaussianBlur(10)))
 d = ImageDraw.Draw(can)
-d.line([(ax, ay), (ax + 50, ay)], fill=YELLOW, width=12)
-d.polygon([(ax + 46, ay - 22), (ax + 80, ay), (ax + 46, ay + 22)], fill=YELLOW)
-pill(ax + 96, y, "paani chahiye?", F("xb", 46), GREEN, WHITE, h=82, r=22)
+d.rectangle([bx0, by0, bx0 + bw, by0 + bh], fill=RED)
+d.text((bx0 + 22, by0 + bh / 2 + 4), t2, font=f2, fill=WHITE, anchor="lm")
 
-# 3D emoji accents (child + sparkles) near the speaker, never on the face
-def emoji(name, size, x, y, rot=0):
-    im = Image.open(os.path.join(AD, name + ".png")).convert("RGBA").resize((size, size), Image.LANCZOS).rotate(rot, resample=Image.BICUBIC, expand=True)
-    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); a_ = im.split()[3].point(lambda v: v * 0.55)
-    sh.paste((0, 0, 0, 255), (x + 6, y + 12), a_)
-    can.alpha_composite(sh.filter(ImageFilter.GaussianBlur(8))); can.alpha_composite(im, (x, y))
-emoji("f_speech_balloon", 150, 1110, 70, -8)
-emoji("f_child", 150, 1105, 430, 6)
+# ---- dashed curved arrow from the red box to the book
+bxs = [(x0 * sc + tx), (y0 * sc + ty), (x1 * sc + tx), (y1 * sc + ty)]
+p0 = np.array([bx0 + bw * 0.55, by0 + bh + 16]); p2 = np.array([bxs[0] + 140, bxs[1] + 40]); p1 = np.array([p0[0] - 30, p2[1] + 10])
+pts = [((1 - u) ** 2) * p0 + 2 * (1 - u) * u * p1 + u ** 2 * p2 for u in np.linspace(0, 1, 60)]
+for i in range(0, 52, 6):
+    d.line([tuple(pts[i]), tuple(pts[min(i + 3, 59)])], fill=WHITE, width=7)
+tip = pts[-1]; dirv = (pts[-1] - pts[-6]); dirv /= np.linalg.norm(dirv); nrm = np.array([-dirv[1], dirv[0]])
+d.polygon([tuple(tip + dirv * 8), tuple(tip - dirv * 26 + nrm * 17), tuple(tip - dirv * 26 - nrm * 17)], fill=WHITE)
 
-# thin yellow frame
-ImageDraw.Draw(can).rectangle([0, 0, W - 1, H - 1], outline=YELLOW, width=10)
-can.convert("RGB").save(sys.argv[2], quality=95)
-print("saved", sys.argv[2])
+can.convert("RGB").save(OUT, quality=95)
+print("saved", OUT, "book box in thumb:", [int(v) for v in bxs])

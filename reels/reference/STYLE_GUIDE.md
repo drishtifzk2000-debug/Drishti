@@ -35,3 +35,7 @@ Use this guide whenever a new reel is edited "in my reference style".
 
 - Animated emoji: Google Noto Animated Emoji, licensed CC BY 4.0. Credit it in the post caption.
 - 3D emoji: Microsoft Fluent Emoji, licensed MIT.
+
+## YouTube thumbnails
+
+Always follow `thumbnails/THUMBNAIL_STYLE.md` (reference images in `thumbnails/`).
