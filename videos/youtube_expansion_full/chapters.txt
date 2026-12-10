@@ -1,0 +1,32 @@
+;FFMETADATA1
+title=Expansion Technique – bachche ki language kaise badhayein
+[CHAPTER]
+TIMEBASE=1/1000
+START=0
+END=31000
+title=Expansion kya hai?
+[CHAPTER]
+TIMEBASE=1/1000
+START=31000
+END=62033
+title=Examples + Step 1 & 2
+[CHAPTER]
+TIMEBASE=1/1000
+START=62033
+END=91833
+title=Step 3: saaf shabd, ishaare, repetition
+[CHAPTER]
+TIMEBASE=1/1000
+START=91833
+END=115533
+title=Aur examples + galat bole to kya karein
+[CHAPTER]
+TIMEBASE=1/1000
+START=115533
+END=141300
+title=2 common galtiyan
+[CHAPTER]
+TIMEBASE=1/1000
+START=141300
+END=175967
+title=Aaj ka challenge + recap
