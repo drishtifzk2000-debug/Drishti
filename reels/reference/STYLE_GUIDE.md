@@ -39,3 +39,7 @@ Use this guide whenever a new reel is edited "in my reference style".
 ## YouTube thumbnails
 
 Always follow `thumbnails/THUMBNAIL_STYLE.md` (reference images in `thumbnails/`).
+
+## Reference style 2 (cinematic podcast, big Anton keywords)
+
+See `figuringout_style/STYLE_GUIDE.md`. Used for YouTube teaser Shorts (`reels/shorts_expansion/`).
