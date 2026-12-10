@@ -879,7 +879,7 @@ def main():
     events += [(s - 0.12, "swish") for s, _, _, _ in ZOOMS]
     events += [(t, "pop") for t, _, _ in LAD] + [(NAME_T[0] + 0.1, "swish"), (BR[1][0] + 0.3, "boop"),
                (BR[3][0] + 0.15, "chime"), (P_PRESS, "tick"), (P_REP, "tick"), (BR[6][0] + 0.3, "clap"),
-               (END0 + 0.9, "tick"), (END0 + 0.95, "ding"), (END0 + 1.1, "ring")]
+]
     SFX = (lib, gain)
     audio = build_audio(events)
     with wave.open(audio) as wf:
@@ -998,14 +998,6 @@ def main():
             if c0 <= t < c1:
                 blit(frame, spr, (W - spr.width) / 2, 950 - spr.height / 2, 1.0, 1.0 if c0 <= 0.01 else 0.93 + 0.07 * ease_out_back((t - c0) / 0.14))
                 break
-        # end: subscribe card + cursor click (left side, face clear)
-        if t >= END0:
-            u = t - END0; st = 1 if u >= 0.95 else 0
-            card = subscribe_card(avatar, st, 18 * math.sin((u - 0.95) * 25) * math.exp(-max(0, u - 0.95) * 3) if st else 0)
-            blit(frame, card, 40, 690 + 30 * (1 - ease(u / 0.35)), min(1, u / 0.3), 0.9 + 0.1 * ease_out_back(u / 0.4))
-            if 0.4 <= u <= 1.7:
-                p = ease((u - 0.4) / 0.5); cxp = 890 - 200 * p; cyp = 925 - 125 * p
-                blit(frame, CUR, cxp, cyp, 1.0, 0.85 if 0.9 <= u <= 1.0 else 1.0)
         if only:
             Image.fromarray(frame).save(f"{OUT}_{fi / FPS:.2f}.png")
             if fi >= max(only): break
