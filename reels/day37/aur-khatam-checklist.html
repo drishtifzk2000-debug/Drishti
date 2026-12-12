@@ -1,0 +1,222 @@
+<title>Aur Khatam Checklist</title>
+<meta name="claude:search" content="A printable one-page checklist of ten mealtime tips that help a young child say first words like aur (more) and khatam (all done). Each tip card shows what not to do and what to do instead, with an example line in Hinglish and a tick box. Warm paper sheet with teal, yellow and coral, a drawn plate with a roti and speech bubble, and a four-step method strip.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE everyday, warm; same series look as the Playtime and Body Parts checklists
+   IDEA a fridge sheet of ten mealtime swaps: the habit to drop (coral) beside the habit to try (teal)
+   PICTURE a drawn plate with a roti and an "aur?" speech bubble, from the Day 37 lunch reel
+   COLOUR paper white, ink brown-black, teal for do, coral for don't, haldi yellow as the accent
+   TYPE Bricolage Grotesque (series display face) + Inter
+   LAYOUT header with bubble right; 4-step strip; 10 swap cards in 2 columns; rules band; footer. Phone: one column */
+:root {
+  --paper: #fffdf9; --ink: #24170f; --muted: #6b5a50; --teal: #12766d; --haldi: #ffd23f; --coral: #d94a3f;
+  --card: #f3faf8; --line: #d7e9e5; --dont: #fdf0ee; --on-teal: #ffffff;
+  --display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #121a19; --ink: #eef5f3; --muted: #a9bbb7; --teal: #5cc9bd; --coral: #f08a80;
+  --card: #1b2624; --line: #2c3c39; --dont: #2a1d1b; --on-teal: #121a19; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --paper: #121a19; --ink: #eef5f3; --muted: #a9bbb7; --teal: #5cc9bd; --coral: #f08a80;
+  --card: #1b2624; --line: #2c3c39; --dont: #2a1d1b; --on-teal: #121a19; color-scheme: dark }
+* { box-sizing: border-box; min-width: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.45; margin: 0; }
+.sheet { max-width: 880px; margin: 0 auto; padding-block: 28px 32px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 16px; }
+
+header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 20px; align-items: end; }
+.head-text { display: grid; gap: 6px; }
+.eyebrow { justify-self: start; background: var(--teal); color: var(--on-teal); font-weight: 700; font-size: 12px; padding: 5px 12px; border-radius: 999px; }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(30px, 6vw, 44px); line-height: 1.02; margin: 4px 0 0; letter-spacing: -0.02em; text-wrap: balance; }
+h1 mark { background: linear-gradient(transparent 58%, var(--haldi) 58%); color: inherit; padding: 0 2px; }
+.lede { margin: 0; color: var(--muted); max-width: 60ch; }
+.pic { width: 190px; height: 140px; }
+@media (max-width: 620px) { header { grid-template-columns: 1fr; } .pic { width: 170px; height: 125px; order: -1; } }
+
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 12px; border-radius: 14px; background: var(--haldi); color: #24170f; }
+@media (max-width: 720px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 420px) { .steps { grid-template-columns: 1fr; } }
+.steps h2 { grid-column: 1 / -1; font-family: var(--display); font-weight: 800; font-size: 17px; margin: 0 0 2px; }
+.step { background: #fffdf4; border-radius: 10px; padding: 8px 10px; font-size: 13px; display: grid; grid-template-columns: 24px 1fr; gap: 8px; align-items: start; }
+.step b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: #fff; font-size: 12px; background: #12766d; }
+.step i { font-style: normal; font-weight: 700; }
+
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; list-style: none; margin: 0; padding: 0; counter-reset: c; }
+@media (max-width: 620px) { .cards { grid-template-columns: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; counter-increment: c; }
+.card label { display: grid; grid-template-columns: 30px 1fr 20px; gap: 10px; align-items: start; cursor: pointer; }
+.card .n { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--haldi); color: #24170f; font-weight: 800; font-size: 13px; }
+.card .n::before { content: counter(c); }
+.card h3 { font-family: var(--display); font-weight: 700; font-size: 17px; margin: 2px 0 5px; }
+.swap { display: grid; gap: 3px; font-size: 13px; }
+.swap p { margin: 0; padding: 3px 8px 3px 74px; border-radius: 7px; position: relative; }
+.swap p > span { position: absolute; left: 8px; top: 3px; white-space: nowrap; font-size: 11.5px; }
+.dont { background: var(--dont); }
+.dont span { color: var(--coral); font-weight: 700; }
+.do { background: var(--paper); border: 1px solid var(--line); }
+.do span { color: var(--teal); font-weight: 700; }
+.swap i { font-style: normal; font-weight: 600; }
+.card input { appearance: none; width: 18px; height: 18px; margin: 5px 0 0; border: 2px solid var(--teal); border-radius: 5px; display: grid; place-items: center; cursor: pointer; background: var(--paper); }
+.card input:checked { background: var(--teal); }
+.card input:checked::after { content: ""; width: 4px; height: 9px; border: solid var(--on-teal); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+.card input:focus-visible { outline: 3px solid var(--haldi); outline-offset: 2px; }
+.card:has(input:checked) { border-color: var(--teal); }
+.from { display: inline-block; font-size: 11px; font-weight: 700; color: var(--teal); border: 1px solid var(--teal); border-radius: 999px; padding: 0 7px; margin-left: 6px; vertical-align: 2px; }
+
+.rules { border: 2px solid var(--teal); border-radius: 14px; padding: 10px 16px; display: grid; gap: 6px; }
+.rules h2 { font-family: var(--display); font-size: 17px; margin: 0; color: var(--teal); }
+.rules ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px 18px; }
+@media (max-width: 720px) { .rules ul { grid-template-columns: 1fr; } }
+.rules li { font-size: 13px; padding-left: 14px; position: relative; }
+.rules li::before { content: ""; position: absolute; left: 0; top: .55em; width: 7px; height: 7px; border-radius: 2px; background: var(--coral); }
+
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; font-size: 12.5px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 10px; }
+footer strong { color: var(--teal); }
+.progress { font-weight: 600; color: var(--ink); }
+
+@page { size: A4; margin: 9mm 11mm; }
+@media print {
+  :root { --paper: #fffdf9; --ink: #24170f; --muted: #6b5a50; --teal: #12766d; --coral: #d94a3f; --card: #f3faf8; --line: #d7e9e5; --dont: #fdf0ee; --on-teal: #fff; color-scheme: light; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-size: 12px; line-height: 1.28; }
+  .sheet { max-width: none; padding: 0; gap: 7px; }
+  h1 { font-size: 29px; } .lede { font-size: 11.5px; } .head-text { gap: 3px; }
+  .pic { width: 140px; height: 103px; }
+  .steps { padding: 8px; gap: 6px; } .steps h2 { font-size: 15px; } .step { font-size: 11.3px; padding: 5px 8px; }
+  .cards { gap: 6px; }
+  .card { padding: 6px 10px; break-inside: avoid; }
+  .card label { gap: 8px; }
+  .card h3 { font-size: 14.5px; margin: 0 0 3px; }
+  .swap { font-size: 11px; gap: 2px; } .swap p { padding: 2px 7px 2px 62px; } .swap p > span { top: 2px; left: 7px; font-size: 10px; }
+  .rules { padding: 7px 12px; gap: 4px; } .rules h2 { font-size: 15px; } .rules li { font-size: 11.3px; }
+  footer { font-size: 11px; padding-top: 6px; }
+  .progress { display: none; }
+}
+</style>
+
+<main class="sheet">
+  <header>
+    <div class="head-text">
+      <span class="eyebrow">Day 37 of 100 · Lunch time words</span>
+      <h1>Khaane ke Time: <mark>“Aur” aur “Khatam”</mark> · 10 Tips</h1>
+      <p class="lede">Lunch aur dinner roz aate hain, isliye ye bolna seekhne ka sabse aasaan time hai. Har tip mein ek aadat chhodni hai aur ek nayi try karni hai. Roz ek tip try karo aur tick karo.</p>
+    </div>
+    <svg class="pic" viewBox="0 0 190 140" role="img" aria-label="A plate with a roti and a speech bubble saying aur?">
+      <ellipse cx="80" cy="132" rx="66" ry="6" fill="#000" opacity=".08"/>
+      <ellipse cx="80" cy="96" rx="66" ry="30" fill="#ffffff" stroke="#24170f" stroke-width="4"/>
+      <ellipse cx="80" cy="94" rx="44" ry="18" fill="none" stroke="#d7e9e5" stroke-width="3"/>
+      <ellipse cx="80" cy="88" rx="34" ry="15" fill="#f2c27b" stroke="#24170f" stroke-width="3.5"/>
+      <circle cx="68" cy="85" r="3" fill="#c98a3d"/><circle cx="88" cy="90" r="2.5" fill="#c98a3d"/><circle cx="94" cy="83" r="2" fill="#c98a3d"/>
+      <path d="M118 8h56a12 12 0 0 1 12 12v26a12 12 0 0 1-12 12h-30l-16 14 3-14h-13a12 12 0 0 1-12-12V20a12 12 0 0 1 12-12z" fill="#ffd23f" stroke="#24170f" stroke-width="4" stroke-linejoin="round"/>
+      <text x="146" y="40" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="19" fill="#24170f">aur?</text>
+    </svg>
+  </header>
+
+  <section class="steps" aria-label="The 4-step method from the reel">
+    <h2>Lunch time pe ye 4 steps (reel se)</h2>
+    <div class="step"><b>1</b><span>Thoda dene ke baad poocho: <i>“Aur roti chahiye?”</i></span></div>
+    <div class="step"><b>2</b><span>Do aur bolo: <i>“Aur lo!”</i></span></div>
+    <div class="step"><b>3</b><span>Roti khatam ho toh <i>plate dikha ke</i> bolo: “Khatam!”</span></div>
+    <div class="step"><b>4</b><span><i>3 second ruko</i> aur bachche ko bolne ka mauka do.</span></div>
+  </section>
+
+  <ol class="cards" aria-label="Ten tips">
+    <li class="card"><label><span class="n"></span><span>
+      <h3>“Aur” ka mauka banao <span class="from">reel</span></h3>
+      <span class="swap"><p class="dont"><span>Mat karo</span>Bina pooche plate mein aur daal dena</p>
+      <p class="do"><span>Ye karo</span>Pehle poocho: <i>“Aur roti chahiye?”</i> Phir do aur bolo: <i>“Aur lo!”</i></p></span></span>
+      <input type="checkbox" id="t1" aria-label="Tried tip 1"></label></li>
+
+    <li class="card"><label><span class="n"></span><span>
+      <h3>“Khatam” dikha ke bolo <span class="from">reel</span></h3>
+      <span class="swap"><p class="dont"><span>Mat karo</span>Chupchaap khaali plate utha lena</p>
+      <p class="do"><span>Ye karo</span>Khaali plate dikhao, haath khol ke bolo: <i>“Khatam! Roti khatam.”</i></p></span></span>
+      <input type="checkbox" id="t2" aria-label="Tried tip 2"></label></li>
+
+    <li class="card"><label><span class="n"></span><span>
+      <h3>3 second rule <span class="from">reel</span></h3>
+      <span class="swap"><p class="dont"><span>Mat karo</span>Sawaal poochte hi khud jawaab de dena</p>
+      <p class="do"><span>Ye karo</span>Poocho, bachche ki taraf dekho aur <i>3 second ruko.</i></p></span></span>
+      <input type="checkbox" id="t3" aria-label="Tried tip 3"></label></li>
+
+    <li class="card"><label><span class="n"></span><span>
+      <h3>Har koshish pe khush ho jao <span class="from">reel</span></h3>
+      <span class="swap"><p class="dont"><span>Mat karo</span>“Poora bolo, tab milega” pe atak jaana</p>
+      <p class="do"><span>Ye karo</span>“Au…” ya ishaara bhi kare toh do, aur sahi word bolo: <i>“Haan, aur!”</i></p></span></span>
+      <input type="checkbox" id="t4" aria-label="Tried tip 4"></label></li>
+
+    <li class="card"><label><span class="n"></span><span>
+      <h3>Thoda-thoda do</h3>
+      <span class="swap"><p class="dont"><span>Mat karo</span>Ek baar mein poori plate bhar dena</p>
+      <p class="do"><span>Ye karo</span>Chhote tukde do, taaki bachche ko baar-baar <i>“aur”</i> maangne ka mauka mile.</p></span></span>
+      <input type="checkbox" id="t5" aria-label="Tried tip 5"></label></li>
+
+    <li class="card"><label><span class="n"></span><span>
+      <h3>Choice do</h3>
+      <span class="swap"><p class="dont"><span>Mat karo</span>Sirf haan/naa wala sawaal: “Chawal khaoge?”</p>
+      <p class="do"><span>Ye karo</span><i>“Roti ya chawal?”</i> Dono dikhao aur ruko.</p></span></span>
+      <input type="checkbox" id="t6" aria-label="Tried tip 6"></label></li>
+
+    <li class="card"><label><span class="n"></span><span>
+      <h3>Khaane ka naam lo</h3>
+      <span class="swap"><p class="dont"><span>Mat karo</span>“Ye lo, ye khao” (bina naam ke)</p>
+      <p class="do"><span>Ye karo</span>Naam aur ek word jodo: <i>“Roti. Garam roti.”</i></p></span></span>
+      <input type="checkbox" id="t7" aria-label="Tried tip 7"></label></li>
+
+    <li class="card"><label><span class="n"></span><span>
+      <h3>Khaane ke time screen band</h3>
+      <span class="swap"><p class="dont"><span>Mat karo</span>Phone ya TV dikha ke khaana khilana</p>
+      <p class="do"><span>Ye karo</span>Screen band karo, saamne baitho aur face to face baat karo.</p></span></span>
+      <input type="checkbox" id="t8" aria-label="Tried tip 8"></label></li>
+
+    <li class="card"><label><span class="n"></span><span>
+      <h3>Khud bolke dikhao</h3>
+      <span class="swap"><p class="dont"><span>Mat karo</span>Sirf bachche se hi bulwaane ki koshish</p>
+      <p class="do"><span>Ye karo</span>Ghar wale bhi bolein: <i>“Papa ko aur chahiye.” “Mera khatam!”</i></p></span></span>
+      <input type="checkbox" id="t9" aria-label="Tried tip 9"></label></li>
+
+    <li class="card"><label><span class="n"></span><span>
+      <h3>Ishaara + word saath mein</h3>
+      <span class="swap"><p class="dont"><span>Mat karo</span>Sirf ishaare se kaam chala lena</p>
+      <p class="do"><span>Ye karo</span>Ishaara karo aur word bolo: ungliyaan jodo + <i>“aur”</i>, haath kholo + <i>“khatam”</i>.</p></span></span>
+      <input type="checkbox" id="t10" aria-label="Tried tip 10"></label></li>
+  </ol>
+
+  <section class="rules" aria-label="Remember">
+    <h2>Yaad rakho</h2>
+    <ul>
+      <li><strong>Khaana sazaa nahi.</strong> Word ke liye khaana mat roko. Mauka do, pressure nahi.</li>
+      <li><strong>Roz same words.</strong> Har meal mein “aur” aur “khatam”: repetition se bachcha seekhta hai.</li>
+      <li><strong>Sabko batao.</strong> Dadi, papa, didi: sab khaane pe yahi try karein.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <span class="progress" id="progress" aria-live="polite">0 of 10 tried</span>
+    <span>Tips 1–4 Day 37 reel se hain.</span>
+    <span>Parents ke Sawaal with <strong>Drishti</strong> · Speech therapist</span>
+  </footer>
+</main>
+
+<script>
+{
+  const KEY = "aur-khatam-v1";
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { saved = {}; }
+  const boxes = [...document.querySelectorAll(".card input")];
+  const out = document.getElementById("progress");
+  const update = () => { const n = boxes.filter(b => b.checked).length; out.textContent = n + " of 10 tried" + (n === 10 ? " · shabaash!" : ""); };
+  boxes.forEach(cb => {
+    if (saved[cb.id]) cb.checked = true;
+    cb.addEventListener("change", () => {
+      saved[cb.id] = cb.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+      update();
+    });
+  });
+  update();
+}
+</script>
