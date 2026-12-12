@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>First Words – 3D scene</title>
+<style>
+  @font-face { font-family: 'Fredoka'; font-weight: 600; src: url('node_modules/@fontsource/fredoka/files/fredoka-latin-600-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Fredoka'; font-weight: 700; src: url('node_modules/@fontsource/fredoka/files/fredoka-latin-700-normal.woff2') format('woff2'); }
+  html, body { margin: 0; background: #000; }
+  canvas { display: block; }
+  #gl { position: absolute; left: -99999px; }
+</style>
+<script type="importmap">{ "imports": { "three": "./node_modules/three/build/three.module.js" } }</script>
+</head>
+<body>
+<canvas id="out" width="1280" height="720"></canvas>
+<script type="module">
+import * as THREE from 'three';
+
+const W = 1280, H = 720;
+const TL = await (await fetch('timeline.json')).json();
+const cues = TL.cues, SONGS = TL.songs;
+await document.fonts.load('700 40px Fredoka');
+await document.fonts.load('600 40px Fredoka');
+
+// ---------------- helpers ----------------
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const lerp = (a, b, k) => a + (b - a) * k;
+const lerpV = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
+function hash(n) { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
+function cueAt(t) {
+  let lo = 0, hi = cues.length - 1;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (cues[m].t0 <= t) lo = m; else hi = m - 1; }
+  return lo;
+}
+
+// ---------------- renderer / scene ----------------
+const glCanvas = document.createElement('canvas'); glCanvas.id = 'gl'; document.body.appendChild(glCanvas);
+const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H, false);
+renderer.setPixelRatio(1);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#ffe7c4');
+const camera = new THREE.PerspectiveCamera(36, W / H, 0.1, 50);
+
+scene.add(new THREE.HemisphereLight('#fff6e8', '#b98c6a', 1.6));
+const key = new THREE.DirectionalLight('#ffffff', 2.0); key.position.set(2.5, 4, 5); scene.add(key);
+const rim = new THREE.DirectionalLight('#ffd1ec', 1.0); rim.position.set(-3, 3, -2); scene.add(rim);
+const fill = new THREE.PointLight('#fff1d6', 6, 12); fill.position.set(0, 2.2, 3.2); scene.add(fill);
+
+const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0, ...o });
+function mesh(geo, mat, pos, parent = scene) { const m = new THREE.Mesh(geo, mat); if (pos) m.position.set(...pos); parent.add(m); return m; }
+const sph = (r, s = 32) => new THREE.SphereGeometry(r, s, Math.max(12, s / 2));
+
+// ---------------- room ----------------
+mesh(new THREE.PlaneGeometry(30, 12), M('#ffe2b8'), [0, 3, -1.6]);
+mesh(new THREE.PlaneGeometry(30, 10), M('#f6c98f'), [0, 0, 2]).rotation.x = -Math.PI / 2;
+// rainbow on the wall
+const rainbowCols = ['#ff7b7b', '#ffb35c', '#ffe066', '#7fd67f', '#6ec3ff', '#b18cff'];
+rainbowCols.forEach((c, i) => {
+  const r = mesh(new THREE.TorusGeometry(1.25 - i * 0.1, 0.05, 12, 64, Math.PI), M(c), [-2.35, 1.75, -1.5]);
+});
+// soft circles + stars on the wall
+[['#ffcfe0', 2.7, 2.9, 0.55], ['#c9f0d8', 3.4, 1.7, 0.4], ['#cfe6ff', -3.6, 3.1, 0.45], ['#fff0a8', 1.6, 3.3, 0.3], ['#e6d7ff', -1.2, 3.4, 0.25]]
+  .forEach(([c, x, y, r]) => mesh(new THREE.CircleGeometry(r, 48), M(c), [x, y, -1.55]));
+function starShape(r1, r2) { const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + Math.PI / 2; const r = i % 2 ? r2 : r1; i ? s.lineTo(Math.cos(a) * r, Math.sin(a) * r) : s.moveTo(Math.cos(a) * r, Math.sin(a) * r); } return s; }
+const stars = [];
+[[2.2, 2.3, '#ffd34d'], [3.1, 3.2, '#ff9ec7'], [0.9, 3.0, '#a7e37f']].forEach(([x, y, c], i) => {
+  const s = mesh(new THREE.ExtrudeGeometry(starShape(0.18, 0.08), { depth: 0.04, bevelEnabled: false }), M(c), [x, y, -1.5]); stars.push(s);
+});
+// shelf with blocks on the right
+mesh(new THREE.BoxGeometry(1.3, 0.06, 0.35), M('#c98a5a'), [2.75, 1.9, -1.35]);
+[['#ff7b7b', 2.3, 'A'], ['#6ec3ff', 2.6, 'B'], ['#7fd67f', 2.9, 'C'], ['#ffd34d', 3.2, 'D']].forEach(([c, x]) => mesh(new THREE.BoxGeometry(0.24, 0.24, 0.24), M(c), [x, 2.05, -1.3]).rotation.y = 0.3 * hash(x));
+
+// table
+const tableTop = 1.0;
+mesh(new THREE.BoxGeometry(3.6, 0.1, 1.25), M('#d79a63'), [0, tableTop - 0.05, 0.35]);
+mesh(new THREE.BoxGeometry(3.6, 1.0, 0.08), M('#e8b07a'), [0, 0.45, 0.95]);
+// table-front decoration (dots)
+['#ff7b7b', '#ffd34d', '#7fd67f', '#6ec3ff', '#b18cff'].forEach((c, i) => mesh(new THREE.CircleGeometry(0.1, 32), M(c), [-1.2 + i * 0.6, 0.55, 1.0]));
+
+// ---------------- host character ----------------
+const SKIN = M('#c98c62'), TEAL = M('#20b2aa'), HAIR = M('#2a1a12', { roughness: 0.8 }), WHITE = M('#ffffff'), DARK = M('#1c1410');
+const host = new THREE.Group(); scene.add(host);
+const torso = mesh(new THREE.CapsuleGeometry(0.43, 0.6, 8, 32), TEAL, [0, 1.42, 0], host); torso.scale.set(1.18, 1, 0.9);
+mesh(new THREE.TorusGeometry(0.17, 0.045, 12, 32), WHITE, [0, 1.92, 0.02], host).rotation.x = Math.PI / 2;
+// heart pin on the shirt
+const heartShape = new THREE.Shape(); heartShape.moveTo(0, -0.06); heartShape.bezierCurveTo(-0.12, 0.02, -0.05, 0.11, 0, 0.05); heartShape.bezierCurveTo(0.05, 0.11, 0.12, 0.02, 0, -0.06);
+mesh(new THREE.ExtrudeGeometry(heartShape, { depth: 0.02, bevelEnabled: false }), M('#ff6f91'), [-0.2, 1.62, 0.42], host);
+mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.2, 24), SKIN, [0, 1.95, 0], host);
+
+const head = new THREE.Group(); head.position.set(0, 2.25, 0); host.add(head);
+mesh(sph(0.37, 48), SKIN, [0, 0, 0], head);
+const hairCap = mesh(new THREE.SphereGeometry(0.395, 48, 24, 0, Math.PI * 2, 0, Math.PI * 0.52), HAIR, [0, 0.02, -0.03], head); hairCap.rotation.x = -0.42;
+mesh(sph(0.16), HAIR, [0, 0.36, -0.2], head); // bun
+mesh(new THREE.TorusGeometry(0.1, 0.03, 10, 24), M('#ff6f91'), [0, 0.3, -0.12], head).rotation.x = 1.0; // hair band
+// ears + earrings
+[-1, 1].forEach(s => { mesh(sph(0.07), SKIN, [s * 0.36, -0.02, 0], head); mesh(sph(0.03), M('#ffd34d', { metalness: 0.4 }), [s * 0.37, -0.1, 0.02], head); });
+// eyes
+const eyes = [];
+[-1, 1].forEach(s => {
+  const g = new THREE.Group(); g.position.set(s * 0.13, 0.05, 0.31); head.add(g);
+  mesh(sph(0.075), WHITE, [0, 0, 0], g);
+  mesh(sph(0.047), M('#3a2416'), [0, 0, 0.042], g);
+  mesh(sph(0.025), DARK, [0, 0, 0.07], g);
+  mesh(sph(0.012), WHITE, [0.015, 0.018, 0.083], g);
+  eyes.push(g);
+});
+const brows = [-1, 1].map(s => { const b = mesh(new THREE.CapsuleGeometry(0.018, 0.08, 4, 8), HAIR, [s * 0.13, 0.17, 0.33], head); b.rotation.z = Math.PI / 2 + s * 0.12; return b; });
+[-1, 1].forEach(s => { const c = mesh(sph(0.06), M('#ff9aa8', { transparent: true, opacity: 0.6 }), [s * 0.22, -0.09, 0.28], head); c.scale.set(1, 0.6, 0.3); });
+mesh(sph(0.04), M('#b97a52'), [0, -0.04, 0.36], head); // nose
+const smile = mesh(new THREE.TorusGeometry(0.075, 0.016, 8, 24, Math.PI), M('#8a2a2a'), [0, -0.15, 0.335], head); smile.rotation.z = Math.PI;
+const mouthGroup = new THREE.Group(); mouthGroup.position.set(0, -0.16, 0.33); head.add(mouthGroup);
+const mouth = mesh(sph(0.08), M('#7a1f2b'), [0, 0, 0], mouthGroup);
+const tongue = mesh(sph(0.045), M('#ff7f8f'), [0, -0.035, 0.03], mouthGroup);
+const teeth = mesh(new THREE.BoxGeometry(0.09, 0.022, 0.02), WHITE, [0, 0.045, 0.045], mouthGroup);
+
+// arms (2-bone IK)
+const UP = new THREE.Vector3(0, 1, 0);
+function makeLimb(mat) { const m = mesh(new THREE.CylinderGeometry(1, 1, 1, 20), mat, null, host); return m; }
+function placeLimb(m, a, b, r) { const d = b.clone().sub(a); const len = d.length(); m.position.copy(a).addScaledVector(d, 0.5); m.scale.set(r, len, r); m.quaternion.setFromUnitVectors(UP, d.normalize()); }
+const arms = [-1, 1].map(s => ({
+  s, shoulder: V(s * 0.47, 1.76, 0),
+  upper: makeLimb(TEAL), lower: makeLimb(TEAL), elbowBall: mesh(sph(0.088), TEAL, null, host), shoulderBall: mesh(sph(0.12), TEAL, null, host),
+  cuff: mesh(new THREE.TorusGeometry(0.075, 0.02, 8, 20), WHITE, null, host),
+  hand: mesh(sph(0.1), SKIN, null, host),
+}));
+const L1 = 0.42, L2 = 0.42;
+function solveArm(arm, target) {
+  const S = arm.shoulder; let d = target.clone().sub(S); let D = d.length();
+  D = clamp(D, 0.1, L1 + L2 - 0.001); d.normalize();
+  const x = (L1 * L1 - L2 * L2 + D * D) / (2 * D); const h = Math.sqrt(Math.max(0, L1 * L1 - x * x));
+  let pole = V(arm.s * 0.6, -1, -0.3); pole.sub(d.clone().multiplyScalar(pole.dot(d))).normalize();
+  const E = S.clone().addScaledVector(d, x).addScaledVector(pole, h);
+  const Hn = S.clone().addScaledVector(d, D);
+  placeLimb(arm.upper, S, E, 0.085); placeLimb(arm.lower, E, Hn, 0.075);
+  arm.elbowBall.position.copy(E); arm.shoulderBall.position.copy(S);
+  const dir = Hn.clone().sub(E).normalize();
+  arm.cuff.position.copy(Hn).addScaledVector(dir, -0.06); arm.cuff.quaternion.setFromUnitVectors(V(0, 0, 1), dir);
+  arm.hand.position.copy(Hn).addScaledVector(dir, 0.04);
+  return arm.hand.position;
+}
+
+// ---------------- Teddy ----------------
+const BROWN = M('#a86b3c'), LIGHTBROWN = M('#e2b98a');
+const teddy = new THREE.Group(); teddy.position.set(-1.2, tableTop, 0.4); scene.add(teddy);
+const tBody = mesh(sph(0.23), BROWN, [0, 0.22, 0], teddy); tBody.scale.set(1, 1.05, 0.9);
+mesh(sph(0.13), LIGHTBROWN, [0, 0.2, 0.15], teddy).scale.set(1, 1.1, 0.5);
+const tHead = new THREE.Group(); tHead.position.set(0, 0.56, 0); teddy.add(tHead);
+mesh(sph(0.19), BROWN, [0, 0, 0], tHead);
+[-1, 1].forEach(s => { mesh(sph(0.07), BROWN, [s * 0.15, 0.15, -0.02], tHead); mesh(sph(0.04), LIGHTBROWN, [s * 0.15, 0.15, 0.02], tHead); mesh(sph(0.03), DARK, [s * 0.07, 0.04, 0.165], tHead); mesh(sph(0.009), WHITE, [s * 0.07 + 0.01, 0.05, 0.19], tHead); });
+mesh(sph(0.085), LIGHTBROWN, [0, -0.05, 0.15], tHead).scale.set(1.1, 0.8, 0.7);
+mesh(sph(0.03), DARK, [0, -0.02, 0.21], tHead);
+const tMouth = mesh(new THREE.TorusGeometry(0.03, 0.008, 6, 16, Math.PI), DARK, [0, -0.08, 0.2], tHead); tMouth.rotation.z = Math.PI;
+// bow tie
+[-1, 1].forEach(s => { const b = mesh(new THREE.ConeGeometry(0.05, 0.08, 16), M('#e63b5a'), [s * 0.045, 0.4, 0.14], teddy); b.rotation.z = s * Math.PI / 2; });
+const tArms = [-1, 1].map(s => { const piv = new THREE.Group(); piv.position.set(s * 0.2, 0.33, 0.02); teddy.add(piv); const a = mesh(new THREE.CapsuleGeometry(0.06, 0.14, 4, 12), BROWN, [0, -0.1, 0], piv); return piv; });
+[-1, 1].forEach(s => { const f = mesh(new THREE.CapsuleGeometry(0.07, 0.1, 4, 12), BROWN, [s * 0.12, 0.05, 0.14], teddy); f.rotation.x = Math.PI / 2; });
+
+// ---------------- Mama doll ----------------
+const doll = new THREE.Group(); doll.position.set(1.05, tableTop, 0.42); scene.add(doll);
+mesh(new THREE.ConeGeometry(0.19, 0.42, 32), M('#ff8fb8'), [0, 0.21, 0], doll);
+mesh(new THREE.TorusGeometry(0.1, 0.02, 8, 24), M('#ffffff'), [0, 0.4, 0], doll).rotation.x = Math.PI / 2;
+const dHead = new THREE.Group(); dHead.position.set(0, 0.54, 0); doll.add(dHead);
+mesh(sph(0.12), M('#b77a50'), [0, 0, 0], dHead);
+const dh = mesh(new THREE.SphereGeometry(0.13, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.55), HAIR, [0, 0.01, -0.01], dHead); dh.rotation.x = -0.45;
+mesh(new THREE.CapsuleGeometry(0.09, 0.2, 4, 12), HAIR, [0, -0.1, -0.07], dHead);
+[-1, 1].forEach(s => mesh(sph(0.018), DARK, [s * 0.045, 0.01, 0.11], dHead));
+const dSmile = mesh(new THREE.TorusGeometry(0.03, 0.008, 6, 16, Math.PI), M('#8a2a2a'), [0, -0.04, 0.112], dHead); dSmile.rotation.z = Math.PI;
+mesh(sph(0.012), M('#e63b5a'), [0, 0.06, 0.118], dHead); // bindi-style dot
+const dArms = [-1, 1].map(s => { const a = mesh(new THREE.CapsuleGeometry(0.03, 0.14, 4, 8), M('#b77a50'), [s * 0.12, 0.3, 0.02], doll); a.rotation.z = s * 0.5; return a; });
+// "MAMA" heart sign beside doll is drawn in the overlay instead
+
+// ---------------- Blanket (tent) ----------------
+const blanketTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#ffd34d'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#ff9f43'; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) if ((x + y) % 2 === 0) g.fillRect(x * 32, y * 32, 32, 32); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 1); return t; })();
+const blanket = new THREE.Group(); scene.add(blanket);
+mesh(new THREE.ConeGeometry(0.33, 0.78, 40, 1, true), new THREE.MeshStandardMaterial({ map: blanketTex, side: THREE.DoubleSide, roughness: 0.9 }), [0, 0.39, 0], blanket);
+mesh(sph(0.07), M('#ff9f43'), [0, 0.78, 0], blanket);
+
+// ---------------- Props ----------------
+const ballTex = (() => { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d'); const cols = ['#ff4d4d', '#ffffff', '#ffd34d', '#ffffff', '#3fa9f5', '#ffffff']; cols.forEach((col, i) => { g.fillStyle = col; g.fillRect(i * 512 / 6, 0, 512 / 6 + 1, 256); }); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const ball = mesh(sph(0.2, 48), new THREE.MeshStandardMaterial({ map: ballTex, roughness: 0.35 }));
+const wand = new THREE.Group(); scene.add(wand);
+mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.34, 12), M('#ff6f91'), [0, 0.17, 0], wand);
+mesh(new THREE.TorusGeometry(0.075, 0.014, 10, 32), M('#ff6f91'), [0, 0.41, 0], wand);
+const jar = new THREE.Group(); jar.position.set(0.45, tableTop, 0.5); scene.add(jar);
+mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.22, 24), M('#9fe3ff', { transparent: true, opacity: 0.75 }), [0, 0.11, 0], jar);
+mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.05, 24), M('#ff6f91'), [0, 0.24, 0], jar);
+
+// bubbles
+const bubbleMat = new THREE.MeshPhysicalMaterial({ color: '#d8f4ff', transparent: true, opacity: 0.35, roughness: 0.05, metalness: 0, iridescence: 1, iridescenceIOR: 1.3, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false });
+const bubbleGeo = sph(1, 24);
+const BUBBLE_POOL = 60; const bubbles = [];
+for (let i = 0; i < BUBBLE_POOL; i++) { const b = new THREE.Mesh(bubbleGeo, bubbleMat); b.visible = false; scene.add(b); bubbles.push(b); }
+const blowCues = cues.filter(c => c.blow);
+const BUBBLE_EVERY = 0.16, BUBBLE_LIFE = 4.2;
+function bubbleList(t) {
+  const out = [];
+  for (const c of blowCues) {
+    if (c.t0 > t || c.t1 + BUBBLE_LIFE < t) continue;
+    const blowEnd = Math.min(c.t1 - 0.6, t);
+    for (let k = 0; c.t0 + 0.5 + k * BUBBLE_EVERY <= blowEnd; k++) {
+      const te = c.t0 + 0.5 + k * BUBBLE_EVERY; const age = t - te; const id = Math.round(te * 100);
+      const life = BUBBLE_LIFE * (0.6 + 0.4 * hash(id + 3));
+      if (age < 0 || age > life) continue;
+      out.push({ id, age, life });
+    }
+  }
+  return out;
+}
+
+// ---------------- poses ----------------
+const REST = { a: [-0.5, 1.12, 0.38], b: [0.5, 1.12, 0.38] };
+function pose(name, lt, t) {
+  const w = Math.sin(t * 9), s2 = Math.sin(t * 2.2);
+  switch (name) {
+    case 'wave': return { a: REST.a, b: [0.78 + 0.1 * w, 2.25, 0.2] };
+    case 'pointTeddy': return { a: [-0.95, 1.5, 0.55], b: REST.b };
+    case 'cheer': return { a: [-0.62, 2.35 + 0.04 * Math.sin(t * 8), 0.25], b: [0.62, 2.35 + 0.04 * Math.sin(t * 8 + 1), 0.25] };
+    case 'wandShow': return { a: REST.a, b: [0.36, 1.78, 0.55] };
+    case 'blow': return { a: REST.a, b: [0.2, 1.72, 0.62] };
+    case 'more': { const sep = 0.05 + 0.09 * (0.5 + 0.5 * Math.sin(t * 7)); return { a: [-sep, 1.58, 0.5], b: [sep, 1.58, 0.5] }; }
+    case 'ballHold': return { a: [-0.22, 1.5, 0.48], b: [0.22, 1.5, 0.48] };
+    case 'ballUp': { const k = ease(lt / 1.2); return { a: [-0.22, lerp(1.5, 2.65, k), lerp(0.48, 0.28, k)], b: [0.22, lerp(1.5, 2.65, k), lerp(0.48, 0.28, k)] }; }
+    case 'pointUp': return { a: REST.a, b: [0.42, 2.62 + 0.04 * Math.sin(t * 6), 0.2] };
+    case 'ballRoll': return { a: [-0.2, 1.15, 0.62], b: [0.2, 1.15, 0.62] };
+    case 'reach': return { a: [-0.3, 1.25, 0.68], b: [0.3, 1.25, 0.68] };
+    case 'pointDoll': return { a: REST.a, b: [0.82, 1.48, 0.58] };
+    case 'pointBall': return { a: [-0.42, 1.38, 0.62], b: REST.b };
+    case 'cover': { const k = ease(lt / 1.0); return { a: [lerp(0.55, 0.75, k), lerp(1.9, 1.75, k), 0.45], b: [lerp(1.0, 1.0, k), lerp(1.9, 1.75, k), 0.55] }; }
+    case 'coverHold': return { a: REST.a, b: [0.82, 1.52, 0.5] };
+    case 'uncover': { const k = ease(lt / 0.5); return { a: REST.a, b: [lerp(0.95, 1.2, k), lerp(1.7, 2.4, k), lerp(0.5, 0.3, k)] }; }
+    case 'clap': { const sep = 0.02 + 0.16 * (0.5 + 0.5 * Math.sin(t * 12)); return { a: [-sep, 1.75, 0.48], b: [sep, 1.75, 0.48] }; }
+    case 'allDone': { const tw = 0.06 * Math.sin(t * 8); return { a: [-0.55 - tw, 1.85, 0.35], b: [0.55 + tw, 1.85, 0.35] }; }
+    case 'sing': return { a: [-0.55 + 0.05 * s2, 1.4, 0.4], b: [0.55 + 0.05 * s2, 1.4, 0.4] };
+    default: return { a: [REST.a[0], REST.a[1] + 0.015 * s2, REST.a[2]], b: [REST.b[0], REST.b[1] - 0.015 * s2, REST.b[2]] };
+  }
+}
+function songLine(c, lt) {
+  const S = SONGS[c.song]; const beat = lt / S.beat; let idx = 0;
+  S.lines.forEach((l, i) => { if (beat >= l[0]) idx = i; });
+  return { S, idx, line: S.lines[idx], beat, done: beat > S.totalBeats };
+}
+function cuePoseName(c, lt) {
+  if (c.song) { const sl = songLine(c, lt); return c.song === 'hello' || c.song === 'bye' ? 'wave' : sl.line[3]; }
+  return c.pose;
+}
+function poseAt(i, t) {
+  const c = cues[i]; const lt = t - c.t0;
+  const cur = pose(cuePoseName(c, lt), lt, t);
+  if (i === 0 || lt > 0.5) return cur;
+  const p = cues[i - 1]; const prev = pose(cuePoseName(p, p.t1 - p.t0), p.t1 - p.t0, t);
+  const k = ease(lt / 0.5);
+  return { a: lerpV(prev.a, cur.a, k), b: lerpV(prev.b, cur.b, k) };
+}
+
+// ---------------- talking ----------------
+function speakAmount(c, lt, t) {
+  if (c.pause) return 0;
+  let txt = c.sub, start = 0.15;
+  if (c.song) { const sl = songLine(c, lt); if (sl.done) return 0; const n = SONGS[c.song].notes; let b = 0; for (const [nm, d] of n) { if (sl.beat < b + d) { const ph = (sl.beat - b) / d; return ph < 0.8 ? 0.6 + 0.4 * Math.sin(ph * Math.PI) : 0.1; } b += d; } return 0; }
+  if (!txt || !c.talk) return 0;
+  const dur = Math.min(c.t1 - c.t0 - 0.25, 0.35 + txt.length * 0.062);
+  if (lt < start || lt > start + dur) return 0;
+  return clamp(0.35 + 0.65 * Math.abs(Math.sin(t * 10.5) * 0.7 + Math.sin(t * 17.3) * 0.3));
+}
+
+// ---------------- overlay ----------------
+const out = document.getElementById('out'); const ctx = out.getContext('2d');
+const WORD_COLORS = { MORE: '#ff5c8a', UP: '#2f9bff', BALL: '#ff7a1a', MAMA: '#c45cff', HELLO: '#19b37d', POP: '#2fb6d8', BUBBLES: '#2fb6d8', 'ALL DONE': '#ff7a1a', 'BYE-BYE': '#19b37d' };
+function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function wrapLines(text, maxW) { const words = text.split(' '); const lines = []; let cur = ''; for (const w of words) { const tryS = cur ? cur + ' ' + w : w; if (ctx.measureText(tryS).width > maxW && cur) { lines.push(cur); cur = w; } else cur = tryS; } if (cur) lines.push(cur); return lines; }
+function captionBox(text, alpha, opts = {}) {
+  ctx.save(); ctx.globalAlpha = alpha;
+  ctx.font = `600 ${opts.size || 34}px Fredoka`;
+  const lines = wrapLines(text, 980); const lh = (opts.size || 34) * 1.25;
+  const w = Math.max(...lines.map(l => ctx.measureText(l).width)) + 64; const h = lines.length * lh + 30;
+  const x = (W - w) / 2, y = H - h - 26;
+  ctx.fillStyle = opts.bg || 'rgba(255,255,255,0.92)'; roundRect(x, y, w, h, 26); ctx.fill();
+  ctx.lineWidth = 4; ctx.strokeStyle = opts.border || '#20b2aa'; ctx.stroke();
+  ctx.fillStyle = opts.color || '#2b2b3a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  lines.forEach((l, i) => ctx.fillText(l, W / 2, y + 15 + lh * (i + 0.5)));
+  ctx.restore();
+}
+function bigWord(word, lt) {
+  const pop = lt < 0.35 ? 0.4 + 0.6 * ease(lt / 0.35) * 1.12 : 1 + 0.04 * Math.sin(lt * 5);
+  ctx.save(); ctx.translate(W / 2, 108); ctx.scale(pop, pop);
+  ctx.font = '700 104px Fredoka'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round'; ctx.lineWidth = 18; ctx.strokeStyle = '#ffffff'; ctx.strokeText(word, 0, 0);
+  ctx.fillStyle = WORD_COLORS[word] || '#ff5c8a'; ctx.fillText(word, 0, 0);
+  ctx.restore();
+}
+function chapterPill(t) {
+  let ch = TL.chapters[0], n = 1; TL.chapters.forEach((c, i) => { if (t >= c.t) { ch = c; n = i + 1; } });
+  ctx.save(); ctx.font = '600 24px Fredoka'; const txt = `${n} · ${ch.title}`; const w = ctx.measureText(txt).width + 36;
+  ctx.fillStyle = 'rgba(32,178,170,0.9)'; roundRect(24, 22, w, 44, 22); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText(txt, 42, 45); ctx.restore();
+}
+function yourTurn(lt, dur) {
+  ctx.save();
+  const a = ease(lt / 0.3) * (1 - ease((lt - dur + 0.3) / 0.3));
+  ctx.globalAlpha = a;
+  const bw = 400, bh = 96, x = (W - bw) / 2, y = H - bh - 34;
+  ctx.fillStyle = '#ffd34d'; roundRect(x, y, bw, bh, 48); ctx.fill();
+  ctx.lineWidth = 5; ctx.strokeStyle = '#ff9f43'; ctx.stroke();
+  ctx.fillStyle = '#3a2a00'; ctx.font = '700 46px Fredoka'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('Your turn!', W / 2 - 36, y + bh / 2 + 2);
+  // waiting dots
+  for (let i = 0; i < 3; i++) { const on = (Math.floor(lt * 2.5) % 4) > i; ctx.beginPath(); ctx.arc(W / 2 + 108 + i * 22, y + bh / 2 + 4, 7, 0, 7); ctx.fillStyle = on ? '#3a2a00' : 'rgba(58,42,0,0.25)'; ctx.fill(); }
+  // countdown ring
+  ctx.beginPath(); ctx.lineWidth = 8; ctx.strokeStyle = '#ff9f43'; ctx.arc(x - 46, y + bh / 2, 30, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp(lt / dur)); ctx.stroke();
+  ctx.restore();
+}
+function titleCard(lt, dur, kind) {
+  const a = (1 - ease((lt - dur + 0.8) / 0.8)) * ease(lt / 0.4);
+  ctx.save(); ctx.globalAlpha = a;
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(255,255,255,0.0)'); g.addColorStop(0.5, 'rgba(255,255,255,0.75)'); g.addColorStop(1, 'rgba(255,255,255,0.0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  const s = 1 + 0.03 * Math.sin(lt * 3);
+  ctx.translate(W / 2, H / 2 - 30); ctx.scale(s, s);
+  ctx.font = '700 92px Fredoka'; ctx.lineWidth = 16; ctx.strokeStyle = '#fff';
+  const t1 = kind === 'title' ? 'First Words!' : 'See you next time!';
+  ctx.strokeText(t1, 0, 0); ctx.fillStyle = '#ff5c8a'; ctx.fillText(t1, 0, 0);
+  ctx.font = '600 46px Fredoka'; ctx.lineWidth = 10;
+  const t2 = kind === 'title' ? 'More · Up · Ball · Mama' : 'More · Up · Ball · Mama · All done';
+  ctx.strokeText(t2, 0, 86); ctx.fillStyle = '#2f9bff'; ctx.fillText(t2, 0, 86);
+  ctx.restore();
+}
+function lyricBox(c, lt) {
+  const sl = songLine(c, lt); if (sl.done) return;
+  const S = sl.S; let text = sl.line[1];
+  if (c.pass === 2 && S.blankLines) text = S.blankLines[sl.idx];
+  const lineStart = sl.line[0] * S.beat; const a = ease((lt - lineStart) / 0.25);
+  captionBox('♪ ' + text + ' ♪', Math.max(0.6, a), { size: 40, border: '#ff5c8a', bg: 'rgba(255,248,252,0.95)' });
+  return sl.line[2];
+}
+
+// ---------------- main render ----------------
+const tmp = new THREE.Vector3();
+window.renderAt = function (t) {
+  const i = cueAt(t); const c = cues[i]; const lt = t - c.t0; const dur = c.t1 - c.t0;
+
+  // camera: gentle drift; slow push-in on title card
+  const intro = c.card === 'title' ? 1 - ease(lt / dur) : 0;
+  camera.position.set(0.12 * Math.sin(t * 0.13), 2.0 + 0.04 * Math.sin(t * 0.21) + intro * 0.3, 4.85 + intro * 1.4);
+  camera.lookAt(0, 1.72, 0.25);
+
+  // body
+  const sway = Math.sin(t * 1.6) * 0.025;
+  host.rotation.z = sway * 0.5; host.position.y = 0.01 * Math.sin(t * 3.2);
+  const isPraise = c.word && !c.pause && c.sfx.some(s => s[1] === 'chime');
+  head.rotation.set(
+    (isPraise ? 0.08 * Math.sin(lt * 12) * (1 - ease(lt / 1.2)) : 0) + (c.pause ? -0.05 : 0) + 0.03 * Math.sin(t * 1.1),
+    c.pose === 'pointDoll' || c.pose === 'coverHold' ? 0.22 : c.pose === 'pointTeddy' ? -0.25 : c.pose === 'pointBall' ? -0.12 : 0.04 * Math.sin(t * 0.7),
+    (c.pause ? 0.12 : 0) + sway);
+
+  // face
+  const blinkPh = (t % 3.7) / 3.7; const blink = blinkPh > 0.96 ? 0.1 : 1;
+  eyes.forEach(e => e.scale.set(1, blink, 1));
+  brows.forEach(b => b.position.y = 0.17 + (c.pause ? 0.035 : 0) + (isPraise ? 0.02 : 0));
+  let m = speakAmount(c, lt, t);
+  const blowing = c.blow && lt > 0.3 && lt < dur - 0.6;
+  if (blowing) { mouthGroup.visible = true; smile.visible = false; mouth.scale.set(0.45, 0.45, 0.4); tongue.visible = false; teeth.visible = false; }
+  else if (m > 0.05) { mouthGroup.visible = true; smile.visible = false; mouth.scale.set(0.9, 0.25 + 0.6 * m, 0.4); tongue.visible = true; teeth.visible = true; }
+  else { mouthGroup.visible = c.pause; smile.visible = !c.pause; mouth.scale.set(0.7, 0.35, 0.4); tongue.visible = false; teeth.visible = false; }
+
+  // arms
+  const P = poseAt(i, t);
+  const hA = solveArm(arms[0], V(...P.a)); const hB = solveArm(arms[1], V(...P.b));
+  const mid = hA.clone().add(hB).multiplyScalar(0.5);
+
+  // teddy
+  const tl = lt; teddy.position.y = tableTop; teddy.rotation.z = 0; tHead.rotation.set(0, 0.25, 0);
+  tArms[0].rotation.set(0, 0, -0.35); tArms[1].rotation.set(0, 0, 0.35);
+  if (c.teddy === 'wave') { tArms[1].rotation.z = 2.4 + 0.35 * Math.sin(t * 9); tHead.rotation.z = 0.1 * Math.sin(t * 3); }
+  else if (c.teddy === 'clap') { const k = 0.5 + 0.5 * Math.sin(t * 13); tArms[0].rotation.set(-1.2, 0, -0.9 + 0.5 * k); tArms[1].rotation.set(-1.2, 0, 0.9 - 0.5 * k); teddy.position.y = tableTop + 0.04 * Math.abs(Math.sin(t * 6.5)); }
+  else if (c.teddy === 'dance') { teddy.rotation.z = 0.15 * Math.sin(t * 4); teddy.position.y = tableTop + 0.03 * Math.abs(Math.sin(t * 8)); tArms[0].rotation.z = -1.8 + 0.4 * Math.sin(t * 8); tArms[1].rotation.z = 1.8 - 0.4 * Math.sin(t * 8); }
+  else { tHead.rotation.z = 0.06 * Math.sin(t * 1.3); teddy.position.y = tableTop + 0.008 * Math.sin(t * 2); }
+
+  // doll + blanket
+  doll.visible = c.doll; jar.visible = c.wand === 'table';
+  dHead.rotation.z = 0.08 * Math.sin(t * 1.5);
+  let cover = 0, bx = 0, by = 0;
+  if (c.cover === 'down') cover = ease((lt - 0.2) / 1.0);
+  else if (c.cover === 'covered') cover = 1;
+  else if (c.cover === 'up') { const k = ease(lt / 0.6); cover = 1; bx = 0.6 * k; by = 1.4 * k; }
+  blanket.visible = c.doll && cover > 0.001 && by < 1.35;
+  blanket.position.set(doll.position.x + bx, tableTop + (1 - cover) * 1.2 + by, doll.position.z);
+  blanket.rotation.z = -0.6 * (by / 1.4);
+  if (c.cover === 'covered' || (c.cover === 'down' && cover > 0.95)) blanket.rotation.z = 0.04 * Math.sin(t * 2);
+
+  // wand
+  wand.visible = c.wand === 'hand';
+  if (wand.visible) { wand.position.copy(hB).add(V(-0.02, -0.04, 0.03)); wand.rotation.set(0.25, 0, 0.45); }
+
+  // ball
+  ball.visible = c.ball !== 'hidden';
+  const tablePos = V(-0.55, tableTop + 0.2, 0.55);
+  if (c.ball === 'hold' || c.ball === 'up') { ball.position.copy(mid).add(V(0, 0.02, 0.06)); ball.rotation.set(0, t * 0.5, 0); }
+  else if (c.ball === 'table') {
+    // drop from hands onto the table at start
+    const p = cues[i - 1]; const fromHand = p && (p.ball === 'hold' || p.ball === 'up') ? ease(lt / 0.6) : 1;
+    ball.position.copy(fromHand < 1 ? mid.clone().lerp(tablePos, fromHand) : tablePos);
+    if (fromHand < 1) ball.position.y += 0.25 * Math.sin(fromHand * Math.PI);
+    ball.rotation.set(0, 0.3, 0);
+  } else if (c.ball === 'roll' || c.ball === 'away' || c.ball === 'return') {
+    const start = V(0, tableTop + 0.2, 0.5), end = V(0, tableTop + 0.2, 0.84);
+    let k = c.ball === 'roll' ? ease((lt - 0.3) / 1.4) : c.ball === 'away' ? 1 : 1 - ease(lt / 1.2);
+    ball.position.copy(start.clone().lerp(end, k)); ball.rotation.set(k * 6, 0, 0);
+    if (c.ball === 'return' && k < 0.02) ball.position.copy(mid).add(V(0, 0.02, 0.06));
+  }
+
+  // bubbles
+  const bl = bubbleList(t); bubbles.forEach(b => b.visible = false);
+  bl.slice(0, BUBBLE_POOL).forEach((d, j) => {
+    const b = bubbles[j]; const h1 = hash(d.id), h2 = hash(d.id + 1), h3 = hash(d.id + 2);
+    const origin = V(0.05, 2.12, 0.75); const k = d.age;
+    const r = 0.05 + 0.09 * h3;
+    const popping = d.life - d.age < 0.12;
+    b.visible = true; b.scale.setScalar(r * (popping ? 1.35 : Math.min(1, k * 4)));
+    b.position.set(origin.x + (h1 - 0.5) * 2.6 * Math.min(1, k * 0.6) + 0.1 * Math.sin(k * 2 + h2 * 6),
+      origin.y + (h2 - 0.3) * 0.9 * k - 0.04 * k * k + 0.05 * Math.sin(k * 3 + h1 * 6),
+      origin.z + 0.22 * k * (0.4 + h3));
+  });
+
+  // stars twinkle
+  stars.forEach((s, k) => { s.rotation.z = 0.2 * Math.sin(t * 0.8 + k); const sc = 1 + 0.08 * Math.sin(t * 2 + k * 1.7); s.scale.set(sc, sc, 1); });
+
+  renderer.render(scene, camera);
+
+  // ---- 2D composite ----
+  ctx.clearRect(0, 0, W, H);
+  ctx.drawImage(glCanvas, 0, 0, W, H);
+  if (c.card) { titleCard(lt, dur, c.card); return; }
+  chapterPill(t);
+  let word = c.word;
+  if (c.song) { const w2 = lyricBox(c, lt); if (w2) word = w2; }
+  else if (c.pause) yourTurn(lt, dur);
+  else if (c.sub) captionBox(c.sub, ease(lt / 0.2) * (1 - ease((lt - dur + 0.15) / 0.15)));
+  if (word) bigWord(word, c.song ? (lt % 3) : lt);
+};
+window.TOTAL = TL.total;
+window.ready = true;
+</script>
+</body>
+</html>
