@@ -1,8 +1,8 @@
-# Day 39 reel: Instagram caption
+# Day 40 reel: Instagram caption
 
 ## Main caption
 
-Day 39/100 👆 Ishaara + Word = Samajh 💡
+Day 40/100 👆 Ishaara + Word = Samajh 💡
 Bachcha kisi cheez ki taraf dekhta hai ya ishaara karta hai… aur hum bina bole wo cheez de dete hain. Ye hamari sabse badi galti hai! ❌
 
 Kaise karein:
@@ -15,16 +15,16 @@ Jab aap ishaare ke saath word add karte ho, bachche ko samajh aata hai ki is che
 ✅ Aaj se har ishaare pe ek word bolo.
 💬 Comment mein batao: aapka bachcha sabse zyada kis cheez ki taraf ishaara karta hai? 👇
 🔖 Save karo aur us parent ko bhejo jinko ye chahiye.
-📅 Kal milte hain Day 40 mein. Follow karo taaki miss na ho!
+📅 Kal milte hain Day 41 mein. Follow karo taaki miss na ho!
 
 #speechtherapy #speechtherapist #100dayschallenge #pointing #firstwords #latetalker #speechdelay #languagedevelopment #toddlertalk #parentingtips #hindiparenting #momsofinstagram #parentskesawaal #earlyintervention #autismawareness
 
 ## Short version (if you want less text)
 
-Day 39/100 👆 Bachcha ishaara kare toh bina bole cheez mat do!
+Day 40/100 👆 Bachcha ishaara kare toh bina bole cheez mat do!
 Naam bolo: "Biscuit!" … "Ye lo biscuit." 🍪
 Ishaara + Word = Samajh 💡
 #speechtherapy #firstwords #latetalker #speechdelay #pointing #hindiparenting #parentskesawaal
 
 ## Cover text (optional)
-"Bina Bole Mat Do! 👆 | Day 39"
+"Bina Bole Mat Do! 👆 | Day 40"

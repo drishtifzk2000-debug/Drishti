@@ -1,4 +1,4 @@
-"""Day 39 of 100 — "Ishaara + Word": don't hand things over silently; name them ("Biscuit! Ye lo biscuit."). 3D playroom B-roll in the style of the 3D kids reference reels (drawn in code + free Fluent 3D emoji).
+"""Day 40 of 100 — "Ishaara + Word": don't hand things over silently; name them ("Biscuit! Ye lo biscuit."). 3D playroom B-roll in the style of the 3D kids reference reels (drawn in code + free Fluent 3D emoji).
 
 Usage: python3 render.py <source.mp4> <out.mp4> <selfie_segmenter.tflite> [--preview]
 
@@ -17,7 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "carousel_din1"))
 import illus
 W, H, FPS = 1080, 1920, 30
-TMP = os.path.join(os.path.dirname(os.path.abspath(OUT)), "_tmp_d39")
+TMP = os.path.join(os.path.dirname(os.path.abspath(OUT)), "_tmp_d40")
 os.makedirs(TMP, exist_ok=True)
 DY = 0                      # face already sits ~y 660-1220
 BG = np.array([7, 7, 7], np.uint8)
@@ -51,7 +51,7 @@ NFRAMES = int(round(OUT_DUR * FPS))
 
 # ------------------------------------------------------------------ transcript (Hinglish as spoken; reconstructed from Whisper hi+en passes)
 SEGMENTS = [
-    (0.08, 4.16, "Aaj Day 39. Bachcha kisi cheez ki taraf dekhta hai, aur hum bina bole usko wo cheez de dete hain."),
+    (0.08, 4.16, "Aaj Day 40. Bachcha kisi cheez ki taraf dekhta hai, aur hum bina bole usko wo cheez de dete hain."),
     (4.42, 6.16, "Ye hamari sabse badi galti hai."),
     (6.38, 8.30, "Ishaare ke saath mein bachche se wo cheez bulwao."),
     (8.40, 10.40, "Agar bachcha nahi bolta, toh aap khud bolo."),
@@ -801,7 +801,7 @@ def at(frames, t, t0): return frames[int(max(0.0, t - t0) / APNG_S) % len(frames
 
 def build_title():
     f = F("pop_sb", 64)
-    a, b = "Day 39: ", "Ishaara + Word"
+    a, b = "Day 40: ", "Ishaara + Word"
     w = int(f.getlength(a + b)) + 20
     im = Image.new("RGBA", (w, 90), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     d.text((10, 45), a, font=f, fill=WHITE, anchor="lm")
@@ -895,7 +895,7 @@ def build_comment():
 
 
 
-# ------------------------------------------------------------------ Day 39: 3D playroom scenes (reference style), free assets only
+# ------------------------------------------------------------------ Day 40: 3D playroom scenes (reference style), free assets only
 def jar_with_cookies(size=330):
     """3D jar with 3D cookies stacked inside (Fluent 3D)"""
     jar = big("ms_jar_3d", size); ck = big("ms_cookie_3d", int(size * 0.34))
