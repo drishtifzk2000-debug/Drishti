@@ -22,15 +22,15 @@ function env(t, t0, t1, fin = 0.35, fout = 0.25) { if (t < t0 || t > t1) return 
 
 // ---------- script (from the SRT), split into caption chunks ----------
 const CUES = [
-  [0.0, 5.5, 'Today during playtime, make fun sounds with your child.'],
-  [5.5, 11.0, 'For example, take a feather or anything else, you can even take paper bits, and blow on them.'],
-  [11.0, 15.5, 'And tell the child, "It flew away." Then pause and give your child a chance to speak.'],
-  [15.5, 20.0, 'If the child speaks and also gestures, that is a very good thing, because through this the child learns sounds'],
-  [20.0, 25.0, 'and movements, how mouth movements happen, which helps the child speak later on.'],
-  [25.0, 30.0, 'Try this for 5 minutes today, and see you tomorrow on Day 40 with a common mistake parents'],
-  [30.0, 32.43, 'make at home during speech practice.'],
+  [0.0, 5.5, 'Aaj playtime mein apne bachche ke saath mazedaar sounds banao.'],
+  [5.5, 11.0, 'Jaise ek feather lo, ya kuch bhi, paper ke chhote tukde bhi le sakte ho, aur unpe phoonk maaro.'],
+  [11.0, 15.5, 'Aur bachche ko bolo, "Ud gaya!" Phir ruko aur bachche ko bolne ka mauka do.'],
+  [15.5, 20.0, 'Agar bachcha bolta hai aur gesture bhi karta hai, toh ye bahut achhi baat hai, kyunki isse bachcha sounds seekhta hai'],
+  [20.0, 25.0, 'aur movements, ki mooh kaise move hota hai, jo aage chal ke bolne mein help karta hai.'],
+  [25.0, 30.0, 'Aaj 5 minute ye try karo, aur kal milte hain Din 40 mein, ek common galti ke saath jo parents'],
+  [30.0, 32.43, 'ghar pe speech practice ke time karte hain.'],
 ];
-const KEY = ['fun', 'sounds', 'feather', 'paper', 'bits', 'blow', 'flew', 'away', 'pause', 'chance', 'speak', 'speaks', 'gestures', 'very', 'good', 'movements', 'mouth', '5', 'minutes', 'day', '40', 'mistake'];
+const KEY = ['mazedaar', 'sounds', 'feather', 'paper', 'tukde', 'phoonk', 'ud', 'gaya', 'ruko', 'mauka', 'bolne', 'gesture', 'bahut', 'achhi', 'movements', 'mooh', '5', 'minute', 'din', '40', 'galti'];
 const chunks = [];
 for (const [t0, t1, text] of CUES) {
   const words = text.split(' '); const groups = [];
