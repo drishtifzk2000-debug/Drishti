@@ -18,7 +18,7 @@ const srv = http.createServer((req, res) => {
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
   page.on('pageerror', e => console.error('pageerror', e.message));
-  await page.goto(`http://127.0.0.1:${srv.address().port}/edit.html`);
+  await page.goto(`http://127.0.0.1:${srv.address().port}/${process.env.PAGE || "edit.html"}`);
   await page.waitForFunction(() => window.ready === true);
   const n = fs.readdirSync(framesDir).filter(f => f.endsWith('.jpg')).length;
   if (mode === 'stills') {
