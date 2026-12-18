@@ -206,3 +206,26 @@ def next_slide(nxt, line, hero, idx, seed, follow=None):
     put(img, c, (W - 860) / 2, max(950, y + 190))
     chrome(img, idx, swipe=False); return img
 
+
+# ---------------------------------------------------------------- shared pieces for "child says -> you say" slides
+def exchange(img, y, kid, you, ic=None, you_col=YEL, mark=None):
+    """two rows in a card: child's word (small grey bubble), then your reply (big coloured bubble) + optional 3D icon"""
+    c = card(940, 300, WHITE); cd = ImageDraw.Draw(c)
+    cd.text((36, 44), "Bachcha:", font=F("pop_xb", 30), fill=(120, 100, 85), anchor="lm")
+    kb = bubble(kid, F("baloo", 50), (230, 230, 240), INK, tail="left", padx=30, h=84)
+    c.alpha_composite(kb, (200, 6))
+    cd.text((36, 196), "Aap:", font=F("pop_xb", 30), fill=(120, 100, 85), anchor="lm")
+    fsz = 62; f = F("baloo", fsz)
+    while f.getlength(you) + 80 > 940 - 140 - (170 if ic else 30): fsz -= 2; f = F("baloo", fsz)
+    yb = bubble(you, f, you_col, INK, tail="left", padx=36, h=110)
+    c.alpha_composite(yb, (130, 140))
+    if ic: c.alpha_composite(icon(ic, 140), (940 - 160, 130))
+    if mark: c.alpha_composite(icon(mark, 80), (940 - 100, 16))
+    put(img, c, (W - 940) / 2, y)
+
+def two_tone(img, y, black, pink, size=44, gap=16):
+    d = ImageDraw.Draw(img); fb = F("pop_xb", size)
+    for ln in black: text(d, (W / 2, y), ln, fb, INK, anchor="ma"); y += int(size * 1.36)
+    y += gap
+    for ln in pink: text(d, (W / 2, y), ln, fb, PINK, anchor="ma"); y += int(size * 1.36)
+    return y
