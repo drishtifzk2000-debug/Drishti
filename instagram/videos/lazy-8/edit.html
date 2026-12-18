@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Poppins;font-weight:600;src:url('/fonts/poppins/files/poppins-latin-600-normal.woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Poppins;font-weight:700;src:url('/fonts/poppins/files/poppins-latin-700-normal.woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Poppins;font-weight:800;src:url('/fonts/poppins/files/poppins-latin-800-normal.woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Poppins;font-weight:600;src:url('/fonts/poppins/files/poppins-devanagari-600-normal.woff2');unicode-range:U+0900-097F,U+200C-200D,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:Poppins;font-weight:700;src:url('/fonts/poppins/files/poppins-devanagari-700-normal.woff2');unicode-range:U+0900-097F,U+200C-200D,U+25CC,U+A830-A839,U+A8E0-A8FF}
+body{margin:0;background:#000}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Lazy 8 (Brain Gym 8) reel in the style of the Day 37 reference (instagram/reference/reels/):
+// full-screen talking head <-> blurred cartoon playroom with the presenter in a picture-in-picture box,
+// 3D emoji characters, white title cards with a Hindi line, short Poppins captions with yellow keywords,
+// a night "Kal" scene and a yellow comment banner with a follow-button click at the end.
+const W = 1080, H = 1920, FPS = 30;
+const SHOW_CAPTIONS = true;
+const TITLE = ['Lazy 8:', 'Brain Gym Activity'];
+const Y = '#FBD24A', INK = '#1E1B18', RED = '#E0463A', GREEN = '#7EDC9A';
+const ctx = document.getElementById('c').getContext('2d');
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const back = x => { x = clamp(x); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const popIn = (t, t0) => (t < t0 ? 0 : back((t - t0) / 0.32));
+const bob = (t, k = 1, ph = 0) => 12 * k * Math.sin(t * 3 + ph);
+function hash(n) { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
+function rr(x, y, w, h, r, c = ctx) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+
+// ---------- captions: short phrases with real word timings (from the transcript) ----------
+const CAPS = [
+  [0, 1.3, "Hi everyone, main Drishti!"],
+  [1.3, 1.99, "Ye activity"],
+  [1.99, 3.0, "jo aap dekh rahe ho"],
+  [3, 4.23, "ye hai Lazy 8 activity,"],
+  [4.23, 5.11, "ise Brain Gym 8"],
+  [5.11, 6.0, "bhi kehte hain."],
+  [6, 6.74, "Kyunki iske"],
+  [6.74, 8.0, "bahut saare fayde hain."],
+  [8, 9.08, "Jo parents pareshan hain"],
+  [9.08, 9.84, "ki bachche mein"],
+  [9.84, 11.0, "midline crossing nahi hai,"],
+  [11, 12.3, "eye-hand coordination"],
+  [12.3, 13.5, "ya visual tracking\u2014"],
+  [13.5, 14.77, "emotional regulation,"],
+  [14.77, 16.0, "focus improve karna\u2014"],
+  [16, 16.61, "ye sab aap"],
+  [16.61, 17.48, "is ek activity se"],
+  [17.48, 18.5, "improve kar sakte ho."],
+  [18.5, 19.78, "Toh ye activity"],
+  [19.78, 21.0, "zaroor karwao."],
+  [21, 22.24, "Ye activity bachche ke"],
+  [22.24, 23.03, "brain ko bhi"],
+  [23.03, 24.0, "boost karti hai."],
+  [24, 25.2, "Parents ke liye tip:"],
+  [25.2, 25.89, "8 ka size"],
+  [25.89, 27.0, "bada hona chahiye,"],
+  [27, 27.82, "kyunki bachche ka arm"],
+  [27.82, 28.52, "upar hona chahiye"],
+  [28.52, 29.4, "aur aankhein thumb par,"],
+  [29.4, 30.5, "eye-hand coordination ke liye."],
+  [30.5, 31.58, "Jab arm upar hoga,"],
+  [31.58, 32.43, "tabhi bachcha"],
+  [32.43, 34.0, "midline cross karna seekhega."],
+  [34, 35.0, "Agli zaroori baat:"],
+  [35.0, 36.62, "bachche ko engaged rakhne ke liye"],
+  [36.62, 38.0, "alag-alag colours use karo."],
+  [38, 39.06, "Brain ke liye challenge"],
+  [39.06, 39.79, "banane ke liye"],
+  [39.79, 41.0, "non-dominant hand try karo\u2014"],
+  [41, 42.55, "agar bachcha right-handed hai,"],
+  [42.55, 43.49, "toh left hand se"],
+  [43.49, 44.05, "karwao."],
+];
+const KEY = ['drishti', 'lazy', '8', 'brain', 'gym', 'fayde', 'midline', 'crossing', 'eyehand', 'coordination', 'visual', 'tracking', 'emotional', 'regulation', 'focus', 'ek', 'zaroor', 'boost', 'tip', 'size', 'bada', 'arm', 'upar', 'thumb', 'cross', 'colours', 'challenge', 'nondominant', 'righthanded', 'left'];
+let CUR_KIND = 'talk';
+function captions(t) {
+  if (!SHOW_CAPTIONS) return;
+  const c = CAPS.find(c => t >= c[0] && t < c[1]); if (!c) return;
+  const k = back((t - c[0]) / 0.18);
+  // on the video the captions sit over the brick wall, right of the presenter box
+  const talk = CUR_KIND === 'talk', cx = talk ? 770 : W / 2, cy = talk ? 1540 : 1440, maxW = talk ? 560 : 980;
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(k, k);
+  ctx.font = '700 50px Poppins'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.lineJoin = 'round';
+  const words = c[2].split(' '), sp = 14, ws = words.map(w => ctx.measureText(w).width);
+  const rows = [[]]; let rw = 0;
+  words.forEach((w, i) => { if (rw + ws[i] > maxW && rows[rows.length - 1].length) { rows.push([]); rw = 0; } rows[rows.length - 1].push(i); rw += ws[i] + sp; });
+  rows.forEach((r, ri) => {
+    let x = -(r.reduce((a, i) => a + ws[i], 0) + sp * (r.length - 1)) / 2; const y = (ri - (rows.length - 1) / 2) * 64;
+    r.forEach(i => { const w = words[i]; const key = KEY.includes(w.toLowerCase().replace(/[^a-z0-9]/g, ''));
+      ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(0,0,0,0.8)'; ctx.strokeText(w, x, y); ctx.fillStyle = key ? Y : '#fff'; ctx.fillText(w, x, y); x += ws[i] + sp; });
+  });
+  ctx.restore();
+}
+
+// ---------- animated / 3D emoji (Microsoft Fluent Emoji, MIT) ----------
+const EMO = {}; let EMO_META = {};
+async function loadEmoji() {
+  EMO_META = await (await fetch('assets/emoji.json')).json();
+  await Promise.all(Object.keys(EMO_META).map(n => new Promise(r => { const im = new Image(); im.onload = () => { EMO[n] = im; r(); }; im.onerror = r; im.src = `assets/${n}.png`; })));
+}
+function emo(name, x, y, size, t, { rot = 0, alpha = 1, flip = false, scale = 1, shadow = true } = {}, c = ctx) {
+  const m = EMO_META[name], im = EMO[name]; if (!m || !im || scale <= 0.01) return;
+  const total = m.durs.reduce((a, b) => a + b, 0); let ms = (t * 1000) % total, i = 0;
+  while (i < m.n - 1 && ms >= m.durs[i]) { ms -= m.durs[i]; i++; }
+  c.save(); c.globalAlpha *= alpha; c.translate(x, y); c.rotate(rot); c.scale((flip ? -1 : 1) * scale, scale);
+  if (shadow) { c.shadowColor = 'rgba(0,0,0,0.25)'; c.shadowBlur = 18; c.shadowOffsetY = 8; }
+  c.drawImage(im, (i % m.cols) * 256, Math.floor(i / m.cols) * 256, 256, 256, -size / 2, -size / 2, size, size);
+  c.restore();
+}
+
+// ---------- the blurred playroom background (drawn once) ----------
+let ROOM = null, NIGHT = null;
+function buildRoom() {
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
+  const wall = c.createLinearGradient(0, 0, W, 1260); wall.addColorStop(0, '#F9D9D6'); wall.addColorStop(0.5, '#F6E0EA'); wall.addColorStop(1, '#FDE3CC');
+  c.fillStyle = wall; c.fillRect(0, 0, W, 1270);
+  const floor = c.createLinearGradient(0, 1260, 0, H); floor.addColorStop(0, '#EFC39A'); floor.addColorStop(1, '#E2A97A');
+  c.fillStyle = floor; c.fillRect(0, 1260, W, H - 1260);
+  const sharp = document.createElement('canvas'); sharp.width = W; sharp.height = H; const s = sharp.getContext('2d');
+  // rainbow
+  const cols = ['#F0625A', '#F79A3E', '#FBD24A', '#6CCB6F', '#4DA3F0', '#B98CE8'];
+  cols.forEach((col, i) => { s.strokeStyle = col; s.lineWidth = 26; s.beginPath(); s.arc(250, 640, 200 - i * 26, Math.PI, Math.PI * 1.75); s.stroke(); });
+  // window
+  s.fillStyle = '#fff'; rr(660, 360, 190, 300, 14, s); s.fill(); s.fillStyle = '#7CC4F4'; rr(675, 375, 160, 270, 8, s); s.fill();
+  s.fillStyle = '#fff'; s.beginPath(); s.arc(730, 520, 30, 0, 7); s.arc(770, 505, 38, 0, 7); s.arc(805, 525, 26, 0, 7); s.fill();
+  // shelf with toys
+  s.fillStyle = '#FFFFFF'; rr(40, 950, 640, 22, 8, s); s.fill();
+  emo('teddy', 130, 880, 150, 0, { shadow: false }, s); emo('plant', 330, 870, 150, 0, { shadow: false }, s); emo('books', 520, 880, 150, 0, { shadow: false }, s);
+  // play mat
+  const mat = ['#F0625A', '#4DA3F0', '#FBD24A', '#6CCB6F', '#B98CE8'];
+  for (let r = 0; r < 3; r++) for (let q = 0; q < 7; q++) { s.fillStyle = mat[(q + r * 2) % 5]; rr(70 + q * 136, 1490 + r * 136, 124, 124, 10, s); s.fill(); }
+  c.filter = 'blur(9px)'; c.drawImage(sharp, 0, 0); c.filter = 'none';
+  ROOM = cv;
+  // night sky
+  const nv = document.createElement('canvas'); nv.width = W; nv.height = H; const n = nv.getContext('2d');
+  const g = n.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0D1330'); g.addColorStop(1, '#232A57'); n.fillStyle = g; n.fillRect(0, 0, W, H);
+  NIGHT = nv;
+}
+
+// ---------- building blocks ----------
+function header(t, onDark) {
+  // on the video the header sits above the burned-in "Lazy 8" title, so it is smaller and higher
+  const small = CUR_KIND === 'talk';
+  ctx.save(); ctx.font = small ? '700 40px Poppins' : '700 50px Poppins'; ctx.textBaseline = 'middle';
+  const a = TITLE[0] + ' ', wa = ctx.measureText(a).width, wb = ctx.measureText(TITLE[1]).width, w = wa + wb;
+  const x0 = W / 2 - w / 2, y = small ? 70 : 310, ph = small ? 72 : 88;
+  ctx.fillStyle = 'rgba(30,27,24,0.82)'; rr(x0 - 30, y - ph / 2, w + 60, ph, ph / 2); ctx.fill();
+  ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.fillText(a, x0, y + 3); ctx.fillStyle = Y; ctx.fillText(TITLE[1], x0 + wa, y + 3);
+  ctx.restore();
+}
+function drawVideoFull(img, zoom, cy = 0.3, sx = 0, sy = 0) {
+  const sw = W * zoom, sh = H * zoom; let x = W / 2 - sw / 2, y = H * cy - sh * cy;
+  x = clamp(x, W - sw, 0); y = clamp(y, H - sh, 0); ctx.drawImage(img, x + sx, y + sy, sw, sh);
+}
+function pip(img, k = 1) {
+  const x = 805, y = 395, w = 250, h = 300;
+  ctx.save(); ctx.translate(x + w / 2, y + h / 2); ctx.scale(k, k); ctx.translate(-x - w / 2, -y - h / 2);
+  ctx.shadowColor = 'rgba(0,0,0,0.3)'; ctx.shadowBlur = 20; ctx.shadowOffsetY = 6; ctx.fillStyle = '#fff'; rr(x - 6, y - 6, w + 12, h + 12, 26); ctx.fill(); ctx.shadowColor = 'transparent';
+  rr(x, y, w, h, 20); ctx.clip();
+  // the presenter sits in the bottom-left box of this video: crop her face
+  const iw = img.naturalWidth, ih = img.naturalHeight, sw = iw * 0.26, sh = sw * h / w;
+  ctx.drawImage(img, iw * 0.09, ih * 0.575, sw, sh, x, y, w, h);
+  ctx.restore();
+}
+function card(title, hindi, t0, t, { y = 1215, size = 62 } = {}) {
+  const k = popIn(t, t0); if (k <= 0.01) return;
+  ctx.save(); ctx.translate(W / 2, y); ctx.scale(k, k);
+  ctx.font = `700 ${size}px Poppins`; const w1 = ctx.measureText(title).width; ctx.font = '700 44px Poppins'; const w2 = ctx.measureText(hindi).width;
+  const w = Math.max(w1, w2) + 90, h = hindi ? 190 : 130;
+  ctx.shadowColor = 'rgba(0,0,0,0.25)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 10; ctx.fillStyle = '#fff'; rr(-w / 2, -h / 2, w, h, 30); ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = INK; ctx.font = `700 ${size}px Poppins`; ctx.fillText(title, 0, hindi ? -30 : 4);
+  if (hindi) { ctx.fillStyle = RED; ctx.font = '700 44px Poppins'; ctx.fillText(hindi, 0, 48); }
+  ctx.restore();
+}
+function chip(s, x, y, k, bg = Y, size = 46) {
+  if (k <= 0.01) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.font = `800 ${size}px Poppins`;
+  const w = ctx.measureText(s).width + 50, h = size * 1.6;
+  ctx.shadowColor = 'rgba(0,0,0,0.25)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 5; ctx.fillStyle = bg; rr(-w / 2, -h / 2, w, h, h / 2); ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke(); ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, 0, 4); ctx.restore();
+}
+function bubble(s, x, y, k, tx, ty, size = 46) {
+  if (k <= 0.01) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.font = `600 ${size}px Poppins`;
+  const w = ctx.measureText(s).width + 70, h = size * 2.2;
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.lineJoin = 'round';
+  ctx.beginPath(); const bx = clamp((tx - x) * 0.4, -w / 2 + 50, w / 2 - 50);
+  ctx.moveTo(bx - 28, h / 2 - 3); ctx.lineTo(tx - x, ty - y); ctx.lineTo(bx + 28, h / 2 - 3);
+  ctx.shadowColor = 'rgba(0,0,0,0.2)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 6;
+  rr(-w / 2, -h / 2, w, h, h / 2.4); ctx.fill(); ctx.shadowColor = 'transparent'; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(bx - 28, h / 2 - 3); ctx.lineTo(tx - x, ty - y); ctx.lineTo(bx + 28, h / 2 - 3); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.fillRect(bx - 25, h / 2 - 8, 50, 8);
+  ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, 0, 3); ctx.restore();
+}
+function bigNumber(n, x, y, k) {
+  if (k <= 0.01) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.font = '800 260px Poppins'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  ctx.lineWidth = 26; ctx.strokeStyle = INK; ctx.strokeText(n, 0, 0); ctx.fillStyle = Y; ctx.fillText(n, 0, 0); ctx.restore();
+}
+function confetti(cx, cy, t, t0) {
+  const cols = ['#F0625A', Y, '#6CCB6F', '#4DA3F0', '#B98CE8', '#fff'];
+  for (let i = 0; i < 28; i++) {
+    const age = t - t0; if (age < 0 || age > 1.5) continue;
+    const a = hash(i) * Math.PI * 2, sp = 300 + 400 * hash(i + 9);
+    const x = cx + Math.cos(a) * sp * age, y = cy + Math.sin(a) * sp * age * 0.8 + 450 * age * age;
+    ctx.save(); ctx.globalAlpha = clamp(1.5 - age); ctx.translate(x, y); ctx.rotate(age * 8 + i); ctx.fillStyle = cols[i % 6]; ctx.fillRect(-12, -7, 24, 14); ctx.restore();
+  }
+}
+const sideEmo = (name, t, t0, slot) => emo(name, 620 + slot * 170, 1760 + bob(t, 1, slot), 140, t, { scale: popIn(t, t0) });
+
+// ---------- scenes ----------
+// kind: 'talk' (full-screen video + side emoji), 'room' (cartoon playroom + PiP), 'night'
+// animated lazy-8 (lemniscate) traced by a crayon; cols = colours to cycle through
+function lazy8(cx, cy, a, t, t0, dur, { cols = ['#4DA3F0'], lw = 18, k = 1, laps = 1 } = {}) {
+  if (t < t0 || k <= 0.01) return;
+  const p = clamp((t - t0) / dur) * laps, N = 240;
+  const pt = s => { const d = 1 + Math.sin(s) ** 2; return [cx + a * Math.cos(s) / d, cy + a * Math.sin(s) * Math.cos(s) / d]; };
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(k, k); ctx.translate(-cx, -cy);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  // faint guide
+  ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = lw + 10; ctx.setLineDash([2, 26]); ctx.beginPath();
+  for (let i = 0; i <= N; i++) { const [x, y] = pt(i / N * Math.PI * 2); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); ctx.setLineDash([]);
+  let last = pt(0);
+  for (let lap = 0; lap < Math.ceil(p); lap++) {
+    const upto = Math.min(1, p - lap); ctx.strokeStyle = cols[lap % cols.length]; ctx.lineWidth = lw; ctx.beginPath();
+    for (let i = 0; i <= N * upto; i++) { const [x, y] = pt(i / N * Math.PI * 2); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); last = [x, y]; }
+    ctx.stroke();
+  }
+  ctx.restore();
+  emo('crayon', cx + (last[0] - cx) * k + 30, cy + (last[1] - cy) * k - 40, 110, t);
+}
+const SCENES = [
+  { t0: 0.0, t1: 3.0, kind: 'talk', zoom: [1.06, 1.0], draw: t => { sideEmo('wave2', t, 0.2, 0); } },
+  { t0: 3.0, t1: 6.0, kind: 'room', draw: t => {
+      lazy8(540, 900, 330, t, 3.2, 2.2, { cols: ['#4DA3F0'] });
+      emo('brain', 540, 900, 150, t, { scale: popIn(t, 3.4) });
+      chip('BRAIN GYM 8', 300, 720, popIn(t, 4.4), Y, 48);
+      card('Lazy 8 Activity', 'ब्रेन जिम 8', 3.1, t); } },
+  { t0: 6.0, t1: 8.0, kind: 'talk', zoom: [1.0, 1.05], draw: t => { sideEmo('sparkles', t, 6.1, 0); sideEmo('glowstar', t, 6.6, 1); } },
+  { t0: 8.0, t1: 16.0, kind: 'room', draw: t => {
+      emo('child2', 170, 930 + bob(t), 300, t, { scale: popIn(t, 8.02) });
+      [['Midline crossing', 8.9, Y], ['Eye-hand coordination', 11.0, GREEN], ['Visual tracking', 12.3, '#9CCBF5'], ['Emotional regulation', 13.6, '#F5B8C8'], ['Focus', 14.9, Y]]
+        .forEach(([w, t0, col], i) => { const k = popIn(t, t0); if (k > 0.01) { chip(w, 640, 745 + i * 94, k, col, 42); emo('check', 1010, 745 + i * 94, 80, t, { scale: k }); } });
+      card(t < 13.5 ? 'Parents pareshan hain?' : '1 activity, 5 fayde', t < 13.5 ? 'बच्चे में ये कमी है?' : 'एक एक्टिविटी, कई फ़ायदे', t < 13.5 ? 8.1 : 13.5, t, { y: 1290 }); } },
+  { t0: 16.0, t1: 21.0, kind: 'talk', zoom: [1.0, 1.06], draw: t => { sideEmo('ok2', t, 16.2, 0); sideEmo('raise2', t, 18.6, 1); } },
+  { t0: 21.0, t1: 24.0, kind: 'room', draw: t => {
+      lazy8(540, 900, 330, t, 21.1, 2.4, { cols: ['#F0625A'] });
+      emo('brain', 540, 900, 170 + 20 * Math.sin(t * 6), t, { scale: popIn(t, 21.3) });
+      emo('boy2', 180, 1070, 230, t, { scale: popIn(t, 21.5) });
+      emo('glowstar', 880, 1060, 140, t, { scale: popIn(t, 22.4) });
+      card('Brain boost!', 'दिमाग़ को बूस्ट करे', 21.2, t); } },
+  { t0: 24.0, t1: 27.0, kind: 'room', draw: t => {
+      const g = 0.55 + 0.45 * ease((t - 24.2) / 1.6);
+      lazy8(540, 900, 380, t, 24.2, 1.6, { cols: ['#6CCB6F'], k: g });
+      chip('BADA 8', 540, 720, popIn(t, 25.2), Y, 56);
+      emo('raise2', 900, 1060, 130, t, { scale: popIn(t, 25.6) });
+      card('Tip 1: 8 ka size bada', '8 का साइज़ बड़ा रखो', 24.1, t); } },
+  { t0: 27.0, t1: 34.0, kind: 'talk', zoom: [1.0, 1.06], draw: t => { sideEmo('raise2', t, 27.2, 0); sideEmo('eyes', t, 28.6, 1); sideEmo('point2', t, 31.0, 2); } },
+  { t0: 34.0, t1: 38.0, kind: 'room', draw: t => {
+      lazy8(540, 900, 330, t, 34.2, 3.4, { cols: ['#F0625A', '#FBD24A', '#4DA3F0', '#B98CE8'], laps: 4 });
+      emo('palette', 170, 1060, 170, t, { scale: popIn(t, 34.4) });
+      emo('child2', 900, 1060, 200, t, { scale: popIn(t, 35.0) });
+      card('Tip 2: Alag-alag colours', 'अलग-अलग रंग इस्तेमाल करो', 34.1, t, { size: 56 }); } },
+  { t0: 38.0, t1: 41.0, kind: 'talk', zoom: [1.0, 1.05], draw: t => { sideEmo('brain', t, 38.2, 0); sideEmo('strong', t, 39.0, 1); } },
+  { t0: 41.0, t1: 99, kind: 'room', draw: (t, img) => {
+      emo('hand2', 250, 900, 230, t, { scale: popIn(t, 41.1), flip: true });
+      chip('RIGHT-HANDED?', 330, 720, popIn(t, 41.3), Y, 44);
+      emo('crayon', 800, 900, 200, t, { scale: popIn(t, 42.0), rot: 0.2 * Math.sin(t * 4) });
+      chip('LEFT HAND SE!', 780, 720, popIn(t, 42.2), GREEN, 44);
+      card('Tip 3: Doosra haath', 'उल्टे हाथ से करवाओ', 41.05, t); } },
+];
+function commentBanner(t, t0) {
+  const k = popIn(t, t0); if (k <= 0.01) return;
+  ctx.save(); ctx.translate(W / 2, 400); ctx.scale(k, k);
+  ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 24; ctx.fillStyle = Y; rr(-480, -150, 960, 300, 34); ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.textBaseline = 'middle'; ctx.font = '800 58px Poppins'; const a = 'Aaj hi ', wa = ctx.measureText(a).width; ctx.font = '800 54px Poppins'; const b = 'TRY KARO!', wb = ctx.measureText(b).width + 40;
+  let x = -(wa + wb) / 2; ctx.textAlign = 'left'; ctx.fillStyle = INK; ctx.font = '800 58px Poppins'; ctx.fillText(a, x, -72);
+  ctx.fillStyle = INK; rr(x + wa, -112, wb, 80, 18); ctx.fill(); ctx.fillStyle = Y; ctx.font = '800 54px Poppins'; ctx.fillText(b, x + wa + 20, -70);
+  ctx.textAlign = 'center'; ctx.fillStyle = '#3A332C'; ctx.font = '600 38px Poppins'; ctx.fillText('Lunch pe poocho: "Ye kya hai?"', 0, 10);
+  ctx.fillStyle = INK; rr(-260, 52, 520, 66, 33); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = '700 32px Poppins'; ctx.fillText('Kal Day 43: dinner tips', 0, 87);
+  ctx.restore();
+}
+function followCard(t, t0, img) {
+  const k = popIn(t, t0); if (k <= 0.01) return;
+  const x = 680, y = 1250, w = 380, h = 200, clicked = t > t0 + 1.4;
+  ctx.save(); ctx.translate(x + w / 2, y); ctx.scale(k, k); ctx.translate(-x - w / 2, -y);
+  ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 22; ctx.fillStyle = '#fff'; rr(x, y - h / 2, w, h, 24); ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.save(); ctx.beginPath(); ctx.arc(x + w / 2, y - 45, 40, 0, 7); ctx.clip();
+  const iw = img.naturalWidth, ih = img.naturalHeight, s = iw * 0.4; ctx.drawImage(img, iw / 2 - s / 2, ih * 0.1, s, s, x + w / 2 - 40, y - 85, 80, 80); ctx.restore();
+  ctx.lineWidth = 4; ctx.strokeStyle = '#E86A8C'; ctx.beginPath(); ctx.arc(x + w / 2, y - 45, 42, 0, 7); ctx.stroke();
+  ctx.fillStyle = INK; ctx.font = '700 28px Poppins'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('Drishti · Speech Therapist', x + w / 2, y + 17);
+  const press = clicked ? 1 : 1 - 0.08 * clamp(1 - Math.abs(t - (t0 + 1.35)) / 0.1);
+  ctx.save(); ctx.translate(x + w / 2, y + 62); ctx.scale(press, press);
+  if (!clicked) { ctx.fillStyle = '#2F8CF0'; rr(-70, -20, 140, 40, 20); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = '700 24px Poppins'; ctx.fillText('Follow', 0, 2); }
+  else { ctx.fillStyle = '#EDEDED'; rr(-85, -20, 170, 40, 20); ctx.fill(); ctx.fillStyle = '#2FA84F'; ctx.beginPath(); ctx.arc(-58, 0, 10, 0, 7); ctx.fill(); ctx.fillStyle = INK; ctx.font = '700 24px Poppins'; ctx.fillText('Following', 12, 2); }
+  ctx.restore();
+  // cursor glides in and clicks
+  const ct = clamp((t - t0 - 0.4) / 0.9), cx = x + w / 2 + 160 * (1 - ease(ct)) + 12, cy = y + 66 + 140 * (1 - ease(ct)) + 8;
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy + 46); ctx.lineTo(cx + 12, cy + 35); ctx.lineTo(cx + 22, cy + 56); ctx.lineTo(cx + 30, cy + 52); ctx.lineTo(cx + 20, cy + 32); ctx.lineTo(cx + 36, cy + 32); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+
+// ---------- frame render ----------
+function load(i) { return new Promise(r => { const im = new Image(); im.onload = () => r(im); im.src = `/frames/f${String(i).padStart(5, '0')}.jpg`; }); }
+window.drawFrame = async function (i) {
+  const t = i / FPS; const img = await load(i + 1);
+  const sc = SCENES.find(s => t >= s.t0 && t < s.t1) || SCENES[SCENES.length - 1];
+  const lt = t - sc.t0, enter = ease(lt / 0.22); CUR_KIND = sc.kind;
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  if (sc.kind === 'talk') {
+    const k = clamp(lt / (sc.t1 - sc.t0));
+    const zoom = sc.zoom[0] + (sc.zoom[1] - sc.zoom[0]) * k + 0.05 * Math.exp(-lt * 12);
+    drawVideoFull(img, zoom, 0.5);
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(0,0,0,0.35)'); g.addColorStop(0.3, 'rgba(0,0,0,0)'); g.addColorStop(0.65, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.45)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    header(t, true);
+  } else {
+    const bgk = 1.03 - 0.03 * enter + 0.01 * Math.sin(t * 0.7);
+    ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(bgk, bgk); ctx.translate(-W / 2, -H / 2);
+    ctx.drawImage(sc.kind === 'night' ? NIGHT : ROOM, 0, 0); ctx.restore();
+    if (sc.kind === 'night') for (let s = 0; s < 70; s++) { ctx.globalAlpha = 0.35 + 0.55 * Math.abs(Math.sin(t * 1.5 + s)); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(hash(s) * W, hash(s + 50) * H, 1.5 + 2.5 * hash(s + 99), 0, 7); ctx.fill(); }
+    ctx.globalAlpha = 1;
+    header(t, sc.kind === 'night');
+    pip(img, back(lt / 0.3));
+  }
+  sc.draw(t, img);
+  captions(t);
+  if (lt < 0.12 && sc.t0 > 0) { ctx.fillStyle = `rgba(255,255,255,${0.35 * (1 - lt / 0.12)})`; ctx.fillRect(0, 0, W, H); }
+  return document.getElementById('c').toDataURL('image/jpeg', 0.9);
+};
+Promise.all(['600', '700', '800'].map(w => document.fonts.load(`${w} 40px Poppins`, 'Aaऔर'))).then(loadEmoji).then(() => { buildRoom(); window.ready = true; });
+</script></body></html>

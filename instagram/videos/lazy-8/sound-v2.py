@@ -1,0 +1,110 @@
+# Synthesises the sound-effects track and a soft background-music bed for the Day 39 edit.
+# python3 sound.py <out_dir> <duration_seconds>
+import sys, wave
+import numpy as np
+
+SR = 44100
+out_dir, dur = sys.argv[1], float(sys.argv[2])
+N = int(SR * dur) + SR
+rng = np.random.default_rng(7)
+t_ = lambda d: np.arange(int(SR * d)) / SR
+
+def env(n, a=0.005, d=0.2):
+    t = np.arange(n) / SR
+    return np.minimum(1, t / a) * np.exp(-t / d)
+
+def whoosh(d=0.45, up=True):
+    n = int(SR * d); x = rng.standard_normal(n)
+    # sweep a simple one-pole low-pass cutoff for a rushing-air sound
+    cut = np.linspace(0.02, 0.35, n) if up else np.linspace(0.35, 0.02, n)
+    y = np.zeros(n); s = 0.0
+    for i in range(n): s += cut[i] * (x[i] - s); y[i] = s
+    shape = np.sin(np.linspace(0, np.pi, n)) ** 2
+    return 0.9 * y * shape / (np.abs(y).max() + 1e-9)
+
+def pop(f=520):
+    t = t_(0.12); f_t = f * (1 + 2.5 * np.exp(-t * 60))
+    return 0.6 * np.sin(2 * np.pi * np.cumsum(f_t) / SR) * env(len(t), 0.002, 0.03)
+
+def chime(notes=(1046.5, 1318.5, 1568.0, 2093.0), gap=0.07):
+    out = np.zeros(int(SR * (gap * len(notes) + 0.9)))
+    for i, f in enumerate(notes):
+        t = t_(0.8); tone = (np.sin(2 * np.pi * f * t) + 0.3 * np.sin(2 * np.pi * 2 * f * t)) * env(len(t), 0.003, 0.25)
+        s = int(SR * gap * i); out[s:s + len(t)] += 0.32 * tone
+    return out
+
+def ding():
+    t = t_(1.2); f = 1567.98
+    return 0.45 * (np.sin(2 * np.pi * f * t) + 0.5 * np.sin(2 * np.pi * f * 2.76 * t) * np.exp(-t * 6)) * env(len(t), 0.002, 0.45)
+
+def tick(hi=True):
+    t = t_(0.05); f = 2200 if hi else 1700
+    return 0.22 * np.sin(2 * np.pi * f * t) * env(len(t), 0.001, 0.012)
+
+def blow(d=1.5):
+    n = int(SR * d); x = rng.standard_normal(n); y = np.zeros(n); s = 0.0
+    for i in range(n): s += 0.08 * (x[i] - s); y[i] = s
+    shape = np.minimum(1, np.arange(n) / (0.15 * SR)) * np.minimum(1, (n - np.arange(n)) / (0.5 * SR))
+    return 0.9 * y * shape / (np.abs(y).max() + 1e-9)
+
+sfx = np.zeros(N)
+def put(t, sound, gain=1.0):
+    s = int(t * SR); e = min(N, s + len(sound))
+    if s < N: sfx[s:e] += gain * sound[:e - s]
+
+def vroom(d=1.0, rise=True):
+    t = t_(d); f = (70 + 110 * (t / d) ** 0.7) if rise else (150 - 60 * t / d)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    x = np.sign(np.sin(ph)) * 0.5 + 0.5 * np.sin(2 * ph) + 0.3 * np.sin(3.01 * ph)
+    rumble = 1 + 0.4 * np.sin(2 * np.pi * 28 * t)
+    return 0.35 * x * rumble * np.minimum(1, t / 0.05) * np.minimum(1, (d - t) / 0.25)
+
+def slide_down(d=1.2):
+    t = t_(d); f = 700 * np.exp(-t * 1.1)
+    return 0.3 * np.sin(2 * np.pi * np.cumsum(f) / SR) * np.minimum(1, t / 0.02) * np.minimum(1, (d - t) / 0.3)
+
+# Lazy 8 (Day 37 reference style): whoosh on every scene change, pops as things appear
+for t in (3.0, 6.0, 8.0, 16.0, 21.0, 24.0, 27.0, 34.0, 38.0, 41.0):
+    put(t - 0.08, whoosh(0.32), 0.45)
+put(0.2, pop(640))
+put(3.1, pop(560)); put(3.4, pop(640)); put(4.4, pop(720)); put(4.45, ding(), 0.5)
+put(6.1, pop(600)); put(6.6, pop(700))
+put(8.05, pop(520)); put(8.1, pop(600))
+for k, t in enumerate((8.9, 11.0, 12.3, 13.6, 14.9)):
+    put(t, pop(560 + 50 * k)); put(t + 0.05, tick(True), 0.6)
+put(14.95, chime(), 0.6)
+put(16.2, pop(600)); put(18.6, pop(680))
+put(21.2, pop(560)); put(21.3, pop(640)); put(21.5, pop(600)); put(22.4, pop(740)); put(22.45, chime((783.99, 1046.5, 1318.5, 1567.98)), 0.6)
+put(24.1, pop(560)); put(25.2, pop(720)); put(25.25, ding(), 0.5); put(25.6, pop(620))
+put(27.2, pop(600)); put(28.6, pop(660)); put(31.0, pop(720))
+put(34.1, pop(560)); put(34.4, pop(620)); put(35.0, pop(700)); put(35.05, chime(), 0.5)
+put(38.2, pop(600)); put(39.0, pop(680))
+put(41.05, pop(520)); put(41.1, pop(600)); put(41.3, pop(680)); put(42.0, pop(620)); put(42.2, pop(760)); put(42.25, chime((783.99, 1046.5, 1318.5, 1567.98)), 0.8)
+
+# ---- soft background music: ukulele-like plucks, C - G - Am - F, 96 bpm ----
+music = np.zeros(N)
+beat = 60 / 96
+chords = [(261.63, 329.63, 392.0), (196.0, 246.94, 392.0), (220.0, 261.63, 329.63), (174.61, 220.0, 349.23)]
+def pluck(f, d=0.9):
+    t = t_(d); return (np.sin(2 * np.pi * f * t) + 0.4 * np.sin(2 * np.pi * 2 * f * t) + 0.15 * np.sin(2 * np.pi * 3 * f * t)) * env(len(t), 0.004, 0.22)
+pattern = [0, 1, 2, 1, 0, 2, 1, 2]  # arpeggio note index per half-beat
+time = 0.0; bar = 0
+while time < dur + 1:
+    ch = chords[bar % 4]
+    for k, idx in enumerate(pattern):
+        s = int((time + k * beat / 2) * SR); p = pluck(ch[idx] * (1 if k < 4 else 2) / (1 if k < 4 else 2))
+        if s >= N: continue
+        e = min(N, s + len(p)); music[s:e] += 0.16 * p[:e - s]
+    bs = int(time * SR); b = pluck(ch[0] / 2, 1.6); e = min(N, bs + len(b))
+    if bs < N: music[bs:e] += 0.2 * b[:e - bs]
+    time += 4 * beat; bar += 1
+fade = np.ones(N); fl = int(1.5 * SR); end = int(dur * SR)
+fade[end - fl:end] = np.linspace(1, 0, fl); fade[end:] = 0
+music *= fade
+
+def save(name, x):
+    x = np.clip(x, -1, 1); st = np.stack([x, x], 1)
+    with wave.open(f'{out_dir}/{name}', 'wb') as w:
+        w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((st * 32767).astype(np.int16).tobytes())
+save('sfx.wav', sfx[:int(dur * SR)]); save('music.wav', music[:int(dur * SR)])
+print('ok')
