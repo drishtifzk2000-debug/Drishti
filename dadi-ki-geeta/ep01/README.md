@@ -12,15 +12,23 @@ Vertical 1080x1920 reel (~94 sec) with glossy chibi "3D-look" characters: Dadi, 
 
 ## Rebuild
 ```bash
-apt-get install -y espeak-ng fonts-noto-core     # Hindi voice + Devanagari fonts
+apt-get install -y fonts-noto-core                # Devanagari fonts
+pip install piper-tts
+mkdir -p voices && cd voices                      # natural Hindi female voice (Piper "priyamvada")
+curl -LO https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-hi_IN-priyamvada-medium.tar.bz2
+tar xjf vits-piper-hi_IN-priyamvada-medium.tar.bz2 && cd ..
 B=/tmp/build
-python3 make_audio.py $B
+python3 make_audio.py $B voices
 node render_video.js $B --stills 6,30,60          # optional preview frames
 node render_video.js $B
 ffmpeg -i $B/video_noaudio.mp4 -i $B/voice_mix.wav -c:v copy -c:a aac -shortest out.mp4
 ```
 
-## Note on voices
-The voices are robotic computer voices (espeak-ng), meant only as a guide track. For Instagram, record
-real voices for Dadi and Golu (and a funny high voice for Mithu) and replace the audio in CapCut/VN.
-The scene timings follow the line order in `script.json`.
+## Voices
+One natural Hindi female voice is reshaped per character in `make_audio.py` (`VOICES`):
+- **Dadi:** slower, a little deeper and softer, with a gentle old-age tremble
+- **Golu:** higher, smaller child voice
+- **Mithu:** very high and squeaky
+
+**License:** the priyamvada voice is CC BY-NC-SA 4.0, which means non-commercial use only. That's fine for normal
+posts, but for paid or sponsored content, record your own voices and replace the audio track.

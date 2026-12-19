@@ -1,23 +1,36 @@
-"""Generate character voices (espeak-ng guide voices), timeline and mixed soundtrack.
+"""Generate character voices (natural Hindi neural TTS), timeline and mixed soundtrack.
 
-Usage: python3 make_audio.py <build_dir>
+Usage: python3 make_audio.py <build_dir> [<voice_model_dir>]
+voice_model_dir holds vits-piper-hi_IN-priyamvada-medium (Piper voice), see README.
 Writes <build_dir>/timeline.json and <build_dir>/voice_mix.wav
 """
 import json, subprocess, sys, wave, os
 import numpy as np
+from piper import PiperVoice, SynthesisConfig
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BUILD = sys.argv[1]
+MODELS = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "voices")
 os.makedirs(BUILD, exist_ok=True)
 FPS = 30
 SR = 44100
 
-# espeak voice, pitch, speed, extra ffmpeg filter (character colour)
+# Every character uses the same natural female Hindi voice, re-shaped per character:
+#   speed  = speaking rate given to the TTS (lower = slower)
+#   filter = ffmpeg chain; asetrate raises/lowers pitch AND voice size, atempo restores the tempo.
 VOICES = {
-    "dadi":  ("hi+f2", 38, 128, "asetrate=44100*0.97,aresample=44100,atempo=1.03"),
-    "golu":  ("hi+f4", 80, 150, "asetrate=44100*1.12,aresample=44100,atempo=0.93"),
-    "mithu": ("hi+f5", 99, 165, "asetrate=44100*1.30,aresample=44100,atempo=0.85,tremolo=f=9:d=0.25"),
+    # elderly lady: slower, slightly deeper and softer, with a gentle old-age tremble
+    "dadi":  (0.86, "asetrate=22050*0.93,aresample=44100,atempo=1.0753,vibrato=f=5.5:d=0.05,lowpass=f=6500,bass=g=2"),
+    # small child: higher pitch and smaller voice, a little quicker and bouncier
+    "golu":  (1.04, "asetrate=22050*1.30,aresample=44100,atempo=0.80,treble=g=2"),
+    # parrot: very high, squeaky and quick
+    "mithu": (1.10, "asetrate=22050*1.55,aresample=44100,atempo=0.74,tremolo=f=10:d=0.2"),
 }
+VOICE = PiperVoice.load(os.path.join(MODELS, "vits-piper-hi_IN-priyamvada-medium", "hi_IN-priyamvada-medium.onnx"))
+
+def synth(text, speed, path):
+    with wave.open(path, "wb") as w:
+        VOICE.synthesize_wav(text, w, syn_config=SynthesisConfig(length_scale=1 / speed))
 
 script = json.load(open(os.path.join(HERE, "script.json")))
 
@@ -34,12 +47,12 @@ for i, ln in enumerate(script["lines"]):
     if ln["scene"] != prev_scene:
         t += 2.1  # room for the segment card between scenes
         prev_scene = ln["scene"]
-    voice, pitch, speed, filt = VOICES[ln["who"]]
+    speed, filt = VOICES[ln["who"]]
     raw = f"{BUILD}/line{i:02d}_raw.wav"
     out = f"{BUILD}/line{i:02d}.wav"
-    subprocess.run(["espeak-ng", "-v", voice, "-p", str(pitch), "-s", str(speed), "-w", raw, ln["text"]], check=True)
+    synth(ln["text"], speed, raw)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af",
-                    f"aresample=44100,{filt},silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,highpass=f=90,lowpass=f=7500,loudnorm=I=-16:TP=-2",
+                    f"{filt},silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,highpass=f=90,lowpass=f=7500,loudnorm=I=-16:TP=-2",
                     "-ar", str(SR), "-ac", "1", out], check=True)
     pcm = read_wav(out)
     dur = len(pcm) / SR
