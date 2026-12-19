@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Fraunces;font-weight:900;src:url('/fonts/fraunces/files/fraunces-latin-900-normal.woff2')}
+@font-face{font-family:Caveat;font-weight:700;src:url('/fonts/caveat/files/caveat-latin-700-normal.woff2')}
+@font-face{font-family:Nunito;font-weight:800;src:url('/fonts/nunito/files/nunito-latin-800-normal.woff2')}
+@font-face{font-family:Hind;font-weight:700;src:url('/fonts/poppins/files/poppins-devanagari-700-normal.woff2')}
+body{margin:0;background:#000}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Fully animated version: animated scenes fill the middle frame (no camera footage), voiceover from the original; above it a fact card names what is
+// being explained (with a 3D emoji + Hindi name); below it a parchment map draws the Ganga river system
+// in sync with the voiceover, ending with all five Prayags and the Ganga. No word-by-word captions.
+const W = 1080, H = 1920, FPS = 30;
+const NAVY = '#0B2A4A', INK = '#16324F', RIVER = '#1E88E5', GANGA = '#00B3C7', GOLD = '#F5B700', PAPER = '#FBF3DE', RED = '#E5484D';
+const ctx = document.getElementById('c').getContext('2d');
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const back = x => { x = clamp(x); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const popIn = (t, t0) => (t < t0 ? 0 : back((t - t0) / 0.35));
+const win = (t, a, b, f = 0.3) => Math.min(popIn(t, a), clamp((b - t) / f));
+function hash(n) { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+
+const EMO = {}; let EMO_META = {};
+async function loadEmoji() {
+  EMO_META = await (await fetch('assets/emoji.json')).json();
+  await Promise.all(Object.keys(EMO_META).map(n => new Promise(r => { const im = new Image(); im.onload = () => { EMO[n] = im; r(); }; im.onerror = r; im.src = `assets/${n}.png`; })));
+}
+function emo(name, x, y, size, t, { rot = 0, scale = 1, alpha = 1, shadow = true } = {}) {
+  const m = EMO_META[name], im = EMO[name]; if (!m || !im || scale <= 0.01) return;
+  const total = m.durs.reduce((a, b) => a + b, 0); let ms = (t * 1000) % total, i = 0;
+  while (i < m.n - 1 && ms >= m.durs[i]) { ms -= m.durs[i]; i++; }
+  ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(x, y); ctx.rotate(rot); ctx.scale(scale, scale);
+  if (shadow) { ctx.shadowColor = 'rgba(0,0,0,0.3)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 5; }
+  ctx.drawImage(im, (i % m.cols) * 256, Math.floor(i / m.cols) * 256, 256, 256, -size / 2, -size / 2, size, size);
+  ctx.restore();
+}
+function txt(s, x, y, font, col, { align = 'center', k = 1, rot = 0, stroke = null, sw = 0, alpha = 1 } = {}) {
+  if (k <= 0.01) return;
+  ctx.save(); ctx.globalAlpha *= clamp(alpha); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(k, k); ctx.font = font; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  if (stroke) { ctx.lineJoin = 'round'; ctx.lineWidth = sw; ctx.strokeStyle = stroke; ctx.strokeText(s, 0, 0); }
+  ctx.fillStyle = col; ctx.fillText(s, 0, 0); ctx.restore();
+}
+
+// ---------------- background: deep navy with slow flowing water lines ----------------
+function background(t) {
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0B2A4A'); g.addColorStop(1, '#0E4C6B'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.lineWidth = 3;
+  for (let k = 0; k < 14; k++) { const y0 = k * 145 + 20; ctx.beginPath(); for (let x = 0; x <= W; x += 20) ctx.lineTo(x, y0 + 14 * Math.sin(x / 90 + t * 1.2 + k)); ctx.stroke(); }
+  ctx.restore();
+}
+
+// ---------------- header ----------------
+function header(t) {
+  const k = popIn(t, 0.1);
+  ctx.save(); ctx.translate(W / 2, 92); ctx.scale(k, k);
+  txt('GANGA KAISE BANTI HAI?', 0, 0, '900 70px Fraunces', '#fff', { stroke: NAVY, sw: 4 });
+  ctx.restore();
+  // small chips: Uttarakhand + 60 sec
+  const k2 = popIn(t, 0.5);
+  chip('Uttarakhand', 330, 172, '#1E88E5', k2, 'pin', t);
+  chip('Panch Prayag', 750, 172, GOLD, k2, 'trident', t, INK);
+}
+function chip(s, x, y, col, k, ic, t, tc = '#fff') {
+  if (k <= 0.01) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.font = '800 36px Nunito'; const w = ctx.measureText(s).width + 110;
+  ctx.fillStyle = col; rr(-w / 2, -32, w, 64, 32); ctx.fill(); ctx.restore();
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.font = '800 36px Nunito'; const w2 = ctx.measureText(s).width + 110; ctx.restore();
+  emo(ic, x - w2 / 2 * k + 38 * k, y, 54 * k, t);
+  txt(s, x + 22 * k, y + 2, '800 36px Nunito', tc, { k });
+}
+
+// ---------------- fact card (top) ----------------
+// each card: [t0, t1, emoji, title, hindi, sub, accent]
+const CARDS = [
+  [0.0, 4.5, 'wave', 'Ganga shuru se Ganga NAHI!', 'गंगा', 'jaisi hum jaante hain, waisi shuru mein nahi hoti', RED],
+  [4.5, 7.0, 'drop', 'Nadiyon ka SANGAM', 'संगम', 'kai nadiyan milkar Ganga banati hain', RIVER],
+  [7.0, 10.0, 'compass', 'Ganga ka asli safar', '60 सेकंड', '60 seconds mein samjho', GOLD],
+  [10.0, 18.0, 'snowmtn', '4 jagah yaad rakho', 'उत्तराखंड', 'Bandarpoonch · Gomukh · Kedarnath · Badrinath', RIVER],
+  [18.0, 21.5, 'ice', 'Bandarpoonch', 'यमुनोत्री ग्लेशियर', 'yahan hai Yamunotri Glacier', '#5EC2F2'],
+  [21.5, 26.5, 'ice', 'Gomukh → Gangotri Glacier', 'भागीरथी', 'yahan se nikalti hai Bhagirathi', '#5EC2F2'],
+  [26.5, 30.0, 'wave', 'Yamunotri → YAMUNA', 'यमुना', 'Yamunotri se nikalti hai Yamuna', '#7E57C2'],
+  [30.0, 34.5, 'temple', 'Kedarnath → Chorabari Glacier', 'मंदाकिनी', 'yahan se nikalti hai Mandakini', '#2E7D32'],
+  [34.5, 39.5, 'temple', 'Badrinath → Satopanth Glacier', 'अलकनंदा', 'yahan se nikalti hai ALAKNANDA', GOLD],
+  [39.5, 47.5, 'star', 'Alaknanda = COMMON RIVER', 'हर प्रयाग में', 'aage har Prayag mein Alaknanda hogi', GOLD],
+  [47.5, 54.0, 'canoe', 'Alaknanda aage behti hai…', 'धौलीगंगा', '…aur Dhauliganga aakar milti hai', RIVER],
+  [54.0, 59.5, 'pin', 'PRAYAG #1: VISHNUPRAYAG', 'विष्णुप्रयाग', 'Alaknanda + Dhauliganga', GOLD],
+  [59.5, 64.0, 'drop', 'Ab aati hai Nandakini', 'नंदाकिनी', 'neeche behkar Alaknanda se milti hai', RIVER],
+  [64.0, 68.5, 'pin', 'PRAYAG #2: NANDPRAYAG', 'नंदप्रयाग', 'Alaknanda + Nandakini', GOLD],
+  [68.5, 73.5, 'pin', 'PRAYAG #3: KARNAPRAYAG', 'कर्णप्रयाग', 'Alaknanda + Pindar', GOLD],
+  [73.5, 78.0, 'check', '3 Prayag ho gaye!', 'विष्णु · नंद · कर्ण', 'Vishnuprayag · Nandprayag · Karnaprayag', '#2E7D32'],
+  [78.0, 82.5, 'temple', 'Yaad hai Mandakini?', 'मंदाकिनी', 'Kedarnath ke Chorabari Glacier wali', '#2E7D32'],
+  [82.5, 86.5, 'pin', 'PRAYAG #4: RUDRAPRAYAG', 'रुद्रप्रयाग', 'Alaknanda + Mandakini', GOLD],
+  [86.5, 90.0, 'pin', 'PRAYAG #5: DEVPRAYAG', 'देवप्रयाग', 'Alaknanda + Bhagirathi', GOLD],
+  [90.0, 99, 'wave', 'YAHAN SE BANTI HAI GANGA!', 'गंगा', 'Alaknanda + Bhagirathi = Ganga', GANGA],
+];
+const CARD = { x: 40, y: 228, w: 1000, h: 300 };
+function factCard(t) {
+  const c = CARDS.find(c => t >= c[0] && t < c[1]); if (!c) return;
+  const [t0, t1, ic, title, hi, sub, acc] = c, lt = t - t0;
+  const k = back(lt / 0.35);
+  ctx.save(); ctx.translate(CARD.x + CARD.w / 2, CARD.y + CARD.h / 2); ctx.scale(0.85 + 0.15 * k, 0.85 + 0.15 * k); ctx.globalAlpha = clamp(lt / 0.2);
+  ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 10;
+  ctx.fillStyle = '#fff'; rr(-CARD.w / 2, -CARD.h / 2, CARD.w, CARD.h, 36); ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.fillStyle = acc; rr(-CARD.w / 2, -CARD.h / 2, 22, CARD.h, 11); ctx.fill();
+  ctx.restore();
+  const cx = CARD.x, cy = CARD.y, a = clamp(lt / 0.2);
+  emo(ic, cx + 150, cy + 150, 200, t, { scale: popIn(t, t0 + 0.05), rot: 0.08 * Math.sin(t * 2.5) });
+  // title fits within 680px
+  ctx.font = '900 56px Fraunces'; let fs = 56; while (ctx.measureText(title).width > 700 && fs > 30) { fs -= 2; ctx.font = `900 ${fs}px Fraunces`; }
+  txt(title, cx + 290, cy + 80, `900 ${fs}px Fraunces`, INK, { align: 'left', alpha: a });
+  txt(hi, cx + 290, cy + 160, '700 58px Hind', acc === GOLD ? '#C77800' : acc, { align: 'left', alpha: clamp((lt - 0.25) / 0.25) });
+  ctx.font = '700 40px Caveat'; let fs2 = 42; while (ctx.measureText(sub).width > 690 && fs2 > 28) { fs2 -= 2; ctx.font = `700 ${fs2}px Caveat`; }
+  txt(sub, cx + 290, cy + 236, `700 ${fs2}px Caveat`, '#4A5A6A', { align: 'left', alpha: clamp((lt - 0.45) / 0.25) });
+}
+
+// ---------------- video (middle) ----------------
+const VID = { x: 30, y: 558, w: 1020, h: 574 };
+// ================= animated scenes inside the middle frame (replaces the hand-drawn video) =================
+const SW = 1020, SH = 574;
+function cr(pts, seg = 14) { // Catmull-Rom → dense polyline
+  const out = []; const p = i => pts[Math.max(0, Math.min(pts.length - 1, i))];
+  for (let i = 0; i < pts.length - 1; i++) for (let s = 0; s < seg; s++) {
+    const u = s / seg, a = p(i - 1), b = p(i), c = p(i + 1), d = p(i + 2), u2 = u * u, u3 = u2 * u;
+    out.push([0.5 * (2 * b[0] + (-a[0] + c[0]) * u + (2 * a[0] - 5 * b[0] + 4 * c[0] - d[0]) * u2 + (-a[0] + 3 * b[0] - 3 * c[0] + d[0]) * u3),
+              0.5 * (2 * b[1] + (-a[1] + c[1]) * u + (2 * a[1] - 5 * b[1] + 4 * c[1] - d[1]) * u2 + (-a[1] + 3 * b[1] - 3 * c[1] + d[1]) * u3)]);
+  }
+  out.push(pts[pts.length - 1]); return out;
+}
+function river(pts, f, col, w, t, { glow = null, bank = true } = {}) {
+  f = clamp(f); if (f <= 0) return null; const d = cr(pts); let L = [0];
+  for (let i = 1; i < d.length; i++) L.push(L[i - 1] + Math.hypot(d[i][0] - d[i - 1][0], d[i][1] - d[i - 1][1]));
+  const lim = L[L.length - 1] * f; ctx.beginPath(); ctx.moveTo(d[0][0], d[0][1]); let end = d[0];
+  for (let i = 1; i < d.length; i++) { if (L[i] <= lim) { ctx.lineTo(d[i][0], d[i][1]); end = d[i]; } else { const r = (lim - L[i - 1]) / (L[i] - L[i - 1]); end = [d[i - 1][0] + r * (d[i][0] - d[i - 1][0]), d[i - 1][1] + r * (d[i][1] - d[i - 1][1])]; ctx.lineTo(end[0], end[1]); break; } }
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  if (bank) { ctx.strokeStyle = 'rgba(120,90,50,0.55)'; ctx.lineWidth = w + 16; ctx.stroke(); }
+  ctx.save(); if (glow) { ctx.shadowColor = glow; ctx.shadowBlur = 30; } ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); ctx.restore();
+  ctx.save(); ctx.globalAlpha = 0.35; ctx.strokeStyle = '#fff'; ctx.lineWidth = w * 0.35; ctx.stroke(); ctx.restore();
+  ctx.save(); ctx.setLineDash([18, 30]); ctx.lineDashOffset = -t * 90; ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = Math.max(3, w * 0.16); ctx.stroke(); ctx.restore();
+  return end;
+}
+function sky(top, bot) { const g = ctx.createLinearGradient(0, 0, 0, SH); g.addColorStop(0, top); g.addColorStop(1, bot); ctx.fillStyle = g; ctx.fillRect(0, 0, SW, SH); }
+function clouds(t, y = 70, a = 0.9) {
+  ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#fff';
+  for (let i = 0; i < 4; i++) { const x = ((i * 300 + t * 18) % (SW + 300)) - 150, yy = y + 30 * (i % 2);
+    ctx.beginPath(); ctx.arc(x, yy, 28, 0, 7); ctx.arc(x + 32, yy - 14, 34, 0, 7); ctx.arc(x + 70, yy, 26, 0, 7); ctx.fill(); }
+  ctx.restore();
+}
+function range(baseY, col, seed, amp, n, snow = true) {
+  const pts = []; for (let i = 0; i <= n; i++) pts.push([i / n * (SW + 80) - 40, baseY - amp * (0.45 + 0.55 * hash(seed + i)) * (i % 2 ? 1 : 0.55)]);
+  ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-40, SH); pts.forEach(p => ctx.lineTo(p[0], p[1])); ctx.lineTo(SW + 40, SH); ctx.closePath(); ctx.fill();
+  if (snow) { ctx.fillStyle = 'rgba(255,255,255,0.92)'; pts.forEach((p, i) => { if (i % 2 === 0 || i === 0 || i === n) return; const a = pts[i - 1], b = pts[i + 1];
+    const s = 0.28; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[0] + (b[0] - p[0]) * s, p[1] + (b[1] - p[1]) * s); ctx.lineTo(p[0] + (b[0] - p[0]) * s * 0.5, p[1] + (b[1] - p[1]) * s * 0.75);
+    ctx.lineTo(p[0], p[1] + (b[1] - p[1]) * s * 0.9); ctx.lineTo(p[0] + (a[0] - p[0]) * s * 0.5, p[1] + (a[1] - p[1]) * s * 0.7); ctx.lineTo(p[0] + (a[0] - p[0]) * s, p[1] + (a[1] - p[1]) * s); ctx.closePath(); ctx.fill(); }); }
+}
+function hills(baseY, col, seed) { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-10, SH);
+  for (let x = -10; x <= SW + 10; x += 20) ctx.lineTo(x, baseY - 30 * Math.sin(x / 140 + seed) - 18 * Math.sin(x / 57 + seed * 2)); ctx.lineTo(SW + 10, SH); ctx.closePath(); ctx.fill(); }
+function trees(baseY, seed, n = 9) { for (let i = 0; i < n; i++) { const x = hash(seed + i) * SW, y = baseY + 10 + 40 * hash(seed + i + 50), s = 0.7 + 0.6 * hash(i + seed * 3);
+  ctx.fillStyle = '#2E6B3A'; ctx.beginPath(); ctx.moveTo(x, y - 46 * s); ctx.lineTo(x + 18 * s, y); ctx.lineTo(x - 18 * s, y); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#5B3A1E'; ctx.fillRect(x - 3, y, 6, 10 * s); } }
+function pill(s, x, y, k, bg, fg = '#fff', size = 34, align = 'center') {
+  if (k <= 0.01) return; ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.font = `800 ${size}px Nunito`; const w = ctx.measureText(s).width + size * 1.1;
+  const x0 = align === 'left' ? 0 : align === 'right' ? -w : -w / 2; ctx.shadowColor = 'rgba(0,0,0,0.3)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
+  ctx.fillStyle = bg; rr(x0, -size * 0.8, w, size * 1.6, size * 0.8); ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, x0 + w / 2, 2); ctx.restore();
+}
+function signboard(s, x, y, k, sub = null) {
+  if (k <= 0.01) return; ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.rotate(0.03 * Math.sin(k * 3));
+  ctx.fillStyle = '#6B4220'; ctx.fillRect(-8, 0, 16, 130); ctx.font = '900 44px Fraunces'; const w = ctx.measureText(s).width + 60;
+  ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 6; ctx.fillStyle = '#A86B32'; rr(-w / 2, -54, w, 98, 16); ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.strokeStyle = '#6B4220'; ctx.lineWidth = 6; rr(-w / 2 + 8, -46, w - 16, 82, 12); ctx.stroke();
+  ctx.fillStyle = '#FFF3D6'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, 0, -4);
+  if (sub) { ctx.font = '700 32px Caveat'; ctx.fillStyle = '#fff'; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.strokeText(sub, 0, 78); ctx.fillText(sub, 0, 78); }
+  ctx.restore();
+}
+function ripples(x, y, t, t0, col = '#fff') { for (let i = 0; i < 3; i++) { const a = t - t0 - i * 0.35; if (a < 0) continue; const p = (a % 1.4) / 1.4;
+  ctx.save(); ctx.globalAlpha = 0.8 * (1 - p); ctx.strokeStyle = col; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(x, y, 20 + 90 * p, 8 + 34 * p, 0, 0, 7); ctx.stroke(); ctx.restore(); } }
+function bigWord(s, x, y, size, k, col = '#fff', stroke = NAVY) { txt(s, x, y, `900 ${size}px Fraunces`, col, { k, stroke, sw: size * 0.14 }); }
+
+// ---------- scene types ----------
+function valleyBase(t, tint = 0) {
+  sky(tint ? '#FFB36B' : '#7EC8F0', tint ? '#FFE2A8' : '#D8F1FF'); { const sx = SW - 130, sy = tint ? 150 : 90, r = tint ? 80 : 50; const g = ctx.createRadialGradient(sx, sy, r * 0.4, sx, sy, r * 2.4); g.addColorStop(0, tint ? 'rgba(255,240,180,0.95)' : 'rgba(255,250,210,0.9)'); g.addColorStop(1, 'rgba(255,240,180,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, SW, SH); ctx.fillStyle = tint ? '#FFD36B' : '#FFE27A'; ctx.beginPath(); ctx.arc(sx, sy, r, 0, 7); ctx.fill(); }
+  clouds(t, 70, 0.85); range(300, '#9FB6CC', 3, 190, 9); range(360, '#7F97AE', 11, 120, 13, false); hills(430, '#8BC27A', 1.3); trees(410, 5, 10);
+}
+function sceneIntro(t, lt) {
+  valleyBase(t); hills(470, '#6FAF62', 2.1);
+  const pts = [[-40, 520], [200, 480], [450, 505], [700, 470], [1060, 500]]; river(pts, 1, GANGA, 70, t, { bank: true });
+  emo('rower', ((lt * 120) % (SW + 200)) - 100, 470 + 6 * Math.sin(t * 3), 120, t);
+  bigWord('GANGA', SW / 2 - 40, 190, 120, popIn(t, 0.2), '#fff');
+  bigWord('?', SW / 2 + 260, 170 + 12 * Math.sin(t * 5), 150, popIn(t, 1.2), '#FFD54F');
+  emo('bulb', 160, 190, 130, t, { scale: popIn(t, 2.2), rot: 0.15 * Math.sin(t * 3) });
+}
+function sceneMerge(t, lt) {
+  valleyBase(t); const J = [510, 360];
+  [[[110, -20], [220, 150], [380, 290], J, '#1E88E5'], [[510, -20], [520, 150], [505, 260], J, '#E0A100'], [[920, -20], [800, 150], [640, 290], J, '#2E9E4F']]
+    .forEach(([a, b, c, d, col], i) => river([a, b, c, d], ease((lt - i * 0.25) / 1.3), col, 30, t));
+  if (lt > 1.6) { river([J, [520, 450], [560, 600]], ease((lt - 1.6) / 0.6), GANGA, 56, t); ripples(J[0], J[1], t, 4.5 + 1.6); }
+  pill('SANGAM = milna', SW / 2, 60, popIn(t, 4.8), RED, '#fff', 38);
+  [['Bhagirathi', 150, 210, '#1E88E5'], ['Alaknanda', 515, 140, '#C77800'], ['…aur nadiyan', 860, 210, '#2E9E4F']].forEach(([s, x, y, c], i) => txt(s, x, y, '700 38px Caveat', c, { k: popIn(t, 5.0 + i * 0.3), stroke: '#fff', sw: 8 }));
+}
+function sceneTimer(t, lt) {
+  valleyBase(t); const p = clamp(lt / 2.8), cx = SW / 2, cy = 270;
+  ctx.save(); ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.beginPath(); ctx.arc(cx, cy, 150 * popIn(t, 7.05), 0, 7); ctx.fill();
+  ctx.lineWidth = 22; ctx.strokeStyle = '#E3ECF3'; ctx.beginPath(); ctx.arc(cx, cy, 120, 0, 7); ctx.stroke();
+  ctx.strokeStyle = RED; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(cx, cy, 120, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p); ctx.stroke(); ctx.restore();
+  bigWord('60', cx, cy - 12, 110, popIn(t, 7.2), INK, '#fff'); txt('SECONDS', cx, cy + 66, '800 32px Nunito', RED, { k: popIn(t, 7.3) });
+  emo('compass', 190, 250, 160, t, { scale: popIn(t, 7.5), rot: Math.sin(t * 4) * 0.3 }); emo('map', SW - 190, 250, 160, t, { scale: popIn(t, 7.8) });
+}
+const PEAKS = [[150, 'Bandarpoonch', 13.8, 175], [390, 'Gomukh', 14.9, 135], [640, 'Kedarnath', 16.0, 160], [880, 'Badrinath', 17.0, 120]];
+function sceneUK(t, lt) {
+  sky('#6FB7E8', '#E1F4FF'); clouds(t, 60, 0.8);
+  // four big peaks
+  PEAKS.forEach(([x, , , py], i) => { ctx.fillStyle = ['#8DA4BC', '#7C95AF', '#8DA4BC', '#7C95AF'][i]; ctx.beginPath(); ctx.moveTo(x - 230, SH); ctx.lineTo(x, py); ctx.lineTo(x + 230, SH); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(x, py); ctx.lineTo(x + 60, py + 90); ctx.lineTo(x + 25, py + 75); ctx.lineTo(x, py + 100); ctx.lineTo(x - 30, py + 72); ctx.lineTo(x - 60, py + 90); ctx.closePath(); ctx.fill(); });
+  hills(500, '#7DB66E', 0.7); trees(480, 9, 8);
+  bigWord('UTTARAKHAND', SW / 2, 515, 64, popIn(t, 10.2), '#fff');
+  PEAKS.forEach(([x, name, t0, py]) => { const k = popIn(t, t0); emo('pin', x, py - 50 - 8 * Math.sin(t * 4 + x), 100, t, { scale: k }); pill(name, x, 420, k, INK, '#fff', 30); });
+}
+// glacier source scene
+function sceneSource(t, lt, o) {
+  sky('#76C1EE', '#E4F5FF'); clouds(t, 60, 0.75); range(330, '#A9BDD2', o.seed, 150, 9);
+  // big mountain with glacier
+  const px = 330, py = 70;
+  ctx.fillStyle = '#7E8FA6'; ctx.beginPath(); ctx.moveTo(-60, SH); ctx.lineTo(px, py); ctx.lineTo(760, SH); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#69798F'; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(760, SH); ctx.lineTo(520, SH); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + 110, py + 140); ctx.lineTo(px + 60, py + 125); ctx.lineTo(px + 20, py + 160); ctx.lineTo(px - 40, py + 120); ctx.lineTo(px - 110, py + 150); ctx.closePath(); ctx.fill();
+  // glacier tongue
+  const gk = popIn(t, o.glacierT); ctx.save(); ctx.globalAlpha = clamp(gk);
+  const g = ctx.createLinearGradient(0, py + 120, 0, 360); g.addColorStop(0, '#FFFFFF'); g.addColorStop(1, '#9EDCF7'); ctx.fillStyle = g;
+  ctx.beginPath(); ctx.moveTo(px - 20, py + 130); ctx.quadraticCurveTo(px + 30, 260, px + 70, 350); ctx.lineTo(px + 150, 350); ctx.quadraticCurveTo(px + 90, 240, px + 50, py + 120); ctx.closePath(); ctx.fill(); ctx.restore();
+  hills(520, '#7DB66E', o.seed * 0.3); trees(500, o.seed, 7);
+  emo('ice', px + 110, 330, 110, t, { scale: gk });
+  if (o.place) emo(o.place, 120, 330, 140, t, { scale: popIn(t, o.t0 + 0.15) });
+  if (o.river) { const end = river([[px + 110, 360], [480, 420], [640, 450], [800, 480], [1060, 500]], ease((t - o.riverT) / 2.0), o.col, 34, t); if (end && t < o.riverT + 2) emo('drop', end[0], end[1] - 30, 60, t); }
+  signboard(o.name, 790, 120, popIn(t, o.t0 + 0.1));
+  pill(o.glacier, px + 120, 250, gk, '#E9F7FF', '#1A5D86', 30, 'left');
+  if (o.river) pill(o.river, 860, 420, popIn(t, o.riverT + 1.2), o.col, '#fff', 36);
+}
+// river confluence scene
+function sceneConf(t, lt, o) {
+  valleyBase(t); hills(470, '#6FAF62', o.seed);
+  const J = [470, 330];
+  const alak = river([[-40, 70], [140, 140], [330, 260], J], o.alakT == null ? 1 : ease((t - o.alakT) / 2.0), '#E0A100', 40, t);
+  if (o.alakT != null && t < o.alakT + 2) { if (alak) emo('drop', alak[0], alak[1] - 28, 56, t); }
+  const tf = o.tribT == null ? 0 : ease((t - o.tribT) / 1.8);
+  river(o.tribPts || [[1060, 40], [860, 120], [650, 240], J], tf, o.col, 32, t);
+  const mf = o.alakT != null ? ease((t - o.alakT - 1.6) / 1.2) : 1;
+  river([J, [560, 440], [640, 620]], mf, '#D9A520', 48, t);
+  if (tf > 0.98) ripples(J[0], J[1] + 8, t, o.tribT + 1.8);
+  txt('Alaknanda', 130, 230, '700 40px Caveat', '#B26A00', { k: popIn(t, o.t0 + 0.3), stroke: '#fff', sw: 8 });
+  if (o.trib) txt(o.trib, o.tribLabel[0], o.tribLabel[1], '700 40px Caveat', o.col, { k: popIn(t, o.tribT + 0.6), stroke: '#fff', sw: 8 });
+  if (o.extra) o.extra(t);
+  if (o.prayag) { const k = popIn(t, o.prayagT); emo('trident', J[0] - 90, J[1] - 40, 90, t, { scale: k }); signboard(o.prayag, 780, 380, k, o.sub); if (t > o.prayagT) confettiLocal(J[0], J[1], t, o.prayagT); }
+  if (o.boat) emo('rower', 160 + ((lt * 60) % 220), 140 + ((lt * 60) % 220) * 0.55, 100, t);
+}
+function confettiLocal(cx, cy, t, t0) { const cols = [GOLD, GANGA, RED, '#7E57C2', '#fff'];
+  for (let i = 0; i < 18; i++) { const age = t - t0; if (age < 0 || age > 1.2) continue; const a = hash(i + 3) * Math.PI * 2, sp = 200 + 260 * hash(i + 7);
+    ctx.save(); ctx.globalAlpha = clamp(1.2 - age); ctx.translate(cx + Math.cos(a) * sp * age, cy + Math.sin(a) * sp * age * 0.7 + 300 * age * age); ctx.rotate(age * 9 + i); ctx.fillStyle = cols[i % 5]; ctx.fillRect(-9, -5, 18, 10); ctx.restore(); } }
+function sceneCommon(t, lt) {
+  valleyBase(t); hills(470, '#6FAF62', 0.4);
+  const pts = [[-40, 260], [180, 330], [380, 280], [600, 360], [820, 310], [1060, 380]];
+  river(pts, 1, '#FFC93C', 46, t, { glow: '#FFD54F' });
+  emo('crown', 150, 170, 120, t, { scale: popIn(t, 39.8), rot: 0.1 * Math.sin(t * 3) });
+  bigWord('COMMON RIVER', SW / 2 + 60, 120, 72, popIn(t, 40.2), '#FFD54F');
+  txt('Alaknanda', SW / 2 + 60, 200, '700 50px Caveat', '#fff', { k: popIn(t, 40.6), stroke: '#7A4A00', sw: 8 });
+  [[260, 320], [470, 300], [680, 345], [880, 330], [1000, 370]].forEach(([x, y], i) => { const k = popIn(t, 43.0 + i * 0.4); ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
+    ctx.fillStyle = RED; ctx.beginPath(); ctx.arc(0, 0, 26, 0, 7); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.stroke(); ctx.fillStyle = '#fff'; ctx.font = '900 28px Nunito'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(i + 1), 0, 1); ctx.restore(); });
+  txt('har Prayag mein Alaknanda!', SW / 2, 500, '800 40px Nunito', '#fff', { k: popIn(t, 44.8), stroke: NAVY, sw: 8 });
+}
+function sceneRecap(t, lt) {
+  valleyBase(t); hills(470, '#6FAF62', 2.4);
+  [['Vishnu', 190], ['Nand', 510], ['Karna', 830]].forEach(([s, x], i) => { const k = popIn(t, 73.7 + i * 0.35); signboard(s + 'prayag', x, 230, k * 0.78); emo('check', x + 120, 150, 70, t, { scale: popIn(t, 74.1 + i * 0.35) }); });
+  bigWord('3 PRAYAG DONE!', SW / 2, 58, 60, popIn(t, 73.6), '#FFD54F');
+}
+function sceneGanga(t, lt) {
+  valleyBase(t, 1); hills(470, '#7FB46A', 3.3);
+  const J = [450, 250];
+  river([[-40, 40], [180, 120], [330, 200], J], 1, '#E0A100', 42, t);
+  river([[1060, 20], [820, 90], [620, 170], J], 1, '#1E88E5', 42, t);
+  const w = 56 + 40 * ease(lt / 1.2);
+  river([J, [520, 360], [560, 460], [600, 620]], ease(lt / 0.9), GANGA, w, t, { glow: '#7FF6FF' });
+  ripples(J[0], J[1] + 10, t, 90.0);
+  bigWord('GANGA', SW / 2 + 250, 330, 120, popIn(t, 90.2), '#fff', '#006B77');
+  emo('pray', 200, 380, 130, t, { scale: popIn(t, 90.4) }); emo('sparkles', SW / 2 + 430, 230, 100, t, { scale: popIn(t, 90.5) });
+  const jp = ((t - 90.3) % 1.6) / 1.6; if (t > 90.3) emo('dolphin', 520 + jp * 200, 520 - Math.sin(jp * Math.PI) * 180, 100, t, { rot: -0.8 + jp * 1.6 });
+  txt('Alaknanda', 140, 170, '700 36px Caveat', '#8A4F00', { k: 1, stroke: '#fff', sw: 7 }); txt('Bhagirathi', 880, 160, '700 36px Caveat', '#0D5FAF', { k: 1, stroke: '#fff', sw: 7 });
+}
+const SCENES = [
+  [0, 4.5, sceneIntro],
+  [4.5, 7.0, sceneMerge],
+  [7.0, 10.0, sceneTimer],
+  [10.0, 18.0, sceneUK],
+  [18.0, 21.5, (t, lt) => sceneSource(t, lt, { t0: 18.0, name: 'Bandarpoonch', glacier: 'Yamunotri Glacier', glacierT: 18.6, seed: 4, place: null })],
+  [21.5, 26.5, (t, lt) => sceneSource(t, lt, { t0: 21.5, name: 'Gomukh', glacier: 'Gangotri Glacier', glacierT: 22.0, seed: 8, place: 'cow', river: 'Bhagirathi', riverT: 23.0, col: '#1E88E5' })],
+  [26.5, 30.0, (t, lt) => sceneSource(t, lt, { t0: 26.5, name: 'Yamunotri', glacier: 'Yamunotri Glacier', glacierT: 26.6, seed: 4, place: null, river: 'Yamuna', riverT: 27.0, col: '#7E57C2' })],
+  [30.0, 34.5, (t, lt) => sceneSource(t, lt, { t0: 30.0, name: 'Kedarnath', glacier: 'Chorabari Glacier', glacierT: 30.6, seed: 12, place: 'temple', river: 'Mandakini', riverT: 31.5, col: '#2E9E4F' })],
+  [34.5, 39.5, (t, lt) => sceneSource(t, lt, { t0: 34.5, name: 'Badrinath', glacier: 'Satopanth Glacier', glacierT: 35.0, seed: 16, place: 'temple', river: 'Alaknanda', riverT: 36.0, col: '#E0A100' })],
+  [39.5, 47.5, sceneCommon],
+  [47.5, 59.5, (t, lt) => sceneConf(t, lt, { t0: 47.5, seed: 1.1, alakT: 47.8, trib: 'Dhauliganga', tribT: 51.8, col: '#29B6F6', tribLabel: [730, 125], prayag: 'Vishnuprayag', prayagT: 55.5, sub: 'Alaknanda + Dhauliganga' })],
+  [59.5, 68.5, (t, lt) => sceneConf(t, lt, { t0: 59.5, seed: 2.2, trib: 'Nandakini', tribT: 60.0, col: '#26C6DA', tribPts: [[1060, 180], [880, 120], [680, 230], [470, 330]], tribLabel: [900, 220], prayag: 'Nandprayag', prayagT: 65.5, sub: 'Alaknanda + Nandakini' })],
+  [68.5, 73.5, (t, lt) => sceneConf(t, lt, { t0: 68.5, seed: 3.1, trib: 'Pindar', tribT: 69.0, col: '#5C6BC0', tribPts: [[1060, 90], [900, 230], [700, 300], [470, 330]], tribLabel: [930, 300], prayag: 'Karnaprayag', prayagT: 71.0, sub: 'Alaknanda + Pindar' })],
+  [73.5, 78.0, sceneRecap],
+  [78.0, 86.5, (t, lt) => sceneConf(t, lt, { t0: 78.0, seed: 4.4, trib: 'Mandakini', tribT: 79.0, col: '#2E9E4F', tribLabel: [730, 125], prayag: 'Rudraprayag', prayagT: 84.0, sub: 'Alaknanda + Mandakini',
+      extra: t => emo('temple', 930, 210, 90, t, { scale: popIn(t, 78.3) }) })],
+  [86.5, 90.0, (t, lt) => sceneConf(t, lt, { t0: 86.5, seed: 5.5, trib: 'Bhagirathi', tribT: 86.8, col: '#1E88E5', tribLabel: [730, 125], prayag: 'Devprayag', prayagT: 88.5, sub: 'Alaknanda + Bhagirathi' })],
+  [90.0, 999, sceneGanga],
+];
+function drawScene(t, sc) { ctx.save(); const lt = t - sc[0], z = 1 + 0.035 * clamp(lt / 6); ctx.translate(SW / 2, SH / 2); ctx.scale(z, z); ctx.translate(-SW / 2, -SH / 2); sc[2](t, lt); ctx.restore(); }
+function video(img, t) {
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 30; ctx.fillStyle = '#fff'; rr(VID.x - 8, VID.y - 8, VID.w + 16, VID.h + 16, 30); ctx.fill(); ctx.restore();
+  ctx.save(); rr(VID.x, VID.y, VID.w, VID.h, 24); ctx.clip(); ctx.translate(VID.x, VID.y);
+  const i = SCENES.findIndex(s => t >= s[0] && t < s[1]), sc = SCENES[i], prev = SCENES[i - 1], wt = (t - sc[0]) / 0.45;
+  if (prev && wt < 1) {
+    drawScene(t, prev);
+    // water-wave wipe from left to right
+    const edge = -80 + (SW + 160) * ease(wt);
+    ctx.save(); ctx.beginPath(); ctx.moveTo(-10, -10); for (let y = -10; y <= SH + 10; y += 10) ctx.lineTo(edge + 26 * Math.sin(y / 40 + t * 8), y); ctx.lineTo(-10, SH + 10); ctx.closePath(); ctx.clip(); drawScene(t, sc); ctx.restore();
+    ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 14; ctx.beginPath(); for (let y = -10; y <= SH + 10; y += 10) ctx.lineTo(edge + 26 * Math.sin(y / 40 + t * 8), y); ctx.stroke(); ctx.restore();
+  } else drawScene(t, sc);
+  ctx.restore();
+}
+
+// ---------------- the living map (bottom) ----------------
+const MAP = { x: 30, y: 1158, w: 1020, h: 732 };
+// polylines; draw(t) reveals a fraction of each
+const P = {
+  yamuna:    [[150, 1345], [140, 1440], [118, 1540], [128, 1660], [110, 1760], [118, 1860]],
+  bhagi:     [[370, 1345], [372, 1450], [392, 1560], [425, 1670], [470, 1780]],
+  mandak:    [[630, 1345], [626, 1440], [636, 1530], [626, 1620], [602, 1700]],
+  alak:      [[905, 1345], [880, 1450], [805, 1550], [705, 1630], [602, 1700], [470, 1780]],
+  dhauli:    [[1035, 1420], [960, 1430], [880, 1450]],
+  nandak:    [[1035, 1520], [920, 1530], [805, 1550]],
+  pindar:    [[1035, 1625], [860, 1622], [705, 1630]],
+  ganga:     [[470, 1780], [440, 1830], [430, 1880]],
+};
+// cumulative lengths
+function plen(pts) { let L = [0]; for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); return L; }
+const PL = Object.fromEntries(Object.entries(P).map(([k, v]) => [k, plen(v)]));
+// fraction of alaknanda length at each prayag vertex
+const alakAt = i => PL.alak[i] / PL.alak[PL.alak.length - 1];
+function strokePart(name, f, col, w, t, flow = true) {
+  f = clamp(f); if (f <= 0) return null; const pts = P[name], L = PL[name], tot = L[L.length - 1], lim = tot * f;
+  ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); let end = pts[0];
+  for (let i = 1; i < pts.length; i++) {
+    if (L[i] <= lim) { ctx.lineTo(pts[i][0], pts[i][1]); end = pts[i]; }
+    else { const r = (lim - L[i - 1]) / (L[i] - L[i - 1]); end = [pts[i - 1][0] + r * (pts[i][0] - pts[i - 1][0]), pts[i - 1][1] + r * (pts[i][1] - pts[i - 1][1])]; ctx.lineTo(end[0], end[1]); break; }
+  }
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = w + 8; ctx.stroke();
+  ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke();
+  if (flow) { ctx.save(); ctx.setLineDash([14, 22]); ctx.lineDashOffset = -t * 60; ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = Math.max(3, w * 0.3); ctx.stroke(); ctx.restore(); }
+  return end;
+}
+// a river grows between ta and tb to fraction fa..fb
+const grow = (t, ta, tb, fa = 0, fb = 1) => (t < ta ? (ta === 0 ? fa : 0) : fa + (fb - fa) * ease((t - ta) / (tb - ta)));
+function riverFrac(t) {
+  const A = PL.alak.length;
+  return {
+    yamuna: grow(t, 27.0, 29.5),
+    bhagi: Math.max(grow(t, 23.0, 25.5, 0, 0.35), t > 86.5 ? 0.35 + 0.65 * ease((t - 86.6) / 1.6) : 0),
+    mandak: Math.max(grow(t, 31.5, 33.8, 0, 0.35), t > 78 ? 0.35 + 0.65 * ease((t - 78.5) / 2.5) : 0),
+    alak: Math.max(grow(t, 36.0, 38.5, 0, alakAt(1) * 0.6),
+      t > 47.5 ? alakAt(1) * 0.6 + (alakAt(1) - alakAt(1) * 0.6) * ease((t - 48) / 2.5) : 0,
+      t > 60.5 ? alakAt(1) + (alakAt(2) - alakAt(1)) * ease((t - 60.5) / 2.0) : 0,
+      t > 69 ? alakAt(2) + (alakAt(3) - alakAt(2)) * ease((t - 69) / 1.6) : 0,
+      t > 79 ? alakAt(3) + (alakAt(4) - alakAt(3)) * ease((t - 79) / 2.5) : 0,
+      t > 86.6 ? alakAt(4) + (1 - alakAt(4)) * ease((t - 86.6) / 1.6) : 0),
+    dhauli: grow(t, 51.8, 53.6),
+    nandak: grow(t, 60.0, 62.5),
+    pindar: grow(t, 69.0, 71.0),
+    ganga: grow(t, 89.6, 91.0),
+  };
+}
+const SOURCES = [ // x, label, glacier, hindi, appear t
+  [150, 'Bandarpoonch', 'Yamunotri Gl.', 13.8],
+  [370, 'Gomukh', 'Gangotri Gl.', 14.9],
+  [630, 'Kedarnath', 'Chorabari Gl.', 16.0],
+  [905, 'Badrinath', 'Satopanth Gl.', 17.0],
+];
+const GLACIER_T = [18.6, 22.0, 30.6, 35.0];
+const RIVER_LABELS = [ // name, x, y, t, col, rot, align
+  ['Yamuna', 96, 1700, 28.5, '#7E57C2', -1.45],
+  ['Bhagirathi', 350, 1520, 24.5, RIVER, 1.45],
+  ['Mandakini', 596, 1490, 33.0, '#2E7D32', 1.52],
+  ['Alaknanda', 832, 1420, 37.5, '#C77800', -1.3],
+  ['Dhauliganga', 1032, 1395, 52.6, RIVER, 0, 'right'],
+  ['Nandakini', 1032, 1495, 61.5, RIVER, 0, 'right'],
+  ['Pindar', 1032, 1598, 70.2, RIVER, 0, 'right'],
+];
+const PRAYAGS = [ // name, alak vertex, t
+  ['Vishnuprayag', 1, 55.5],
+  ['Nandprayag', 2, 65.5],
+  ['Karnaprayag', 3, 71.0],
+  ['Rudraprayag', 4, 84.0],
+  ['Devprayag', 5, 88.5],
+];
+function mapPanel(t) {
+  const kp = popIn(t, 0.3);
+  ctx.save(); ctx.translate(MAP.x + MAP.w / 2, MAP.y + MAP.h / 2); ctx.scale(kp, kp); ctx.translate(-(MAP.x + MAP.w / 2), -(MAP.y + MAP.h / 2));
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.4)'; ctx.shadowBlur = 30; ctx.fillStyle = PAPER; rr(MAP.x, MAP.y, MAP.w, MAP.h, 30); ctx.fill(); ctx.restore();
+  ctx.save(); rr(MAP.x, MAP.y, MAP.w, MAP.h, 30); ctx.clip();
+  // faint grid + contour hills
+  ctx.strokeStyle = 'rgba(120,90,40,0.10)'; ctx.lineWidth = 2;
+  for (let x = MAP.x; x < MAP.x + MAP.w; x += 60) { ctx.beginPath(); ctx.moveTo(x, MAP.y); ctx.lineTo(x, MAP.y + MAP.h); ctx.stroke(); }
+  for (let y = MAP.y; y < MAP.y + MAP.h; y += 60) { ctx.beginPath(); ctx.moveTo(MAP.x, y); ctx.lineTo(MAP.x + MAP.w, y); ctx.stroke(); }
+  ctx.fillStyle = 'rgba(160,200,230,0.25)'; ctx.fillRect(MAP.x, MAP.y, MAP.w, 125); // snowy top band
+
+  // intro state: before the sources, show a "?" puzzle
+  if (t < 13.6) {
+    const k = popIn(t, 0.6) * clamp((13.6 - t) / 0.3);
+    emo('globe', MAP.x + MAP.w / 2, MAP.y + 300, 230, t, { scale: k });
+    txt(t < 7 ? 'Ganga = sirf ek nadi?' : 'Chalo map banate hain…', MAP.x + MAP.w / 2, MAP.y + 520, '900 56px Fraunces', INK, { k });
+    if (t > 4.5 && t < 13.6) for (let i = 0; i < 5; i++) { // several drops merging into one
+      const p = ease((t - 4.7 - i * 0.15) / 1.6), a = i / 5 * Math.PI * 2 + 0.5;
+      emo('drop', MAP.x + MAP.w / 2 + Math.cos(a) * 330 * (1 - p), MAP.y + 300 + Math.sin(a) * 180 * (1 - p), 90, t, { scale: k * (1 - 0.6 * p), alpha: 1 - 0.7 * p });
+    }
+  }
+  // rivers
+  const F = riverFrac(t);
+  const cols = { yamuna: '#7E57C2', bhagi: RIVER, mandak: '#2E7D32', alak: '#E0A100', dhauli: '#42A5F5', nandak: '#42A5F5', pindar: '#42A5F5', ganga: GANGA };
+  const widths = { yamuna: 12, bhagi: 12, mandak: 12, alak: 16, dhauli: 9, nandak: 9, pindar: 9, ganga: 24 };
+  // common-river glow
+  if (t > 39.5 && t < 47.5) { ctx.save(); ctx.shadowColor = GOLD; ctx.shadowBlur = 30 + 12 * Math.sin(t * 6); strokePart('alak', F.alak, '#FFD54F', 22, t, false); ctx.restore(); }
+  for (const k of ['yamuna', 'dhauli', 'nandak', 'pindar', 'mandak', 'bhagi', 'alak', 'ganga']) {
+    const end = strokePart(k, F[k], cols[k], widths[k], t);
+    if (end && F[k] < 0.999 && F[k] > 0.01 && (k !== 'bhagi' && k !== 'mandak' || F[k] > 0.36)) emo('drop', end[0], end[1] - 6, 46, t, { shadow: false });
+  }
+  if (F.ganga > 0.05) { ctx.save(); ctx.shadowColor = GANGA; ctx.shadowBlur = 30; strokePart('ganga', F.ganga, GANGA, 24, t); ctx.restore(); }
+  // river labels
+  RIVER_LABELS.forEach(([s, x, y, t0, col, rot, align]) => txt(s, x, y, '700 38px Caveat', col, { k: popIn(t, t0), rot, stroke: PAPER, sw: 8, align: align || 'center' }));
+  // sources across the top
+  SOURCES.forEach(([x, name, gl, t0], i) => {
+    const k = popIn(t, t0), hl = t > [18, 21.5, 30, 34.5][i] && t < [21.5, 26.5, 34.5, 39.5][i];
+    if (hl) { ctx.save(); ctx.fillStyle = 'rgba(245,183,0,0.28)'; ctx.beginPath(); ctx.arc(x, MAP.y + 70, 92 + 6 * Math.sin(t * 6), 0, 7); ctx.fill(); ctx.restore(); }
+    emo(i >= 2 ? 'temple' : 'snowmtn', x - 52, MAP.y + 62, 96, t, { scale: k });
+    emo('ice', x + 44, MAP.y + 78, 62, t, { scale: popIn(t, GLACIER_T[i]) });
+    txt(name, x, MAP.y + 140, '800 32px Nunito', INK, { k, stroke: PAPER, sw: 6 });
+    txt(gl, x, MAP.y + 176, '700 30px Caveat', '#3A7CA5', { k: popIn(t, GLACIER_T[i]), stroke: PAPER, sw: 6 });
+  });
+  // prayags
+  PRAYAGS.forEach(([name, vi, t0, dx, dy], i) => {
+    const [x, y] = P.alak[vi], k = popIn(t, t0); if (k <= 0.01) return;
+    const pulse = t < t0 + 1.6 ? 1 + 0.6 * Math.max(0, Math.sin((t - t0) * 8)) * (1 - (t - t0) / 1.6) : 1;
+    ctx.save(); ctx.translate(x, y); ctx.scale(k * pulse, k * pulse);
+    ctx.fillStyle = RED; ctx.beginPath(); ctx.arc(0, 0, 20, 0, 7); ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = '#fff'; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = '900 24px Nunito'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(i + 1), 0, 1); ctx.restore();
+    // legend row, bottom-right
+    const ly = 1700 + i * 40, lx = 740; ctx.save(); ctx.globalAlpha = clamp((t - t0) / 0.3);
+    ctx.fillStyle = RED; ctx.beginPath(); ctx.arc(lx, ly, 15, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = '900 20px Nunito'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(i + 1), lx, ly + 1);
+    ctx.restore();
+    txt(name, lx + 28 + (1 - clamp((t - t0) / 0.3)) * 30, ly + 2, '800 32px Nunito', INK, { align: 'left', alpha: clamp((t - t0) / 0.3) });
+  });
+  // GANGA finale
+  if (t > 90) {
+    const k = popIn(t, 90.0);
+    txt('GANGA', 290, 1846, '900 64px Fraunces', '#00838F', { k, stroke: PAPER, sw: 10, rot: -0.05 });
+    emo('sparkles', 520, 1850, 80, t, { scale: popIn(t, 90.2) });
+    emo('pray', 190, 1780, 80, t, { scale: popIn(t, 90.4) });
+  }
+  ctx.restore();
+  ctx.restore();
+}
+
+// ---------------- flourishes ----------------
+function confetti(cx, cy, t, t0) {
+  const cols = [GOLD, GANGA, RED, '#7E57C2', '#fff', '#2E7D32'];
+  for (let i = 0; i < 34; i++) { const age = t - t0; if (age < 0 || age > 1.6) continue;
+    const a = hash(i) * Math.PI * 2, sp = 320 + 420 * hash(i + 9), x = cx + Math.cos(a) * sp * age, y = cy + Math.sin(a) * sp * age * 0.8 + 480 * age * age;
+    ctx.save(); ctx.globalAlpha = clamp(1.6 - age); ctx.translate(x, y); ctx.rotate(age * 8 + i); ctx.fillStyle = cols[i % 6]; ctx.fillRect(-12, -6, 24, 12); ctx.restore(); }
+}
+// recap strip of the 5 prayags that light up (73.5–78 for first three, and the outro)
+function recap(t) {
+  const on = (t > 73.5 && t < 78) || t > 91.2; if (!on) return;
+  const t0 = t > 91.2 ? 91.2 : 73.5, n = t > 91.2 ? 5 : 3;
+  const names = ['Vishnu', 'Nand', 'Karna', 'Rudra', 'Dev'];
+  const y = VID.y + VID.h - 60, a = t > 91.2 ? 1 : clamp((78 - t) / 0.3);
+  ctx.save(); ctx.globalAlpha = a;
+  ctx.fillStyle = 'rgba(11,42,74,0.88)'; rr(VID.x + 20, y - 46, VID.w - 40, 92, 46); ctx.fill();
+  for (let i = 0; i < n; i++) {
+    const x = VID.x + 40 + (VID.w - 80) * (i + 0.5) / 5, k = popIn(t, t0 + 0.25 + i * 0.35);
+    txt(names[i], x, y + 2, '800 38px Nunito', i === 4 ? GANGA : '#FFD54F', { k });
+    if (i < n - 1) txt('→', x + (VID.w - 80) / 10, y, '800 34px Nunito', '#fff', { k: popIn(t, t0 + 0.4 + i * 0.35) });
+  }
+  ctx.restore();
+}
+// outro card over the video when it freezes
+function outro(t) {
+  if (t < 91.2) return;
+  const k = popIn(t, 91.3);
+  ctx.save(); ctx.fillStyle = `rgba(11,42,74,${0.82 * clamp((t - 91.2) / 0.3)})`; rr(VID.x, VID.y, VID.w, VID.h, 24); ctx.fill(); ctx.restore();
+  txt('Panch Prayag yaad ho gaye?', W / 2, VID.y + 130, '900 58px Fraunces', '#fff', { k });
+  emo('trophy', W / 2 - 250, VID.y + 290, 150, t, { scale: popIn(t, 91.6) });
+  txt('SAVE karo!', W / 2 + 70, VID.y + 260, '900 56px Fraunces', '#FFD54F', { k: popIn(t, 91.8) });
+  txt('& exam se pehle revise karo', W / 2 + 70, VID.y + 330, '700 46px Caveat', '#fff', { k: popIn(t, 92.1) });
+  confetti(W / 2, VID.y + 150, t, 91.3);
+}
+
+// ---------------- frame ----------------
+function load(i) { return new Promise(r => { const im = new Image(); im.onload = () => r(im); im.src = `/frames/f${String(i).padStart(5, '0')}.jpg`; }); }
+window.drawFrame = async function (i) {
+  const t = i / FPS; const img = null;
+  background(t);
+  header(t);
+  factCard(t);
+  video(img, t);
+  mapPanel(t);
+  recap(t);
+  outro(t);
+  if (t > 90 && t < 92) confetti(W / 2, 1500, t, 90.0);
+  return document.getElementById('c').toDataURL('image/jpeg', 0.9);
+};
+Promise.all(['900 40px Fraunces', '700 40px Caveat', '800 40px Nunito', '700 40px Hind'].map(f => document.fonts.load(f, 'Aaक'))).then(loadEmoji).then(() => { window.ready = true; });
+</script></body></html>
