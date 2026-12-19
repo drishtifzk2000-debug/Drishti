@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PRT study planner</title>
+<meta name="claude:search" content="A study planner for the DSSSB PRT and KVS PRT primary teacher exams. It shows a 12-week phase plan, a weekly timetable, a syllabus tracker with topic weightage where you tick studied, revised and previous-year questions done, and a mock test score log. Like a printed exam-prep checklist and timetable in a notebook.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Hind:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1320);--ink:light-dark(#121826,#e8ecf6);--blue:light-dark(#1f3fbf,#8fa6ff);--red:light-dark(#d62839,#ff6b78);--soft:light-dark(#eef2ff,#1a2135);--line:light-dark(#d6dcef,#2a3350);--mute:light-dark(#4b5570,#a7b0c8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Hind,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Hind,system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,52px);color:var(--ink)}
+h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:6px}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--blue);color:#fff}
+.hero h1{color:#fff}
+.hero p{max-width:62ch;opacity:.92;margin:10px 0 0}
+.nav{display:flex;gap:18px;margin-top:18px;overflow-x:auto}
+.nav a{color:#fff;font-weight:600;flex:none}
+.prog{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px 40px;margin-top:28px}
+.prog b{font:700 clamp(40px,6vw,64px)/1 "Baloo 2",sans-serif;display:block}
+.track{height:12px;background:rgba(255,255,255,.25);border-radius:6px;margin-top:8px;overflow:hidden}
+.track i{display:block;height:100%;background:#fff;border-radius:6px;transition:width .3s}
+.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:28px}
+.ph{background:rgba(255,255,255,.12);border-radius:10px;padding:14px 16px}
+.ph.now{background:#fff;color:#121826}
+.ph small{font-weight:600;display:block;opacity:.85}
+.ph h3{font-size:20px;margin:2px 0 4px}
+.ph p{margin:0;font-size:15px;opacity:1}
+.start{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px;font-weight:600}
+input,select,textarea,button{font:inherit;font-size:16px}
+input,select{min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.hero input{border-color:transparent}
+button{min-height:44px;padding:6px 16px;border-radius:8px;border:0;background:var(--blue);color:#fff;font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--blue);border:1px solid var(--line)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.note{color:var(--mute);font-size:14px;margin:4px 0 16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+.tt td:first-child{font-weight:700;color:var(--blue);white-space:nowrap}
+.tt tr.sun td{background:var(--soft)}
+.tt tr.today td:first-child{color:var(--red)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.tabs button{background:var(--soft);color:var(--ink)}
+.tabs button[aria-pressed=true]{background:var(--blue);color:#fff}
+.grp{margin-top:26px}
+.grp h3{font-size:22px;color:var(--blue);border-bottom:2px solid var(--blue);padding-bottom:4px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 150px auto;gap:10px 16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.row.done .nm{color:var(--mute);text-decoration:line-through}
+.nm{font-weight:600}
+.nm small{display:block;font-weight:400;color:var(--mute);font-size:14px}
+.w{font-size:14px;color:var(--mute)}
+.w .bar{height:8px;background:var(--soft);border-radius:4px;margin-top:4px}
+.w .bar i{display:block;height:100%;background:var(--red);border-radius:4px}
+.chk{display:flex;gap:6px;flex-wrap:wrap}
+.chk label{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:22px;font-size:14px;cursor:pointer}
+.chk input{width:18px;height:18px;min-height:0;accent-color:var(--blue)}
+.chk label:has(input:checked){background:var(--soft);border-color:var(--blue)}
+@media(max-width:700px){.row{grid-template-columns:minmax(0,1fr) 110px}.chk{grid-column:1/-1}}
+form.mock{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;margin:12px 0 18px}
+form.mock label{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:600}
+.pct{font-weight:700;color:var(--blue)}
+.empty{color:var(--mute);padding:14px 0}
+.del{background:transparent;color:var(--red);padding:6px 10px}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{.hero{background:none;color:#000}.hero h1,.nav a{color:#000}.nav,.start,form.mock,.tabs,.del{display:none}.track{border:1px solid #000}.track i{background:#000}.ph{border:1px solid #999}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+ <div class="wrap">
+  <h1>DSSSB &amp; KVS PRT study planner</h1>
+  <p>Tick each topic as you study it, revise it and solve its previous-year questions. Your progress is weighted by how many marks each topic carries in that exam.</p>
+  <div class="prog">
+   <div><span>DSSSB PRT ready</span><b id="pD">0%</b><div class="track"><i id="bD" style="width:0"></i></div></div>
+   <div><span>KVS PRT ready</span><b id="pK">0%</b><div class="track"><i id="bK" style="width:0"></i></div></div>
+  </div>
+  <div class="start"><label for="startDate">Plan start date</label><input type="date" id="startDate"><span id="weekNow"></span></div>
+  <div class="phases" id="phases"></div>
+  <nav class="nav"><a href="#timetable">Weekly timetable</a><a href="#tracker">Syllabus tracker</a><a href="#mocks">Mock test log</a></nav>
+ </div>
+</header>
+
+<section class="band" id="timetable">
+ <div class="wrap">
+  <h2>Weekly timetable</h2>
+  <p class="note">About 6 hours a day. Pedagogy goes in the morning, when you are fresh, because it carries the most marks in both exams. Today's row is marked in red.</p>
+  <div class="scroll"><table class="tt stack"><thead><tr><th>Day</th><th>Morning · 2 h<br>Pedagogy</th><th>Midday · 1.5 h<br>Languages</th><th>Evening · 1.5 h<br>Maths / Reasoning / EVS</th><th>Night · 45 min<br>GK &amp; revision</th></tr></thead><tbody id="tt"></tbody></table></div>
+ </div>
+</section>
+
+<section class="band" id="tracker" style="background:var(--soft)">
+ <div class="wrap">
+  <h2>Syllabus tracker</h2>
+  <p class="note">Weightage = approximate number of questions, based on recent DSSSB PRT (200 marks) and KVS PRT (180 marks) papers. It varies by ±1–3 each year.</p>
+  <div class="tabs" role="group" aria-label="Weightage shown for">
+   <button id="vB" data-v="B">Both exams</button><button id="vD" data-v="D">DSSSB PRT</button><button id="vK" data-v="K">KVS PRT</button>
+  </div>
+  <div id="topics"></div>
+ </div>
+</section>
+
+<section class="band" id="mocks">
+ <div class="wrap">
+  <h2>Mock test log</h2>
+  <p class="note">Take one full mock every Sunday and alternate between DSSSB and KVS. Spend as long analysing each mock as you spent taking it.</p>
+  <form class="mock" id="mf">
+   <label>Date<input type="date" id="mDate" required></label>
+   <label>Exam<select id="mExam"><option>DSSSB PRT</option><option>KVS PRT</option><option>Sectional</option></select></label>
+   <label>Score<input type="number" id="mScore" step="0.25" required></label>
+   <label>Out of<input type="number" id="mMax" value="200" required></label>
+   <label>Weak area<input type="text" id="mNote" placeholder="e.g. EVS pedagogy"></label>
+   <button type="submit">Add mock</button>
+  </form>
+  <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Exam</th><th>Score</th><th>%</th><th>Weak area</th><th></th></tr></thead><tbody id="ml"></tbody></table></div>
+  <div id="mEmpty" class="empty">No mocks logged yet. Your scores will appear here.</div>
+ </div>
+</section>
+
+<footer class="band"><div class="wrap">Your ticks and scores are saved in this browser only. Check the latest official DSSSB and KVS notifications for the current exam pattern; both boards sometimes change it.</div></footer>
+
+<script>
+{
+const PH=[
+ {w:[1,4],t:"Foundation",d:"CDP theories, NEP 2020/RTE/NCF, Hindi & English grammar, number system"},
+ {w:[5,8],t:"Subject pedagogy",d:"Language, Maths & EVS pedagogy, inclusive education, quant & reasoning chapters"},
+ {w:[9,10],t:"Previous-year papers",d:"DSSSB PRT and KVS PRT papers by topic; build your error notebook"},
+ {w:[11,12],t:"Mocks & revision",d:"3 full mocks a week, revise short notes, daily current affairs"}];
+const TT=[
+ ["Monday","CDP: growth, development & stages","Hindi grammar: संधि, समास, पर्यायवाची","Numerical: number system, percentage","Current affairs"],
+ ["Tuesday","Piaget, Vygotsky, Kohlberg, learning theories","English grammar: error spotting, tenses, vocab","Reasoning: series, analogy, coding","Static GK"],
+ ["Wednesday","NEP 2020, NCF 2005 / NCF-FS, RTE 2009","Hindi pedagogy: भाषा अधिगम, LSRW कौशल","Maths content & pedagogy","Current affairs"],
+ ["Thursday","Inclusive education, CWSN, assessment & CCE","English pedagogy: methods, Krashen, phonics","EVS content & pedagogy","Delhi GK + KVS facts"],
+ ["Friday","Teaching-learning, Bloom's taxonomy, school leadership","Reading comprehension: 2 Hindi + 2 English passages","Mixed numerical + reasoning (timed)","Computer literacy"],
+ ["Saturday","CDP & policy previous-year questions","Language previous-year questions","Maths & EVS previous-year questions","Week's current affairs revision"],
+ ["Sunday","Full mock test (alternate DSSSB / KVS)","Mock analysis","Error notebook: rework every wrong answer","Light reading / rest"]];
+const T=[
+ ["Child development & pedagogy",[
+  ["Growth, development, stages & principles","Heredity vs environment, childhood, adolescence",10,14],
+  ["Learning theories & psychologists","Piaget, Vygotsky, Kohlberg, Erikson, Bruner, Thorndike, Pavlov, Skinner, Bandura",12,13],
+  ["Intelligence, motivation, individual differences","Gardner, Sternberg, IQ, emotional intelligence",6,6],
+  ["Teaching-learning process","Constructivism, methods, Bloom's taxonomy, lesson planning",5,13],
+  ["Inclusive education & CWSN","Learning disabilities, gifted children, RPWD Act 2016",7,11],
+  ["Assessment & evaluation","CCE, formative vs summative, assessment for/of/as learning",5,5],
+  ["Education policies","NEP 2020, NCF 2005, NCF-FS 2022, RTE 2009, NIPUN Bharat, Delhi initiatives",9,6],
+  ["Learning environment & school leadership","Classroom management, SMC, PLCs, leadership styles",2,6],
+  ["ICT & teaching aids","",4,0]]],
+ ["Languages",[
+  ["Hindi language","अपठित गद्यांश, संधि, समास, मुहावरे, वाक्य शुद्धि",20,10],
+  ["Hindi pedagogy","भाषा अर्जन, पठन विधियाँ, उपचारात्मक शिक्षण, मूल्यांकन",11,15],
+  ["English language","Comprehension, error spotting, vocabulary, idioms, voice & narration",20,10],
+  ["English pedagogy","Acquisition vs learning, GTM, Direct, CLT, phonics, remedial teaching",11,15]]],
+ ["Maths & EVS",[
+  ["Maths content & pedagogy","Class 1–5 content, Van Hiele levels, manipulatives, error analysis",9,20],
+  ["EVS content & pedagogy","Family, food, water, shelter, travel; activity & project method",9,20]]],
+ ["General papers",[
+  ["Numerical ability","Percentage, profit-loss, SI/CI, ratio, average, time-work, TSD, mensuration",20,0],
+  ["Reasoning","Series, analogy, coding, blood relations, direction, non-verbal, puzzles",20,5],
+  ["General awareness & current affairs","History, polity, geography, science, static GK",18,8],
+  ["Delhi GK","History, monuments, Delhi govt. schemes",2,0],
+  ["KVS facts","Founded 1963, motto, regions, ZIETs, PM SHRI",0,2],
+  ["Computer literacy","Hardware, MS Office, internet, shortcuts",0,5]]]];
+const ST=["Studied","Revised","PYQs"];
+const KEY="prt-planner-v1",$=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const id=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,"-");
+let S={checks:{},mocks:[],start:"",view:"B"};
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function curWeek(){if(!S.start)return 0;const[y,m,d]=S.start.split("-").map(Number);const ms=new Date()-new Date(y,m-1,d);return ms<0?0:Math.floor(ms/864e5/7)+1}
+
+function drawPhases(){
+ const w=curWeek();
+ $("weekNow").textContent=w?(w>12?"Plan complete: keep taking mocks":"You are in week "+w+" of 12"):"Set a date to see which week you are in";
+ $("phases").innerHTML=PH.map(p=>`<div class="ph${w>=p.w[0]&&w<=p.w[1]?" now":""}"><small>Weeks ${p.w[0]}–${p.w[1]}</small><h3>${p.t}</h3><p>${p.d}</p></div>`).join("");
+}
+function drawTT(){
+ const di=(new Date().getDay()+6)%7;
+ $("tt").innerHTML=TT.map((r,i)=>`<tr class="${i==6?"sun ":""}${i==di?"today":""}">${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("");
+}
+function drawTopics(){
+ const v=S.view,mx=Math.max(...T.flatMap(g=>g[1].map(t=>v=="K"?t[3]:v=="D"?t[2]:Math.max(t[2],t[3]))));
+ ["B","D","K"].forEach(k=>$("v"+k).setAttribute("aria-pressed",k==v));
+ $("topics").innerHTML=T.map(([g,ts])=>`<div class="grp"><h3>${g}</h3>${ts.map(t=>{
+  const k=id(t[0]),c=S.checks[k]||[],wt=v=="K"?t[3]:v=="D"?t[2]:Math.max(t[2],t[3]);
+  const lab=v=="B"?`DSSSB ${t[2]} · KVS ${t[3]}`:(wt?`~${wt} questions`:"Not in this exam");
+  return `<div class="row${c.filter(Boolean).length==3?" done":""}"><div class="nm">${t[0]}${t[1]?`<small>${t[1]}</small>`:""}</div><div class="w">${lab}<div class="bar"><i style="width:${wt/mx*100}%"></i></div></div><div class="chk">${ST.map((s,j)=>`<label><input type="checkbox" id="c-${k}-${j}" data-k="${k}" data-j="${j}"${c[j]?" checked":""}>${s}</label>`).join("")}</div></div>`}).join("")}</div>`).join("");
+}
+function drawProg(){
+ [["D",2],["K",3]].forEach(([x,i])=>{let tot=0,got=0;T.forEach(g=>g[1].forEach(t=>{const c=S.checks[id(t[0])]||[];tot+=t[i];got+=t[i]*c.filter(Boolean).length/3}));const p=Math.round(got/tot*100);$("p"+x).textContent=p+"%";$("b"+x).style.width=p+"%"});
+}
+function drawMocks(){
+ const m=[...S.mocks].sort((a,b)=>b.date.localeCompare(a.date));
+ $("mEmpty").style.display=m.length?"none":"block";
+ $("ml").innerHTML=m.map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.exam)}</td><td>${esc(r.score)} / ${esc(r.max)}</td><td class="pct">${r.max>0?Math.round(r.score/r.max*100):0}%</td><td>${esc(r.note||"")}</td><td><button class="del" data-id="${esc(r.id)}" aria-label="Delete mock">Delete</button></td></tr>`).join("");
+}
+function all(){drawPhases();drawTT();drawTopics();drawProg();drawMocks();$("startDate").value=S.start||""}
+
+function start(d){
+ try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)S=Object.assign(S,s)}catch(e){}
+ if(d&&d.checks)S=Object.assign(S,d);
+ $("mDate").value=today();
+ all();
+ window.claude?.hot?.snapshot?.(()=>S);
+}
+$("topics").addEventListener("change",e=>{const t=e.target;if(!t.dataset.k)return;const c=S.checks[t.dataset.k]||[false,false,false];c[+t.dataset.j]=t.checked;S.checks[t.dataset.k]=c;save();drawTopics();drawProg()});
+document.querySelector(".tabs").addEventListener("click",e=>{const v=e.target.dataset?.v;if(!v)return;S.view=v;save();drawTopics()});
+$("startDate").addEventListener("change",e=>{S.start=e.target.value;save();drawPhases()});
+$("mf").addEventListener("submit",e=>{e.preventDefault();S.mocks.push({id:Date.now()+"",date:$("mDate").value,exam:$("mExam").value,score:+$("mScore").value,max:+$("mMax").value,note:$("mNote").value.trim()});save();$("mScore").value="";$("mNote").value="";drawMocks()});
+$("mExam").addEventListener("change",e=>{$("mMax").value=e.target.value=="KVS PRT"?180:e.target.value=="DSSSB PRT"?200:50});
+$("ml").addEventListener("click",e=>{const i=e.target.dataset?.id;if(!i)return;S.mocks=S.mocks.filter(m=>m.id!==i);save();drawMocks()});
+addEventListener("claude:export",e=>e.detail.setRows("#topics",T.flatMap(([g,ts])=>ts.map(t=>{const c=S.checks[id(t[0])]||[];return{Group:g,Topic:t[0],Details:t[1],"DSSSB Qs":t[2],"KVS Qs":t[3],Studied:c[0]?"Yes":"No",Revised:c[1]?"Yes":"No",PYQs:c[2]?"Yes":"No"}}))));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
