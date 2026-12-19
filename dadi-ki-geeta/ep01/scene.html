@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;padding:0;background:#000}
+  #stage{position:relative;width:540px;height:960px;overflow:hidden;background:#20184a;font-family:'Noto Sans Devanagari',sans-serif}
+  svg{position:absolute;left:0;top:0}
+  #chip{position:absolute;top:18px;left:16px;display:flex;align-items:center;gap:6px;padding:5px 12px 5px 8px;border-radius:20px;
+        background:rgba(32,24,74,.82);color:#ffd86b;font:800 15px 'Noto Sans Devanagari';box-shadow:0 3px 8px rgba(0,0,0,.25)}
+  #chip b{background:#ff5d8f;color:#fff;border-radius:10px;padding:0 7px;font-size:12px}
+  #bub{position:absolute;display:none;max-width:360px;transform:translateX(-50%);background:#fff;border-radius:28px;padding:12px 20px 12px;
+       font:800 27px/1.3 'Noto Sans Devanagari';color:#2b1a40;text-align:center;box-shadow:0 8px 18px rgba(30,10,50,.28)}
+  #bub .h{color:#e0457b}
+  #bub .nm{position:absolute;top:-15px;left:18px;font:800 14px 'Noto Sans Devanagari';color:#fff;padding:1px 12px;border-radius:12px}
+  #bub .tail{position:absolute;width:26px;height:26px;background:#fff;transform:translateX(-50%) rotate(45deg)}
+  #card{position:absolute;inset:0;display:none;color:#fff;text-align:center}
+  #intro,#recap{position:absolute;inset:0;display:none;text-align:center;color:#fff}
+  #prog{position:absolute;left:30px;right:30px;bottom:22px;height:8px;border-radius:4px;background:rgba(255,255,255,.35)}
+  #prog i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:#ff5d8f}
+  #prog s{position:absolute;top:-4px;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #ff5d8f;box-sizing:border-box;margin-left:-8px}
+</style></head>
+<body>
+<div id="stage">
+  <svg id="svg" width="540" height="960" viewBox="0 0 540 960"></svg>
+  <div id="chip"></div>
+  <div id="bub"></div>
+  <div id="intro"></div>
+  <div id="recap"></div>
+  <div id="card"></div>
+  <div id="prog"></div>
+</div>
+<script src="render.js"></script>
+</body></html>
