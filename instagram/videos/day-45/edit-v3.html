@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Bangers;font-weight:400;src:url('/fonts/bangers/files/bangers-latin-400-normal.woff2')}
+@font-face{font-family:Marker;font-weight:400;src:url('/fonts/permanent-marker/files/permanent-marker-latin-400-normal.woff2')}
+@font-face{font-family:Fredoka;font-weight:600;src:url('/fonts/fredoka/files/fredoka-latin-600-normal.woff2')}
+@font-face{font-family:Hind;font-weight:700;src:url('/fonts/poppins/files/poppins-devanagari-700-normal.woff2')}
+body{margin:0;background:#000}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Day 45 "comic strip" format (deliberately NOT the Day 37 playroom style):
+// the presenter stays on screen in the top frame the whole time; below it a comic panel acts the story out.
+// Part 1 "GALTI" panels are red halftone, part 2 "SAHI TAREEKA" panels are green. No running captions.
+// Fonts: Bangers (comic headlines), Permanent Marker (hand-written notes), Fredoka (speech bubbles).
+const W = 1080, H = 1920, FPS = 30;
+const INK = '#151515', RED = '#FF4D4D', GRN = '#2EC27E', YEL = '#FFE14D', CREAM = '#FFF8E7';
+const ctx = document.getElementById('c').getContext('2d');
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const back = x => { x = clamp(x); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const popIn = (t, t0) => (t < t0 ? 0 : back((t - t0) / 0.3));
+const bob = (t, k = 1, ph = 0) => 10 * k * Math.sin(t * 3 + ph);
+const shake = (t, t0, a = 12) => (t > t0 && t < t0 + 0.45 ? a * Math.sin(t * 70) * (1 - (t - t0) / 0.45) : 0);
+function hash(n) { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+
+// ---------- animated 3D emoji (Microsoft Fluent Emoji, MIT) ----------
+const EMO = {}; let EMO_META = {};
+async function loadEmoji() {
+  EMO_META = await (await fetch('assets/emoji.json')).json();
+  await Promise.all(Object.keys(EMO_META).map(n => new Promise(r => { const im = new Image(); im.onload = () => { EMO[n] = im; r(); }; im.onerror = r; im.src = `assets/${n}.png`; })));
+}
+function emo(name, x, y, size, t, { rot = 0, flip = false, scale = 1, alpha = 1 } = {}) {
+  const m = EMO_META[name], im = EMO[name]; if (!m || !im || scale <= 0.01) return;
+  const total = m.durs.reduce((a, b) => a + b, 0); let ms = (t * 1000) % total, i = 0;
+  while (i < m.n - 1 && ms >= m.durs[i]) { ms -= m.durs[i]; i++; }
+  ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(x, y); ctx.rotate(rot); ctx.scale((flip ? -1 : 1) * scale, scale);
+  ctx.shadowColor = 'rgba(0,0,0,0.3)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 6;
+  ctx.drawImage(im, (i % m.cols) * 256, Math.floor(i / m.cols) * 256, 256, 256, -size / 2, -size / 2, size, size);
+  ctx.restore();
+}
+
+// ---------- type ----------
+function comic(s, x, y, size, k, { fill = YEL, stroke = INK, rot = -0.04, sw = 0.16 } = {}) {
+  if (k <= 0.01) return;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(k, k); ctx.font = `400 ${size}px Bangers`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  ctx.fillStyle = INK; ctx.fillText(s, 6, 8); // offset drop
+  ctx.lineWidth = size * sw; ctx.strokeStyle = stroke; ctx.strokeText(s, 0, 0); ctx.fillStyle = fill; ctx.fillText(s, 0, 0); ctx.restore();
+}
+function marker(s, x, y, size, k, col = INK, rot = -0.03) {
+  if (k <= 0.01) return;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(k, k); ctx.font = `400 ${size}px Marker`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = col; ctx.fillText(s, 0, 0); ctx.restore();
+}
+function hindi(s, x, y, size, k, col = INK) {
+  if (k <= 0.01) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.font = `700 ${size}px Hind`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = col; ctx.fillText(s, 0, 0); ctx.restore();
+}
+// comic speech bubble: white, thick black outline, pointed tail toward (tx, ty)
+function speech(s, x, y, k, tx, ty, size = 40, bg = '#fff') {
+  if (k <= 0.01) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.font = `600 ${size}px Fredoka`;
+  const w = ctx.measureText(s).width + 60, h = size * 2.0, dx = (tx - x) / k, dy = (ty - y) / k, bx = clamp(dx * 0.5, -w / 2 + 40, w / 2 - 40);
+  ctx.fillStyle = bg; ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.ellipse(0, 0, w / 2 + 10, h / 2 + 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(bx - 22, h / 2 - 4); ctx.lineTo(dx, dy); ctx.lineTo(bx + 22, h / 2 - 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillRect(bx - 20, h / 2 - 14, 40, 14);
+  ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, 0, 3); ctx.restore();
+}
+// comic "burst" star behind a word
+function burst(x, y, r, k, col, t) {
+  if (k <= 0.01) return;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(t * 0.6); ctx.scale(k, k); ctx.fillStyle = col; ctx.strokeStyle = INK; ctx.lineWidth = 6;
+  ctx.beginPath(); for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2, rr2 = i % 2 ? r * 0.72 : r; ctx.lineTo(Math.cos(a) * rr2, Math.sin(a) * rr2); } ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+}
+// rubber stamp slammed on
+function stamp(s, x, y, k, col, rot = -0.18) {
+  if (k <= 0.01) return;
+  const sc = 1 + 1.6 * (1 - clamp(k)); ctx.save(); ctx.globalAlpha = clamp(k); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sc, sc);
+  ctx.font = '400 120px Bangers'; const w = ctx.measureText(s).width + 70;
+  ctx.strokeStyle = col; ctx.lineWidth = 12; rr(-w / 2, -80, w, 160, 18); ctx.stroke(); ctx.lineWidth = 4; rr(-w / 2 + 14, -66, w - 28, 132, 12); ctx.stroke();
+  ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, 0, 6); ctx.restore();
+}
+const slam = (t, t0) => (t < t0 ? 0 : 1 - Math.pow(1 - clamp((t - t0) / 0.18), 2));
+
+// ---------- layout: top frame = presenter, bottom = comic panel ----------
+const VID = { x: 30, y: 30, w: 1020, h: 1110 }, PAN = { x: 30, y: 1170, w: 1020, h: 720 };
+const PCX = PAN.x + PAN.w / 2, PCY = PAN.y + PAN.h / 2;
+const PANELS = []; // {t0, t1, mood:'red'|'green', draw}
+function panelBg(mood, t) {
+  const base = mood === 'red' ? '#FFD6D0' : mood === 'green' ? '#D3F5E3' : '#FFF2C2', dot = mood === 'red' ? '#FF9C90' : mood === 'green' ? '#8EDDB6' : '#FFD86B';
+  ctx.fillStyle = base; ctx.fillRect(PAN.x, PAN.y, PAN.w, PAN.h);
+  // halftone dots drifting
+  ctx.fillStyle = dot; const off = (t * 12) % 36;
+  for (let y = PAN.y - 36; y < PAN.y + PAN.h + 36; y += 36) for (let x = PAN.x - 36; x < PAN.x + PAN.w + 36; x += 36) {
+    const r = 3 + 5 * ((x - PAN.x) / PAN.w); ctx.beginPath(); ctx.arc(x + off + ((y / 36) % 2) * 18, y + off * 0.5, r, 0, 7); ctx.fill();
+  }
+}
+function frameBorder(x, y, w, h) { ctx.lineWidth = 10; ctx.strokeStyle = INK; rr(x, y, w, h, 26); ctx.stroke(); }
+function drawPanel(t) {
+  const p = PANELS.find(p => t >= p.t0 && t < p.t1) || PANELS[PANELS.length - 1];
+  const prev = PANELS[PANELS.indexOf(p) - 1];
+  ctx.save(); rr(PAN.x, PAN.y, PAN.w, PAN.h, 26); ctx.clip();
+  const wipe = ease((t - p.t0) / 0.28);
+  if (prev && wipe < 1) { panelBg(prev.mood, t); prev.draw(t); }
+  // diagonal wipe in from the right
+  ctx.save(); ctx.beginPath(); const edge = PAN.x + PAN.w + 300 - (PAN.w + 600) * wipe;
+  ctx.moveTo(edge, PAN.y); ctx.lineTo(PAN.x + PAN.w + 400, PAN.y); ctx.lineTo(PAN.x + PAN.w + 400, PAN.y + PAN.h); ctx.lineTo(edge - 300, PAN.y + PAN.h); ctx.closePath(); ctx.clip();
+  panelBg(p.mood, t); p.draw(t, t - p.t0);
+  ctx.restore();
+  if (wipe < 1 && prev) { ctx.strokeStyle = INK; ctx.lineWidth = 12; ctx.beginPath(); const edge2 = PAN.x + PAN.w + 300 - (PAN.w + 600) * wipe; ctx.moveTo(edge2, PAN.y); ctx.lineTo(edge2 - 300, PAN.y + PAN.h); ctx.stroke(); }
+  ctx.restore();
+  frameBorder(PAN.x, PAN.y, PAN.w, PAN.h);
+  // little "panel number" tab
+  const n = PANELS.indexOf(p) + 1; ctx.fillStyle = INK; rr(PAN.x + 26, PAN.y - 26, 120, 52, 14); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = '400 40px Bangers'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(p.mood === 'green' ? 'SAHI' : p.mood === 'red' ? 'GALTI' : 'TIPS', PAN.x + 86, PAN.y + 2);
+}
+function drawVideo(img, t) {
+  ctx.save(); rr(VID.x, VID.y, VID.w, VID.h, 26); ctx.clip();
+  const beat = PANELS.find(p => t >= p.t0 && t < p.t1) || PANELS[0];
+  const lt = t - beat.t0, z = 1.0 + 0.04 * clamp(lt / 4) + 0.06 * Math.exp(-lt * 10) + (beat.zoom || 0);
+  // source frame 720x1280; show the top part with her face, scaled to the frame width
+  const sw = VID.w * z, sh = sw * 1280 / 720, x = VID.x + VID.w / 2 - sw / 2 + shake(t, beat.t0, beat.shake ? 10 : 0), y = VID.y + VID.h * 0.42 - sh * 0.3;
+  ctx.drawImage(img, x, y, sw, sh);
+  ctx.restore();
+  frameBorder(VID.x, VID.y, VID.w, VID.h);
+}
+// header: torn-tape label + spinning "45/100" badge
+function header(t) {
+  const k = popIn(t, 0.1);
+  ctx.save(); ctx.translate(60, 92); ctx.rotate(-0.05); ctx.scale(k, k);
+  ctx.fillStyle = YEL; ctx.beginPath(); ctx.moveTo(0, -40); for (let i = 0; i <= 20; i++) ctx.lineTo(i * 27, -40 + (i % 2) * 6); ctx.lineTo(540, 40); for (let i = 20; i >= 0; i--) ctx.lineTo(i * 27, 40 - (i % 2) * 6); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = INK; ctx.font = '400 54px Bangers'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillText('PARENTS KI SABSE BADI GALTI', 22, 4); ctx.restore();
+  ctx.save(); ctx.translate(960, 115); ctx.rotate(Math.sin(t * 1.5) * 0.12); ctx.scale(k, k);
+  ctx.fillStyle = RED; ctx.beginPath(); for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2, r = i % 2 ? 66 : 80; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '400 30px Bangers'; ctx.fillText('DAY', 0, -24); ctx.font = '400 62px Bangers'; ctx.fillText('45', 0, 14); ctx.font = '400 20px Bangers'; ctx.fillText('/ 100', 0, 46); ctx.restore();
+}
+// a meter bar (used for the "question-o-meter" and the vocabulary meter)
+function meter(label, x, y, w, v, col, k) {
+  if (k <= 0.01) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
+  ctx.fillStyle = '#fff'; rr(-w / 2, -26, w, 52, 26); ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.save(); rr(-w / 2 + 6, -20, (w - 12) * clamp(v), 40, 20); ctx.fillStyle = col; ctx.fill(); ctx.restore();
+  ctx.fillStyle = INK; ctx.font = '400 34px Bangers'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, 0, -52); ctx.restore();
+}
+function confetti(cx, cy, t, t0) {
+  const cols = [RED, YEL, GRN, '#4DA3F0', '#B98CE8', '#fff'];
+  for (let i = 0; i < 26; i++) { const age = t - t0; if (age < 0 || age > 1.4) continue;
+    const a = hash(i) * Math.PI * 2, sp = 300 + 380 * hash(i + 9), x = cx + Math.cos(a) * sp * age, y = cy + Math.sin(a) * sp * age * 0.8 + 450 * age * age;
+    ctx.save(); ctx.globalAlpha = clamp(1.4 - age); ctx.translate(x, y); ctx.rotate(age * 8 + i); ctx.fillStyle = cols[i % 6]; ctx.fillRect(-11, -6, 22, 12); ctx.restore(); }
+}
+function xmark(x, y, s, k) { if (k <= 0.01) return; ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.strokeStyle = RED; ctx.lineWidth = 16; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-s, -s); ctx.lineTo(s, s); ctx.moveTo(s, -s); ctx.lineTo(-s, s); ctx.stroke(); ctx.restore(); }
+function tick(x, y, s, k) { if (k <= 0.01) return; ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.strokeStyle = GRN; ctx.lineWidth = 16; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(-s, 0); ctx.lineTo(-s * 0.3, s * 0.7); ctx.lineTo(s, -s * 0.8); ctx.stroke(); ctx.restore(); }
+// words over the presenter's frame (comic SFX), near the bottom of the top frame
+function sfx(s, t, t0, t1, col = YEL, size = 120) { const k = popIn(t, t0) * ease((t1 - t) / 0.2); comic(s, W / 2 + shake(t, t0, 8), VID.y + VID.h - 110, size, k, { fill: col }); }
+
+// ---------- the story, panel by panel ----------
+const P = (t0, t1, mood, draw, extra = {}) => PANELS.push({ t0, t1, mood, draw, ...extra });
+P(0.0, 5.5, 'red', (t) => {
+  burst(PCX, PCY - 70, 250, popIn(t, 0.3), YEL, t);
+  comic('BIGGEST', PCX, PCY - 130, 130, popIn(t, 0.5), { fill: '#fff' });
+  comic('MISTAKE!', PCX + shake(t, 1.6), PCY + 10, 150, popIn(t, 1.6), { fill: RED });
+  emo('warning', PAN.x + 140, PCY - 120, 150, t, { scale: popIn(t, 0.8), rot: 0.15 * Math.sin(t * 6) });
+  emo('monocle', PAN.x + PAN.w - 140, PCY - 120, 150, t, { scale: popIn(t, 2.6) });
+  marker('jo parents bina realise kiye karte hain…', PCX, PCY + 200, 44, popIn(t, 3.2));
+}, { shake: false });
+P(5.5, 8.2, 'red', (t) => {
+  emo('woman2', PAN.x + 180, PCY + 90, 300, t, { scale: popIn(t, 5.5) });
+  emo('child2', PAN.x + PAN.w - 180, PCY + 120, 250, t, { scale: popIn(t, 5.6), flip: true });
+  for (let i = 0; i < 9; i++) emo('question', PCX - 220 + 440 * hash(i + 4), PCY - 120 + 260 * hash(i + 8), 80 + 50 * hash(i), t, { scale: popIn(t, 5.8 + i * 0.22), rot: 0.4 * Math.sin(t * 5 + i) });
+  comic('TOO MANY QUESTIONS!', PCX, PAN.y + 80, 84, popIn(t, 5.6), { fill: YEL });
+  hindi('एक साथ बहुत सारे सवाल', PCX, PAN.y + PAN.h - 50, 40, popIn(t, 6.0), '#8A1C12');
+}, { shake: true });
+P(8.2, 11.0, 'red', (t) => {
+  const quiet = t > 9.6;
+  emo(quiet ? 'zipper' : 'confused', PCX - 230, PCY + 30, 300, t, { scale: popIn(t, quiet ? 9.6 : 8.2) });
+  comic('CONFUSED…', PCX + 210, PCY - 110, 100, popIn(t, 8.4), { fill: '#fff' });
+  comic('CHUP!', PCX + 230 + shake(t, 9.7), PCY + 60, 170, popIn(t, 9.7), { fill: RED });
+  hindi('बच्चा चुप हो जाता है', PCX, PAN.y + PAN.h - 50, 40, popIn(t, 8.6), '#8A1C12');
+});
+P(11.0, 16.0, 'red', (t, lt) => {
+  emo('woman2', PAN.x + 140, PAN.y + PAN.h - 150, 230, t, { scale: popIn(t, 11.0) });
+  const shrink = 1 - 0.4 * clamp(lt / 4.5);
+  emo('anxious', PAN.x + PAN.w - 150, PAN.y + PAN.h - 150, 230 * shrink, t, { scale: popIn(t, 11.1) });
+  const qs = [['Ye kya hai?', 11.2], ['Ye kya hai?', 12.0], ['Ye kaun hai?', 12.7], ['Ye kya hai?', 13.6], ['Pata hai?', 14.3], ['Batao, ye kya hai?', 15.0]];
+  let n = 0;
+  qs.forEach(([s, t0], i) => { if (t >= t0) n++; const bx = PCX + (i % 2 ? 120 : -120) + (i === 5 ? 0 : 0), by = PAN.y + 90 + i * 74; speech(s, bx + shake(t, t0, 6), by, popIn(t, t0), bx - 90, by + 50, 34); });
+  meter(`SAWAAL-O-METER: ${n}`, PCX, PAN.y + PAN.h - 60, 420, n / 6, RED, popIn(t, 11.3));
+}, { shake: true });
+P(16.0, 19.5, 'red', (t) => {
+  const off = clamp((t - 17.2) / 0.8);
+  ctx.save(); ctx.translate(PCX - 200, PCY - 10); ctx.globalAlpha = 1; ctx.strokeStyle = off > 0.5 ? '#888' : GRN; ctx.lineWidth = 26; ctx.lineCap = 'round';
+  const k = popIn(t, 16.1); ctx.scale(k, k); ctx.beginPath(); ctx.arc(0, 10, 120, -Math.PI * 0.35, Math.PI * 1.35); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, -130); ctx.lineTo(0, 0); ctx.stroke(); ctx.restore();
+  comic('SHUT', PCX + 220, PCY - 90, 150, popIn(t, 17.2), { fill: RED });
+  comic('DOWN', PCX + 220 + shake(t, 17.6), PCY + 70, 150, popIn(t, 17.6), { fill: RED });
+  emo('tired', PCX - 200, PCY + 220, 130, t, { scale: popIn(t, 18.0) });
+}, { shake: true });
+P(19.5, 21.5, 'red', (t) => {
+  emo('zipper', PAN.x + 160, PCY, 200, t, { scale: popIn(t, 19.5) });
+  emo('anxious', PAN.x + PAN.w - 160, PCY, 200, t, { scale: popIn(t, 19.6) });
+  stamp('GALTI #1', PCX, PCY, slam(t, 19.9), RED);
+}, { shake: true });
+P(21.5, 25.0, 'red', (t) => {
+  emo('memo', PCX - 250, PCY + 20, 270, t, { scale: popIn(t, 21.5), rot: -0.1 });
+  emo('anxious', PCX + 250, PCY + 40, 240, t, { scale: popIn(t, 22.0) });
+  comic('EXAM?!', PCX + shake(t, 22.6), PAN.y + 110, 130, popIn(t, 22.6), { fill: RED });
+  marker('sawaal = test lagta hai', PCX, PAN.y + PAN.h - 110, 52, popIn(t, 23.0));
+  hindi('और बच्चा चुप हो जाता है', PCX, PAN.y + PAN.h - 45, 36, popIn(t, 23.6), '#8A1C12');
+});
+P(25.0, 29.2, 'green', (t) => {
+  emo('woman2', PAN.x + 170, PCY + 100, 280, t, { scale: popIn(t, 25.2) });
+  emo('cat', PAN.x + PAN.w - 220, PCY + 140, 280, t, { scale: popIn(t, 25.3) });
+  emo('zzz', PAN.x + PAN.w - 110, PCY - 20 - 20 * Math.sin(t * 2), 120, t, { scale: popIn(t, 26.6) });
+  speech('Cat! Dekho, cat so rahi hai.', PCX + 20, PAN.y + 220, popIn(t, 25.6), PAN.x + 250, PCY + 30, 38);
+  comic('COMMENT KARO!', PCX, PAN.y + 80, 90, popIn(t, 25.05), { fill: YEL });
+  confetti(PCX, PAN.y + 80, t, 25.1);
+});
+P(29.2, 34.0, 'green', (t) => {
+  emo('cat', PAN.x + 150, PCY + 140, 220, t, { scale: popIn(t, 29.2) });
+  [['Cat kya kar rahi hai?', 29.5, 31.0], ['Ye kya hai?', 32.0, 32.5], ['Woh kya kar rahi hai?', 32.8, 33.3]].forEach(([s, t0, tx], i) => {
+    const y = PAN.y + 120 + i * 140; speech(s, PCX + 110, y, popIn(t, t0), PCX + 40, y + 60, 38); xmark(PCX + 110, y, 60, popIn(t, tx)); });
+  comic('NO SAWAAL!', PCX + 100, PAN.y + PAN.h - 80, 90, popIn(t, 33.4), { fill: RED });
+});
+P(34.0, 38.0, 'green', (t) => {
+  emo('cat', PAN.x + PAN.w - 170, PCY + 150, 250, t, { scale: popIn(t, 34.0) });
+  emo('zzz', PAN.x + PAN.w - 70, PCY - 10 - 20 * Math.sin(t * 2), 100, t, { scale: popIn(t, 34.2) });
+  emo('woman2', PAN.x + 160, PCY + 150, 250, t, { scale: popIn(t, 34.1) });
+  speech('Dekho, cat!', PCX - 40, PAN.y + 150, popIn(t, 34.8), PAN.x + 230, PCY + 40, 48, '#E6FFF1'); tick(PCX + 200, PAN.y + 150, 40, popIn(t, 35.2));
+  speech('Cat so rahi hai.', PCX - 20, PAN.y + 330, popIn(t, 36.2), PAN.x + 250, PCY + 60, 48, '#E6FFF1'); tick(PCX + 260, PAN.y + 330, 40, popIn(t, 36.6));
+  marker('bas bataya, poocha nahi', PCX, PAN.y + PAN.h - 60, 48, popIn(t, 36.9));
+});
+P(38.0, 42.5, 'green', (t, lt) => {
+  emo('books', PCX - 300, PCY - 40, 220, t, { scale: popIn(t, 38.1) });
+  emo('brain', PCX + 300, PCY - 40, 200, t, { scale: popIn(t, 40.4) });
+  comic('MODEL KARO', PCX, PAN.y + 90, 110, popIn(t, 38.6), { fill: YEL });
+  meter('VOCABULARY', PCX, PCY + 140, 560, 0.15 + 0.85 * ease((t - 40.3) / 1.8), GRN, popIn(t, 40.0));
+  emo('sparkles', PCX + 300, PCY + 140, 100, t, { scale: popIn(t, 41.8) });
+});
+P(42.5, 45.5, 'green', (t) => {
+  // see-saw: one question vs three comments, tipping toward comments
+  const tilt = -0.22 * ease((t - 43.8) / 0.8), cx = PCX, cy = PCY + 80;
+  ctx.save(); ctx.translate(cx, cy + 90); ctx.fillStyle = INK; ctx.beginPath(); ctx.moveTo(-60, 60); ctx.lineTo(60, 60); ctx.lineTo(0, -10); ctx.closePath(); ctx.fill(); ctx.restore();
+  ctx.save(); ctx.translate(cx, cy + 80); ctx.rotate(-tilt); ctx.fillStyle = '#B98CE8'; ctx.strokeStyle = INK; ctx.lineWidth = 6; rr(-380, -16, 760, 32, 12); ctx.fill(); ctx.stroke();
+  emo('question', -300, -90, 150, t, { scale: popIn(t, 42.6) });
+  for (let i = 0; i < 3; i++) emo('speech', 170 + i * 100 - 60, -90 - (i % 2) * 70, 140, t, { scale: popIn(t, 43.3 + i * 0.25) });
+  ctx.restore();
+  comic('1 SAWAAL', PCX - 280, PAN.y + 80, 76, popIn(t, 42.6), { fill: '#fff' });
+  comic('2-3 COMMENTS', PCX + 230, PAN.y + 80, 76, popIn(t, 43.3), { fill: GRN });
+});
+P(45.5, 50.5, 'green', (t) => {
+  ['ENGAGED', 'SUNTA HAI', 'SEEKHTA HAI'].forEach((w, i) => comic(w, PCX + 90, PAN.y + 140 + i * 170, 110, popIn(t, 46.0 + i * 1.3), { fill: [YEL, '#fff', GRN][i], rot: -0.04 + i * 0.03 }));
+  emo('ear2', PAN.x + 140, PAN.y + 140, 150, t, { scale: popIn(t, 46.0) });
+  emo('smile', PAN.x + 140, PAN.y + 330, 150, t, { scale: popIn(t, 47.3) });
+  emo('hundred', PAN.x + 140, PAN.y + 510, 150, t, { scale: popIn(t, 48.6) });
+});
+P(50.5, 54.0, 'green', (t) => {
+  const g = clamp((t - 51.2) / 1.4);
+  emo('question', PCX - 250, PCY + 20, 220 * (1 - 0.55 * g), t, { scale: popIn(t, 50.6) });
+  emo('speech', PCX + 250, PCY + 20, 160 + 120 * g, t, { scale: popIn(t, 50.8) });
+  comic('KAM', PCX - 250, PAN.y + 90, 110, popIn(t, 51.0), { fill: RED }); comic('ZYADA', PCX + 250, PAN.y + 90, 110, popIn(t, 51.6), { fill: GRN });
+  marker('sawaal', PCX - 250, PAN.y + PAN.h - 80, 56, popIn(t, 51.2)); marker('comments', PCX + 250, PAN.y + PAN.h - 80, 56, popIn(t, 51.8));
+  comic('AAJ SE!', PCX + shake(t, 52.6), PCY + 20, 100, popIn(t, 52.6), { fill: YEL, rot: 0.06 });
+});
+P(54.0, 99, 'yellow', (t) => {
+  // checklist clipboard filling with ticks, envelope flies (DM), follow button
+  emo('clipboard', PAN.x + 190, PCY + 20, 300, t, { scale: popIn(t, 54.0) });
+  for (let i = 0; i < 5; i++) tick(PAN.x + 150, PCY - 80 + i * 50, 16, popIn(t, 54.4 + i * 0.25));
+  comic('COMMENT', PCX + 170, PAN.y + 100, 96, popIn(t, 54.1), { fill: '#fff' });
+  comic('"CHECKLIST"', PCX + 170, PAN.y + 210, 110, popIn(t, 54.4), { fill: RED });
+  marker('10 aur tips DM mein', PCX + 170, PAN.y + 320, 46, popIn(t, 55.0));
+  const fl = ease((t - 55.2) / 1.2); emo('envelope', PCX + 40 + 330 * fl, PCY + 160 - 120 * Math.sin(fl * Math.PI), 130, t, { scale: popIn(t, 55.0), rot: fl * 0.4 });
+  const clicked = t > 56.8, kb = popIn(t, 55.6) * (clicked ? 1 : 1 - 0.08 * clamp(1 - Math.abs(t - 56.75) / 0.1));
+  ctx.save(); ctx.translate(PCX + 170, PAN.y + PAN.h - 110); ctx.scale(kb, kb); ctx.fillStyle = clicked ? '#fff' : '#2F8CF0'; ctx.strokeStyle = INK; ctx.lineWidth = 6; rr(-170, -44, 340, 88, 44); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = clicked ? INK : '#fff'; ctx.font = '400 54px Bangers'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(clicked ? 'FOLLOWING ✓' : 'FOLLOW', 0, 4); ctx.restore();
+  marker('Kal milte hain: Day 46', PCX + 170, PAN.y + PAN.h - 30, 36, popIn(t, 56.0), '#5A4300');
+});
+
+// ---------- frame ----------
+function load(i) { return new Promise(r => { const im = new Image(); im.onload = () => r(im); im.src = `/frames/f${String(i).padStart(5, '0')}.jpg`; }); }
+window.drawFrame = async function (i) {
+  const t = i / FPS; const img = await load(i + 1);
+  const p = PANELS.find(p => t >= p.t0 && t < p.t1) || PANELS[PANELS.length - 1];
+  // page background follows the mood, with a slow diagonal stripe pattern
+  const bg = p.mood === 'red' ? '#2A0F0D' : p.mood === 'green' ? '#0D2A1C' : '#2A230D';
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.globalAlpha = 0.12; ctx.strokeStyle = '#fff'; ctx.lineWidth = 18; const o = (t * 40) % 80;
+  for (let x = -H; x < W + H; x += 80) { ctx.beginPath(); ctx.moveTo(x + o, 0); ctx.lineTo(x + o - H, H); ctx.stroke(); } ctx.restore();
+  drawVideo(img, t);
+  drawPanel(t);
+  header(t);
+  // comic SFX over the presenter at the key moments
+  sfx('WHAT?!', t, 11.6, 12.6, YEL, 110); sfx('???', t, 13.6, 14.6, '#fff', 120);
+  sfx('OOPS!', t, 19.6, 21.4, RED, 130); sfx('SAHI TAREEKA', t, 25.0, 26.6, GRN, 110);
+  sfx('1 : 2-3', t, 43.0, 45.4, YEL, 130);
+  if (t >= 25.0 && t < 25.15) { ctx.fillStyle = `rgba(46,194,126,${0.5 * (1 - (t - 25) / 0.15)})`; ctx.fillRect(0, 0, W, H); }
+  return document.getElementById('c').toDataURL('image/jpeg', 0.9);
+};
+Promise.all(['400 40px Bangers', '400 40px Marker', '600 40px Fredoka', '700 40px Hind'].map(f => document.fonts.load(f, 'Aaक'))).then(loadEmoji).then(() => { window.ready = true; });
+</script></body></html>

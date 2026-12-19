@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Lucky;font-weight:400;src:url('/fonts/luckiest-guy/files/luckiest-guy-latin-400-normal.woff2')}
+@font-face{font-family:Fredoka;font-weight:600;src:url('/fonts/fredoka/files/fredoka-latin-600-normal.woff2')}
+@font-face{font-family:Pacifico;font-weight:400;src:url('/fonts/pacifico/files/pacifico-latin-400-normal.woff2')}
+@font-face{font-family:Poppins;font-weight:600;src:url('/fonts/poppins/files/poppins-latin-600-normal.woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Poppins;font-weight:700;src:url('/fonts/poppins/files/poppins-latin-700-normal.woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Poppins;font-weight:800;src:url('/fonts/poppins/files/poppins-latin-800-normal.woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Poppins;font-weight:600;src:url('/fonts/poppins/files/poppins-devanagari-600-normal.woff2');unicode-range:U+0900-097F,U+200C-200D,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:Poppins;font-weight:700;src:url('/fonts/poppins/files/poppins-devanagari-700-normal.woff2');unicode-range:U+0900-097F,U+200C-200D,U+25CC,U+A830-A839,U+A8E0-A8FF}
+body{margin:0;background:#000}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Day 45 reel (no running captions: keyword pop-ups only) in the style of the Day 37 reference (instagram/reference/reels/):
+// full-screen talking head <-> blurred cartoon playroom with the presenter in a picture-in-picture box,
+// 3D emoji characters, white title cards with a Hindi line, short Poppins captions with yellow keywords,
+// a night "Kal" scene and a yellow comment banner with a follow-button click at the end.
+const W = 1080, H = 1920, FPS = 30;
+const SHOW_CAPTIONS = false; // asked for: no word-by-word captions
+const TITLE = ['Day 45:', 'Biggest Parent Mistake'];
+const Y = '#FBD24A', INK = '#1E1B18', RED = '#E0463A', GREEN = '#7EDC9A';
+const ctx = document.getElementById('c').getContext('2d');
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const back = x => { x = clamp(x); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const popIn = (t, t0) => (t < t0 ? 0 : back((t - t0) / 0.32));
+const bob = (t, k = 1, ph = 0) => 12 * k * Math.sin(t * 3 + ph);
+function hash(n) { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
+function rr(x, y, w, h, r, c = ctx) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+
+// ---------- captions: short phrases with real word timings (from the transcript) ----------
+const CAPS = [
+  [0, 0.99, "Aaj Day 44 mein"],
+  [0.99, 2.5, "khelte hain \"phone-phone\"!"],
+  [2.5, 3.36, "Ek phone lo,"],
+  [3.36, 4.55, "ya apne haath ko hi"],
+  [4.55, 5.5, "phone bana lo,"],
+  [5.5, 6.15, "aur bolo:"],
+  [6.15, 7.5, "\"Hello? Hello? Kaun hai?\""],
+  [7.5, 8.15, "Phir ruko,"],
+  [8.15, 9.16, "phone bachche ko do"],
+  [9.16, 10.29, "aur bolne ka mauka do\u2014"],
+  [10.29, 11.5, "dekho woh kya bolta hai."],
+  [11.5, 12.57, "Bachcha jo bhi bole,"],
+  [12.57, 13.36, "aap jawab do:"],
+  [13.36, 14.43, "\"Mummy bol rahi hai!"],
+  [14.43, 15.5, "Mummy bol rahi hai!\""],
+  [15.5, 17.14, "Isse bachcha seekhta hai"],
+  [17.14, 18.77, "ki jab koi sawaal pooche"],
+  [18.77, 19.81, "ya kuch bole,"],
+  [19.81, 21.5, "toh jawab kaise dena hai."],
+  [21.5, 22.84, "Pretend play mein bachche"],
+  [22.84, 24.18, "back-and-forth baat karna"],
+  [24.18, 25.0, "seekhte hain,"],
+  [25, 25.76, "aur woh bhi"],
+  [25.76, 27.0, "bina kisi pressure ke."],
+  [27, 28.74, "Aaj 5 minute ye try karo,"],
+  [28.74, 30.6, "kal milte hain Day 45 mein."],
+];
+const KEY = ['day', '44', '45', 'phonephone', 'phone', 'haath', 'hello', 'kaun', 'ruko', 'mauka', 'dekho', 'mummy', 'jawab', 'sawaal', 'pretend', 'play', 'backandforth', 'pressure', '5', 'minute', 'try', 'kal'];
+function captions(t) {
+  if (!SHOW_CAPTIONS) return;
+  const c = CAPS.find(c => t >= c[0] && t < c[1]); if (!c) return;
+  const k = back((t - c[0]) / 0.18);
+  ctx.save(); ctx.translate(W / 2, 1440); ctx.scale(k, k);
+  ctx.font = '700 50px Poppins'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.lineJoin = 'round';
+  const words = c[2].split(' '), sp = 14, ws = words.map(w => ctx.measureText(w).width);
+  let x = -(ws.reduce((a, b) => a + b, 0) + sp * (words.length - 1)) / 2;
+  words.forEach((w, i) => {
+    const key = KEY.includes(w.toLowerCase().replace(/[^a-z0-9]/g, ''));
+    ctx.lineWidth = 9; ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.strokeText(w, x, 0);
+    ctx.fillStyle = key ? Y : '#fff'; ctx.fillText(w, x, 0); x += ws[i] + sp;
+  });
+  ctx.restore();
+}
+
+// ---------- animated / 3D emoji (Microsoft Fluent Emoji, MIT) ----------
+const EMO = {}; let EMO_META = {};
+async function loadEmoji() {
+  EMO_META = await (await fetch('assets/emoji.json')).json();
+  await Promise.all(Object.keys(EMO_META).map(n => new Promise(r => { const im = new Image(); im.onload = () => { EMO[n] = im; r(); }; im.onerror = r; im.src = `assets/${n}.png`; })));
+}
+function emo(name, x, y, size, t, { rot = 0, alpha = 1, flip = false, scale = 1, shadow = true } = {}, c = ctx) {
+  const m = EMO_META[name], im = EMO[name]; if (!m || !im || scale <= 0.01) return;
+  const total = m.durs.reduce((a, b) => a + b, 0); let ms = (t * 1000) % total, i = 0;
+  while (i < m.n - 1 && ms >= m.durs[i]) { ms -= m.durs[i]; i++; }
+  c.save(); c.globalAlpha *= alpha; c.translate(x, y); c.rotate(rot); c.scale((flip ? -1 : 1) * scale, scale);
+  if (shadow) { c.shadowColor = 'rgba(0,0,0,0.25)'; c.shadowBlur = 18; c.shadowOffsetY = 8; }
+  c.drawImage(im, (i % m.cols) * 256, Math.floor(i / m.cols) * 256, 256, 256, -size / 2, -size / 2, size, size);
+  c.restore();
+}
+
+// ---------- the blurred playroom background (drawn once) ----------
+let ROOM = null, NIGHT = null;
+function buildRoom() {
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
+  const wall = c.createLinearGradient(0, 0, W, 1260); wall.addColorStop(0, '#F9D9D6'); wall.addColorStop(0.5, '#F6E0EA'); wall.addColorStop(1, '#FDE3CC');
+  c.fillStyle = wall; c.fillRect(0, 0, W, 1270);
+  const floor = c.createLinearGradient(0, 1260, 0, H); floor.addColorStop(0, '#EFC39A'); floor.addColorStop(1, '#E2A97A');
+  c.fillStyle = floor; c.fillRect(0, 1260, W, H - 1260);
+  const sharp = document.createElement('canvas'); sharp.width = W; sharp.height = H; const s = sharp.getContext('2d');
+  // rainbow
+  const cols = ['#F0625A', '#F79A3E', '#FBD24A', '#6CCB6F', '#4DA3F0', '#B98CE8'];
+  cols.forEach((col, i) => { s.strokeStyle = col; s.lineWidth = 26; s.beginPath(); s.arc(250, 640, 200 - i * 26, Math.PI, Math.PI * 1.75); s.stroke(); });
+  // window
+  s.fillStyle = '#fff'; rr(660, 360, 190, 300, 14, s); s.fill(); s.fillStyle = '#7CC4F4'; rr(675, 375, 160, 270, 8, s); s.fill();
+  s.fillStyle = '#fff'; s.beginPath(); s.arc(730, 520, 30, 0, 7); s.arc(770, 505, 38, 0, 7); s.arc(805, 525, 26, 0, 7); s.fill();
+  // shelf with toys
+  s.fillStyle = '#FFFFFF'; rr(40, 950, 640, 22, 8, s); s.fill();
+  emo('teddy', 130, 880, 150, 0, { shadow: false }, s); emo('plant', 330, 870, 150, 0, { shadow: false }, s); emo('books', 520, 880, 150, 0, { shadow: false }, s);
+  // play mat
+  const mat = ['#F0625A', '#4DA3F0', '#FBD24A', '#6CCB6F', '#B98CE8'];
+  for (let r = 0; r < 3; r++) for (let q = 0; q < 7; q++) { s.fillStyle = mat[(q + r * 2) % 5]; rr(70 + q * 136, 1490 + r * 136, 124, 124, 10, s); s.fill(); }
+  c.filter = 'blur(9px)'; c.drawImage(sharp, 0, 0); c.filter = 'none';
+  ROOM = cv;
+  // night sky
+  const nv = document.createElement('canvas'); nv.width = W; nv.height = H; const n = nv.getContext('2d');
+  const g = n.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0D1330'); g.addColorStop(1, '#232A57'); n.fillStyle = g; n.fillRect(0, 0, W, H);
+  NIGHT = nv;
+}
+
+// ---------- building blocks ----------
+function header(t, onDark) {
+  ctx.save(); ctx.font = '700 50px Poppins'; ctx.textBaseline = 'middle';
+  const a = TITLE[0] + ' ', wa = ctx.measureText(a).width, wb = ctx.measureText(TITLE[1]).width, w = wa + wb;
+  const x0 = W / 2 - w / 2, y = 310;
+  if (!onDark) { ctx.fillStyle = 'rgba(30,27,24,0.82)'; rr(x0 - 34, y - 44, w + 68, 88, 44); ctx.fill(); }
+  else { ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 12; }
+  ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.fillText(a, x0, y + 3); ctx.fillStyle = Y; ctx.fillText(TITLE[1], x0 + wa, y + 3);
+  ctx.restore();
+}
+function drawVideoFull(img, zoom, cy = 0.3, sx = 0, sy = 0) {
+  const sw = W * zoom, sh = H * zoom; let x = W / 2 - sw / 2, y = H * cy - sh * cy;
+  x = clamp(x, W - sw, 0); y = clamp(y, H - sh, 0); ctx.drawImage(img, x + sx, y + sy, sw, sh);
+}
+function pip(img, k = 1) {
+  const x = 805, y = 395, w = 250, h = 300;
+  ctx.save(); ctx.translate(x + w / 2, y + h / 2); ctx.scale(k, k); ctx.translate(-x - w / 2, -y - h / 2);
+  ctx.shadowColor = 'rgba(0,0,0,0.3)'; ctx.shadowBlur = 20; ctx.shadowOffsetY = 6; ctx.fillStyle = '#fff'; rr(x - 6, y - 6, w + 12, h + 12, 26); ctx.fill(); ctx.shadowColor = 'transparent';
+  rr(x, y, w, h, 20); ctx.clip();
+  const iw = img.naturalWidth, ih = img.naturalHeight, sw = iw * 0.47, sh = sw * h / w;
+  ctx.drawImage(img, iw / 2 - sw / 2, ih * 0.085, sw, sh, x, y, w, h);
+  ctx.restore();
+}
+function card(title, hindi, t0, t, { y = 1215, size = 62 } = {}) {
+  const k = popIn(t, t0); if (k <= 0.01) return;
+  ctx.save(); ctx.translate(W / 2, y); ctx.scale(k, k);
+  ctx.font = `700 ${size}px Poppins`; const w1 = ctx.measureText(title).width; ctx.font = '700 44px Poppins'; const w2 = ctx.measureText(hindi).width;
+  const w = Math.max(w1, w2) + 90, h = hindi ? 190 : 130;
+  ctx.shadowColor = 'rgba(0,0,0,0.25)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 10; ctx.fillStyle = '#fff'; rr(-w / 2, -h / 2, w, h, 30); ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = INK; ctx.font = `700 ${size}px Poppins`; ctx.fillText(title, 0, hindi ? -30 : 4);
+  if (hindi) { ctx.fillStyle = RED; ctx.font = '700 44px Poppins'; ctx.fillText(hindi, 0, 48); }
+  ctx.restore();
+}
+function chip(s, x, y, k, bg = Y, size = 46) {
+  if (k <= 0.01) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.font = `800 ${size}px Poppins`;
+  const w = ctx.measureText(s).width + 50, h = size * 1.6;
+  ctx.shadowColor = 'rgba(0,0,0,0.25)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 5; ctx.fillStyle = bg; rr(-w / 2, -h / 2, w, h, h / 2); ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke(); ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, 0, 4); ctx.restore();
+}
+function bubble(s, x, y, k, tx, ty, size = 46) {
+  if (k <= 0.01) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.font = `600 ${size}px Poppins`;
+  const w = ctx.measureText(s).width + 70, h = size * 2.2;
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.lineJoin = 'round';
+  ctx.beginPath(); const bx = clamp((tx - x) * 0.4, -w / 2 + 50, w / 2 - 50);
+  ctx.moveTo(bx - 28, h / 2 - 3); ctx.lineTo(tx - x, ty - y); ctx.lineTo(bx + 28, h / 2 - 3);
+  ctx.shadowColor = 'rgba(0,0,0,0.2)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 6;
+  rr(-w / 2, -h / 2, w, h, h / 2.4); ctx.fill(); ctx.shadowColor = 'transparent'; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(bx - 28, h / 2 - 3); ctx.lineTo(tx - x, ty - y); ctx.lineTo(bx + 28, h / 2 - 3); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.fillRect(bx - 25, h / 2 - 8, 50, 8);
+  ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, 0, 3); ctx.restore();
+}
+function bigNumber(n, x, y, k) {
+  if (k <= 0.01) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.font = '800 260px Poppins'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  ctx.lineWidth = 26; ctx.strokeStyle = INK; ctx.strokeText(n, 0, 0); ctx.fillStyle = Y; ctx.fillText(n, 0, 0); ctx.restore();
+}
+function confetti(cx, cy, t, t0) {
+  const cols = ['#F0625A', Y, '#6CCB6F', '#4DA3F0', '#B98CE8', '#fff'];
+  for (let i = 0; i < 28; i++) {
+    const age = t - t0; if (age < 0 || age > 1.5) continue;
+    const a = hash(i) * Math.PI * 2, sp = 300 + 400 * hash(i + 9);
+    const x = cx + Math.cos(a) * sp * age, y = cy + Math.sin(a) * sp * age * 0.8 + 450 * age * age;
+    ctx.save(); ctx.globalAlpha = clamp(1.5 - age); ctx.translate(x, y); ctx.rotate(age * 8 + i); ctx.fillStyle = cols[i % 6]; ctx.fillRect(-12, -7, 24, 14); ctx.restore();
+  }
+}
+const sideEmo = (name, t, t0, slot) => emo(name, 945, 760 + slot * 160 + bob(t, 1, slot), 145, t, { scale: popIn(t, t0) });
+
+// ---------- scenes ----------
+// kind: 'talk' (full-screen video + side emoji), 'room' (cartoon playroom + PiP), 'night'
+// ---- extra type styles: cartoon keyword (Luckiest Guy), handwritten line (Pacifico), rounded pill (Fredoka) ----
+function keyword(word, x, y, size, k, { fill = Y, stroke = INK, rot = -0.03 } = {}) {
+  if (k <= 0.01) return;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(k, k);
+  ctx.font = `400 ${size}px Lucky`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 8;
+  ctx.lineWidth = size * 0.2; ctx.strokeStyle = stroke; ctx.strokeText(word, 0, 0); ctx.shadowColor = 'transparent';
+  ctx.fillStyle = fill; ctx.fillText(word, 0, 0); ctx.restore();
+}
+function hand(s, x, y, size, k, col = '#fff', rot = -0.05) {
+  if (k <= 0.01) return;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(k, k); ctx.font = `400 ${size}px Pacifico`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(30,27,24,0.85)'; ctx.strokeText(s, 0, 0); ctx.fillStyle = col; ctx.fillText(s, 0, 0); ctx.restore();
+}
+function fpill(s, x, y, k, bg = '#fff', fg = INK, size = 44) {
+  if (k <= 0.01) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.font = `600 ${size}px Fredoka`;
+  const w = ctx.measureText(s).width + 56, h = size * 1.7;
+  ctx.shadowColor = 'rgba(0,0,0,0.25)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 6; ctx.fillStyle = bg; rr(-w / 2, -h / 2, w, h, h / 2); ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke(); ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, 0, 3); ctx.restore();
+}
+// a question struck through with a red line once `ks` > 0
+function struck(s, x, y, k, ks) {
+  fpill(s, x, y, k, '#fff', INK, 40);
+  if (k <= 0.01 || ks <= 0.01) return;
+  ctx.save(); ctx.translate(x, y); ctx.font = '600 40px Fredoka'; const w = ctx.measureText(s).width + 70;
+  ctx.strokeStyle = RED; ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-w / 2, 6); ctx.lineTo(-w / 2 + w * ease(ks), -6); ctx.stroke(); ctx.restore();
+}
+const fade = (t, t1, d = 0.2) => ease((t1 - t) / d);
+const shake = (t, t0, a = 10) => (t > t0 && t < t0 + 0.5 ? a * Math.sin(t * 70) * (1 - (t - t0) / 0.5) : 0);
+const SCENES = [
+  { t0: 0.0, t1: 5.5, kind: 'talk', zoom: [1.18, 1.04], draw: t => {
+      sideEmo('warning', t, 0.4, 0); sideEmo('monocle', t, 3.2, 1);
+      keyword('BIGGEST', W / 2, 1250, 120, popIn(t, 1.0) * fade(t, 5.45), { fill: '#fff' });
+      keyword('MISTAKE!', W / 2 + shake(t, 1.6), 1380, 130, popIn(t, 1.6) * fade(t, 5.45), { fill: '#FF6B5B' });
+      hand('bina realise kiye…', W / 2, 1520, 64, popIn(t, 3.4) * fade(t, 5.45), Y); } },
+  { t0: 5.5, t1: 8.2, kind: 'room', draw: t => {
+      emo('woman2', 210, 980 + bob(t), 360, t, { scale: popIn(t, 5.52) });
+      emo('child2', 860, 1000 + bob(t, 1, 2), 300, t, { scale: popIn(t, 5.6), flip: true });
+      for (let i = 0; i < 7; i++) { const t0 = 5.9 + i * 0.28; emo('question', 420 + 330 * hash(i + 4), 720 + 300 * hash(i + 8), 90 + 40 * hash(i), t, { scale: popIn(t, t0), rot: 0.4 * Math.sin(t * 5 + i) }); }
+      card('Ek saath bahut saare sawaal', 'एक साथ बहुत सारे सवाल', 5.6, t, { size: 54 }); } },
+  { t0: 8.2, t1: 11.0, kind: 'room', draw: t => {
+      const quiet = t > 9.6;
+      emo(quiet ? 'zipper' : 'confused', 330, 930, 300, t, { scale: popIn(t, quiet ? 9.6 : 8.25) });
+      fpill('CONFUSED', 760, 820, popIn(t, 8.5), Y, INK, 50);
+      fpill('CHUP!', 760, 960, popIn(t, 9.7), '#F5B8C8', INK, 56);
+      emo('cross', 940, 960, 80, t, { scale: popIn(t, 10.1) });
+      card('Bachcha confuse → chup', 'बच्चा चुप हो जाता है', 8.3, t); } },
+  { t0: 11.0, t1: 16.0, kind: 'room', draw: t => {
+      emo('woman2', 150, 1030, 250, t, { scale: popIn(t, 11.02) });
+      const shrink = 1 - 0.35 * clamp((t - 11.5) / 4);
+      emo('anxious', 920, 1060, 230 * shrink, t, { scale: popIn(t, 11.1) });
+      const qs = [['"Ye kya hai?"', 11.2], ['"Ye kya hai?"', 12.0], ['"Ye kaun hai?"', 12.7], ['"Ye kya hai?"', 13.6], ['"Pata hai?"', 14.3], ['"Batao, ye kya hai?"', 15.0]];
+      qs.forEach(([s, t0], i) => { const bx = (i % 2 ? 640 : 470) + shake(t, t0, 6), by = 690 + i * 78; bubble(s, bx, by, popIn(t, t0), bx - 60, by + 52, 34); });
+      card('Sawaal pe sawaal…', 'सवाल पे सवाल', 11.1, t, { y: 1250 }); } },
+  { t0: 16.0, t1: 19.5, kind: 'talk', zoom: [1.06, 1.12], draw: t => {
+      sideEmo('zipper', t, 16.2, 0); sideEmo('tired', t, 17.0, 1);
+      keyword('SHUT DOWN', W / 2 + shake(t, 17.4), 1320, 120, popIn(t, 17.4) * fade(t, 19.45), { fill: '#FF6B5B' }); } },
+  { t0: 19.5, t1: 21.5, kind: 'talk', zoom: [1.16, 1.2], draw: t => {
+      sideEmo('cross', t, 19.6, 0);
+      keyword('SABSE BADI', W / 2, 1260, 100, popIn(t, 19.6) * fade(t, 21.45), { fill: '#fff' });
+      keyword('GALTI!', W / 2 + shake(t, 20.2), 1380, 130, popIn(t, 20.2) * fade(t, 21.45), { fill: '#FF6B5B' }); } },
+  { t0: 21.5, t1: 25.0, kind: 'room', draw: t => {
+      emo('memo', 330, 930, 280, t, { scale: popIn(t, 21.55), rot: -0.08 });
+      emo('anxious', 760, 950, 250, t, { scale: popIn(t, 22.0) });
+      keyword('TEST?!', 560, 740, 110, popIn(t, 22.6), { fill: '#FF6B5B' });
+      emo('zipper', 900, 760, 120, t, { scale: popIn(t, 23.8) });
+      card('Sawaal = test lagta hai', 'बच्चे को टेस्ट लगता है', 21.6, t); } },
+  { t0: 25.0, t1: 29.2, kind: 'room', draw: t => {
+      emo('woman2', 200, 990 + bob(t), 330, t, { scale: popIn(t, 25.02) });
+      emo('cat', 720, 1020, 300, t, { scale: popIn(t, 25.2) });
+      emo('zzz', 860, 860 - 20 * Math.sin(t * 2), 130, t, { scale: popIn(t, 26.8) });
+      bubble('"Cat! Dekho, cat so rahi hai."', 540, 730, popIn(t, 25.6), 300, 830, 42);
+      card('Sawaal nahi, comment karo!', 'कमेंट करो: बिल्ली सो रही है', 25.1, t, { size: 52 }); } },
+  { t0: 29.2, t1: 34.0, kind: 'room', draw: t => {
+      emo('cat', 220, 1000, 260, t, { scale: popIn(t, 29.25) });
+      struck('"Cat kya kar rahi hai?"', 660, 770, popIn(t, 29.5), (t - 31.0) / 0.4);
+      struck('"Ye kya hai?"', 660, 880, popIn(t, 32.0), (t - 32.5) / 0.4);
+      struck('"Woh kya kar rahi hai?"', 660, 990, popIn(t, 32.8), (t - 33.3) / 0.4);
+      emo('cross', 990, 880, 80, t, { scale: popIn(t, 31.2) });
+      card('Humne sawaal nahi poocha', 'सवाल नहीं पूछा', 29.3, t, { y: 1250 }); } },
+  { t0: 34.0, t1: 38.0, kind: 'room', draw: t => {
+      emo('cat', 760, 1010, 280, t, { scale: popIn(t, 34.05) }); emo('zzz', 900, 860 - 20 * Math.sin(t * 2), 110, t, { scale: popIn(t, 34.3) });
+      emo('woman2', 200, 990 + bob(t), 320, t, { scale: popIn(t, 34.1) });
+      fpill('"Dekho, cat!"', 520, 740, popIn(t, 34.8), GREEN, INK, 46);
+      fpill('"Cat so rahi hai."', 560, 850, popIn(t, 36.2), GREEN, INK, 46);
+      emo('check', 880, 740, 90, t, { scale: popIn(t, 35.2) }); emo('check', 940, 850, 90, t, { scale: popIn(t, 36.6) });
+      card('Bas comment kiya', 'बस बताया, पूछा नहीं', 34.1, t); } },
+  { t0: 38.0, t1: 42.5, kind: 'talk', zoom: [1.0, 1.08], draw: t => {
+      sideEmo('books', t, 38.2, 0); sideEmo('brain', t, 40.5, 1);
+      keyword('MODEL KARO', W / 2, 1270, 110, popIn(t, 38.6) * fade(t, 42.45), { fill: '#fff' });
+      hand('= vocabulary badhti hai', W / 2, 1400, 60, popIn(t, 40.3) * fade(t, 42.45), Y); } },
+  { t0: 42.5, t1: 45.5, kind: 'room', draw: t => {
+      emo('question', 240, 890, 250, t, { scale: popIn(t, 42.6), rot: 0.15 * Math.sin(t * 3) });
+      keyword('1', 240, 1060, 90, popIn(t, 42.8), { fill: '#fff' });
+      keyword(':', 450, 940, 120, popIn(t, 43.3), { fill: INK, stroke: '#fff' });
+      for (let i = 0; i < 3; i++) emo('speech', 620 + i * 150, 870 + (i % 2) * 60, 180, t, { scale: popIn(t, 43.6 + i * 0.35) });
+      keyword('2-3', 780, 1060, 90, popIn(t, 44.4), { fill: GREEN });
+      card('1 sawaal : 2-3 comments', '1 सवाल, 2-3 कमेंट', 42.55, t); } },
+  { t0: 45.5, t1: 50.5, kind: 'talk', zoom: [1.06, 1.12], draw: t => {
+      sideEmo('ear2', t, 45.7, 0); sideEmo('smile', t, 47.0, 1); sideEmo('hundred', t, 48.6, 2);
+      keyword('ENGAGED', W / 2, 1290, 120, popIn(t, 46.0) * fade(t, 50.45), { fill: GREEN });
+      hand('sunta hai aur seekhta hai', W / 2, 1420, 58, popIn(t, 47.6) * fade(t, 50.45), '#fff'); } },
+  { t0: 50.5, t1: 54.0, kind: 'room', draw: t => {
+      const g = clamp((t - 51.0) / 1.5);
+      emo('question', 300, 920, 230 * (1 - 0.5 * g), t, { scale: popIn(t, 50.6) });
+      emo('speech', 760, 920, 170 + 110 * g, t, { scale: popIn(t, 50.8) });
+      fpill('KAM sawaal', 300, 740, popIn(t, 51.0), '#F5B8C8', INK, 44);
+      fpill('ZYADA comments', 760, 740, popIn(t, 51.6), GREEN, INK, 44);
+      card('Aaj se try karo!', 'कम सवाल, ज़्यादा कमेंट', 50.6, t); } },
+  { t0: 54.0, t1: 99, kind: 'talk', zoom: [1.1, 1.14], draw: (t, img) => { commentBanner(t, 54.05); followCard(t, 55.6, img); sideEmo('envelope', t, 55.0, 0); } },
+];
+function commentBanner(t, t0) {
+  const k = popIn(t, t0); if (k <= 0.01) return;
+  ctx.save(); ctx.translate(W / 2, 400); ctx.scale(k, k);
+  ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 24; ctx.fillStyle = Y; rr(-480, -150, 960, 300, 34); ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.textBaseline = 'middle'; ctx.font = '800 58px Poppins'; const a = 'Comment ', wa = ctx.measureText(a).width; ctx.font = '800 54px Poppins'; const b = 'CHECKLIST', wb = ctx.measureText(b).width + 40;
+  let x = -(wa + wb) / 2; ctx.textAlign = 'left'; ctx.fillStyle = INK; ctx.font = '800 58px Poppins'; ctx.fillText(a, x, -72);
+  ctx.fillStyle = INK; rr(x + wa, -112, wb, 80, 18); ctx.fill(); ctx.fillStyle = Y; ctx.font = '800 54px Poppins'; ctx.fillText(b, x + wa + 20, -70);
+  ctx.textAlign = 'center'; ctx.fillStyle = '#3A332C'; ctx.font = '600 38px Poppins'; ctx.fillText('aur main aapko 10 aur tips DM karungi', 0, 10);
+  ctx.fillStyle = INK; rr(-260, 52, 520, 66, 33); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = '700 32px Poppins'; ctx.fillText('Kal milte hain: Day 46', 0, 87);
+  ctx.restore();
+}
+function followCard(t, t0, img) {
+  const k = popIn(t, t0); if (k <= 0.01) return;
+  const x = 680, y = 1250, w = 380, h = 200, clicked = t > t0 + 1.4;
+  ctx.save(); ctx.translate(x + w / 2, y); ctx.scale(k, k); ctx.translate(-x - w / 2, -y);
+  ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 22; ctx.fillStyle = '#fff'; rr(x, y - h / 2, w, h, 24); ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.save(); ctx.beginPath(); ctx.arc(x + w / 2, y - 45, 40, 0, 7); ctx.clip();
+  const iw = img.naturalWidth, ih = img.naturalHeight, s = iw * 0.4; ctx.drawImage(img, iw / 2 - s / 2, ih * 0.1, s, s, x + w / 2 - 40, y - 85, 80, 80); ctx.restore();
+  ctx.lineWidth = 4; ctx.strokeStyle = '#E86A8C'; ctx.beginPath(); ctx.arc(x + w / 2, y - 45, 42, 0, 7); ctx.stroke();
+  ctx.fillStyle = INK; ctx.font = '700 28px Poppins'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('Drishti · Speech Therapist', x + w / 2, y + 17);
+  const press = clicked ? 1 : 1 - 0.08 * clamp(1 - Math.abs(t - (t0 + 1.35)) / 0.1);
+  ctx.save(); ctx.translate(x + w / 2, y + 62); ctx.scale(press, press);
+  if (!clicked) { ctx.fillStyle = '#2F8CF0'; rr(-70, -20, 140, 40, 20); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = '700 24px Poppins'; ctx.fillText('Follow', 0, 2); }
+  else { ctx.fillStyle = '#EDEDED'; rr(-85, -20, 170, 40, 20); ctx.fill(); ctx.fillStyle = '#2FA84F'; ctx.beginPath(); ctx.arc(-58, 0, 10, 0, 7); ctx.fill(); ctx.fillStyle = INK; ctx.font = '700 24px Poppins'; ctx.fillText('Following', 12, 2); }
+  ctx.restore();
+  // cursor glides in and clicks
+  const ct = clamp((t - t0 - 0.4) / 0.9), cx = x + w / 2 + 160 * (1 - ease(ct)) + 12, cy = y + 66 + 140 * (1 - ease(ct)) + 8;
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy + 46); ctx.lineTo(cx + 12, cy + 35); ctx.lineTo(cx + 22, cy + 56); ctx.lineTo(cx + 30, cy + 52); ctx.lineTo(cx + 20, cy + 32); ctx.lineTo(cx + 36, cy + 32); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+
+// ---------- frame render ----------
+function load(i) { return new Promise(r => { const im = new Image(); im.onload = () => r(im); im.src = `/frames/f${String(i).padStart(5, '0')}.jpg`; }); }
+window.drawFrame = async function (i) {
+  const t = i / FPS; const img = await load(i + 1);
+  const sc = SCENES.find(s => t >= s.t0 && t < s.t1) || SCENES[SCENES.length - 1];
+  const lt = t - sc.t0, enter = ease(lt / 0.22);
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  if (sc.kind === 'talk') {
+    const k = clamp(lt / (sc.t1 - sc.t0));
+    const zoom = sc.zoom[0] + (sc.zoom[1] - sc.zoom[0]) * k + 0.05 * Math.exp(-lt * 12);
+    drawVideoFull(img, zoom);
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(0,0,0,0.35)'); g.addColorStop(0.3, 'rgba(0,0,0,0)'); g.addColorStop(0.65, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.45)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    header(t, true);
+  } else {
+    const bgk = 1.03 - 0.03 * enter + 0.01 * Math.sin(t * 0.7);
+    ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(bgk, bgk); ctx.translate(-W / 2, -H / 2);
+    ctx.drawImage(sc.kind === 'night' ? NIGHT : ROOM, 0, 0); ctx.restore();
+    if (sc.kind === 'night') for (let s = 0; s < 70; s++) { ctx.globalAlpha = 0.35 + 0.55 * Math.abs(Math.sin(t * 1.5 + s)); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(hash(s) * W, hash(s + 50) * H, 1.5 + 2.5 * hash(s + 99), 0, 7); ctx.fill(); }
+    ctx.globalAlpha = 1;
+    header(t, sc.kind === 'night');
+    pip(img, back(lt / 0.3));
+  }
+  sc.draw(t, img);
+  captions(t);
+  if (lt < 0.12 && sc.t0 > 0) { ctx.fillStyle = `rgba(255,255,255,${0.35 * (1 - lt / 0.12)})`; ctx.fillRect(0, 0, W, H); }
+  return document.getElementById('c').toDataURL('image/jpeg', 0.9);
+};
+Promise.all(['600', '700', '800'].map(w => document.fonts.load(`${w} 40px Poppins`, 'Aaऔर'))).then(() => Promise.all(['400 40px Lucky', '600 40px Fredoka', '400 40px Pacifico'].map(f => document.fonts.load(f)))).then(loadEmoji).then(() => { buildRoom(); window.ready = true; });
+</script></body></html>
