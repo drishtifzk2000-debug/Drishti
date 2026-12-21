@@ -1,0 +1,3 @@
+# personal photos / rendered posts stay out of git
+*.png
+*.jpg
