@@ -1,0 +1,104 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Din 20 carousel</title><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#ddd;font-family:'Inter',sans-serif;color:#1c1828}
+.slide{width:1080px;height:1350px;position:relative;overflow:hidden;background:#fff8ec;display:flex;flex-direction:column;padding:72px 80px 64px}
+.slide.cover{background:#1c1828;color:#fff}
+.slide.cta{background:#7a5ac8;color:#fff}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:28px;letter-spacing:.06em}
+.pill{background:#ffd640;color:#1c1828;padding:12px 26px;border-radius:99px}
+.cover .who,.cta .who{color:rgba(255,255,255,.75)}
+.who{color:#6b6478;font-weight:700;letter-spacing:.02em}
+.main{flex:1;display:flex;flex-direction:column;justify-content:center;gap:40px}
+.kicker{font-weight:900;font-size:34px;letter-spacing:.1em;color:#7a5ac8}
+.cover .kicker{color:#ffd640}
+h1{font-family:'Inter Display','Inter',sans-serif;font-weight:900;font-size:104px;line-height:1.02;letter-spacing:-.02em}
+h1 em{font-style:normal;color:#ffd640}
+h1 .red{color:#ff5a64}
+h2{font-family:'Inter Display','Inter',sans-serif;font-weight:900;font-size:76px;line-height:1.06;letter-spacing:-.015em}
+h2 em{font-style:normal;color:#7a5ac8}
+.cta h2 em{color:#ffd640}
+.sub{font-size:40px;line-height:1.35;font-weight:600;color:#5b5468}
+.cover .sub{color:rgba(255,255,255,.8)}
+.cta .sub{color:rgba(255,255,255,.88)}
+.art{font-size:190px;line-height:1;letter-spacing:10px}
+.step{display:inline-flex;align-items:center;gap:18px;font-weight:900;font-size:32px;letter-spacing:.08em;color:#7a5ac8}
+.step b{background:#7a5ac8;color:#fff;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:38px;letter-spacing:0}
+.bubble{position:relative;background:#fff;border:5px solid #1c1828;border-radius:44px;padding:40px 48px;font-size:54px;font-weight:800;line-height:1.25;box-shadow:12px 12px 0 #ffd640;align-self:flex-start;max-width:100%}
+.bubble:after{content:'';position:absolute;left:70px;bottom:-38px;width:46px;height:46px;background:#fff;border-right:5px solid #1c1828;border-bottom:5px solid #1c1828;transform:rotate(45deg) skew(10deg,10deg)}
+.bubble.kid{align-self:flex-end;background:#ffd640;box-shadow:12px 12px 0 #7a5ac8}
+.bubble.kid:after{left:auto;right:70px;background:#ffd640}
+.speaker{font-size:30px;font-weight:800;letter-spacing:.08em;color:#6b6478;margin-bottom:-24px}
+.speaker.r{text-align:right}
+.note{background:#efe9fb;border-radius:32px;padding:32px 40px;font-size:38px;line-height:1.4;font-weight:600}
+.note b{font-weight:900;color:#7a5ac8}
+.vs{display:grid;gap:26px}
+.vs>div{border-radius:32px;padding:34px 40px;font-size:42px;font-weight:800;line-height:1.3;display:flex;gap:28px;align-items:center}
+.vs .no{background:#fdecee}.vs .yes{background:#e3f5ea}
+.vs i{font-style:normal;flex:none;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:40px;font-weight:900}
+.no i{background:#e23640}.yes i{background:#3fae72}
+.vs small{display:block;font-size:32px;font-weight:600;color:#5b5468;margin-top:6px}
+.list{display:grid;gap:22px}
+.list>div{background:#fff;border:3px solid #ece5f7;border-radius:30px;padding:28px 36px;font-size:42px;font-weight:800;display:flex;gap:28px;align-items:center}
+.list span.e{font-size:64px;flex:none;min-width:80px;white-space:nowrap;text-align:center}
+.list small{display:block;font-size:32px;font-weight:600;color:#6b6478;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:22px}
+.chip{border-radius:99px;padding:24px 38px;font-size:46px;font-weight:900;display:flex;gap:18px;align-items:center;background:#fff;border:4px solid #1c1828}
+.dot{width:46px;height:46px;border-radius:50%;display:inline-block;border:3px solid rgba(0,0,0,.15)}
+.big{font-family:'Inter Display','Inter',sans-serif;font-weight:900;font-size:220px;line-height:1;color:#7a5ac8;letter-spacing:-.03em}
+.flow{display:flex;align-items:center;gap:20px;font-size:84px;flex-wrap:wrap}
+.flow .arrow{font-size:56px;color:#9a92a8;font-weight:900}
+.flow .lbl{font-size:40px;font-weight:900;background:#ffd640;border-radius:24px;padding:14px 24px}
+.ctas{display:grid;gap:22px}
+.ctas>div{background:rgba(255,255,255,.14);border:3px solid rgba(255,255,255,.35);border-radius:30px;padding:28px 36px;font-size:42px;font-weight:800;display:flex;gap:26px;align-items:center}
+.ctas>div.hot{background:#ffd640;color:#1c1828;border-color:#ffd640}
+.ctas span{font-size:56px}
+.bottom{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:30px;color:#9a92a8}
+.cover .bottom,.cta .bottom{color:rgba(255,255,255,.7)}
+.swipe{background:#1c1828;color:#fff;padding:16px 30px;border-radius:99px;font-size:30px}
+.cover .swipe{background:#ffd640;color:#1c1828}
+.blob{position:absolute;border-radius:50%;filter:blur(2px);opacity:.18}
+</style></head><body><section class="slide cover" id="s1"><div class="blob" style="width:700px;height:700px;background:#ffd640;right:-260px;top:-220px"></div><div class="blob" style="width:520px;height:520px;background:#7a5ac8;left:-200px;bottom:-180px;opacity:.35"></div>
+<div class="top"><span class="pill">DIN 20/100</span><span class="who">Drishti Narang · Speech Therapist</span></div>
+<div class="main"><div class="kicker">⚠️ COMMON GALTI</div>
+<h1>Bachcha maange…<br>aur aap <span class="red">turant</span><br>de dete ho?</h1>
+<div class="sub">Ye pyaar hai 💛 — par isse bachche se bolne ka mauka chhin jaata hai</div></div>
+<div class="bottom"><span>1/7</span><span class="swipe">swipe →</span></div></section>
+<section class="slide " id="s2">
+<div class="top"><span class="pill">DIN 20/100</span><span class="who">Drishti Narang · Speech Therapist</span></div>
+<div class="main"><div class="kicker">KYA HOTA HAI?</div>
+<h2>Bina bole sab mil jaata hai — toh <em>bolna kyun?</em></h2>
+<div class="flow"><span>👉</span><span class="arrow">→</span><span>🥛</span><span class="arrow">→</span><span class="lbl">bolne ki zaroorat hi nahi</span></div>
+<div class="note">Bachcha ishara karta hai, hum turant samajh jaate hain. Hum <b>bahut acche parents</b> hain — bas yahan ek chhota sa change chahiye 😊</div></div>
+<div class="bottom"><span>2/7</span><span class="swipe">swipe →</span></div></section>
+<section class="slide " id="s3">
+<div class="top"><span class="pill">DIN 20/100</span><span class="who">Drishti Narang · Speech Therapist</span></div>
+<div class="main"><div class="step"><b>1</b>BAS 3 SECOND RUKO</div>
+<div class="big">1… 2… 3… ⏳</div>
+<div class="note">Cheez apne chehre ke paas pakdo aur bachche ki aankhon mein dekho. <b>Ye chup rehna hi uska mauka hai.</b></div></div>
+<div class="bottom"><span>3/7</span><span class="swipe">swipe →</span></div></section>
+<section class="slide " id="s4">
+<div class="top"><span class="pill">DIN 20/100</span><span class="who">Drishti Narang · Speech Therapist</span></div>
+<div class="main"><div class="step"><b>2</b>WORD BOLO, PHIR DO</div>
+<div class="bubble">"Paani chahiye?<br>Haan, <u>paani</u>." 🥛</div>
+<div class="note">Har baar <b>same word</b> — paani, paani, paani. Bachcha roz sunega toh copy karega.</div></div>
+<div class="bottom"><span>4/7</span><span class="swipe">swipe →</span></div></section>
+<section class="slide " id="s5">
+<div class="top"><span class="pill">DIN 20/100</span><span class="who">Drishti Narang · Speech Therapist</span></div>
+<div class="main"><div class="step"><b>3</b>SIRF ISHARA KARE? TAB BHI THEEK HAI 👍</div>
+<div class="vs"><div class="yes"><i>✓</i><div>Ishara bhi communication hai<small>bachche ko daantna nahi, mana nahi karna</small></div></div>
+<div class="yes"><i>✓</i><div>Aap word bolo, aur de do<small>dheere dheere ishara → aadha word → poora word</small></div></div></div></div>
+<div class="bottom"><span>5/7</span><span class="swipe">swipe →</span></div></section>
+<section class="slide " id="s6">
+<div class="top"><span class="pill">DIN 20/100</span><span class="who">Drishti Narang · Speech Therapist</span></div>
+<div class="main"><div class="kicker">PEHLE vs AB</div>
+<div class="vs"><div class="no"><i>✕</i><div>Pehle<small style="font-size:64px">👉 → 🥛</small></div></div>
+<div class="yes"><i>✓</i><div>Ab<small style="font-size:64px">👉 → ⏳ → "Paani!" → 🥛</small></div></div></div>
+<h2>Sirf <em>3 second</em> ka farak 💛</h2></div>
+<div class="bottom"><span>6/7</span><span class="swipe">swipe →</span></div></section>
+<section class="slide cta" id="s7"><div class="blob" style="width:640px;height:640px;background:#ffd640;right:-240px;bottom:-240px;opacity:.22"></div>
+<div class="top"><span class="pill">DIN 20/100</span><span class="who">Drishti Narang · Speech Therapist</span></div>
+<div class="main"><h2>Aaj se <em>3 second</em><br>ka wait try karo ⏳</h2>
+<div class="ctas"><div class="hot"><span>📥</span>Comment CHECKLIST — 10 tips DM mein</div>
+<div><span>📤</span>Bhejo us parent ko jise iski zaroorat hai</div>
+<div><span>📌</span>Save karo · ➕ Follow for Din 21</div></div></div>
+<div class="bottom"><span>7/7</span><span></span></div></section></body></html>
