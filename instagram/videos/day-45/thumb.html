@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Lucky;src:url('/fonts/luckiest-guy/files/luckiest-guy-latin-400-normal.woff2')}
+@font-face{font-family:Poppins;font-weight:800;src:url('/fonts/poppins/files/poppins-latin-800-normal.woff2')}
+@font-face{font-family:Poppins;font-weight:700;src:url('/fonts/poppins/files/poppins-latin-700-normal.woff2')}
+body{margin:0;background:#000}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Day 45 reel cover (1080x1920). Everything important sits inside y 300-1600, so the 3:4 / 4:5 grid crop keeps it.
+const W = 1080, H = 1920, Y = '#FBD24A', INK = '#1E1B18', PINK = '#FF8FB1', ORANGE = '#FFA24C', LIME = '#B9E769';
+const ctx = document.getElementById('c').getContext('2d');
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+const img = s => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = s; });
+let META;
+async function emo(n, x, y, size, rot = 0) {
+  const im = await img(`assets/${n}.png`);
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 10;
+  ctx.drawImage(im, 0, 0, 256, 256, -size / 2, -size / 2, size, size); ctx.restore();
+}
+function outlined(s, x, y, fill, lw = 14) { ctx.lineJoin = 'round'; ctx.lineWidth = lw; ctx.strokeStyle = 'rgba(0,0,0,0.9)'; ctx.strokeText(s, x, y); ctx.fillStyle = fill; ctx.fillText(s, x, y); }
+function chip(s, cx, cy, bg, size = 44) {
+  ctx.font = `800 ${size}px Poppins`; const w = ctx.measureText(s).width + 56, h = size * 1.6;
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.4)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 6; ctx.fillStyle = bg; rr(cx - w / 2, cy - h / 2, w, h, h / 2); ctx.fill(); ctx.restore();
+  ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, cx, cy + 3);
+}
+window.build = async function () {
+  await Promise.all(['800 40px Poppins', '700 40px Poppins', '400 40px Lucky'].map(f => document.fonts.load(f)));
+  const f = await img('/frames/cover.jpg');
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  ctx.drawImage(f, -10, 230, 1100, 1956);
+  ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = 'rgba(255,190,120,0.35)'; ctx.fillRect(0, 0, W, H); ctx.restore();
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(0,0,0,0.7)'); g.addColorStop(0.24, 'rgba(0,0,0,0)'); g.addColorStop(0.55, 'rgba(0,0,0,0)'); g.addColorStop(0.72, 'rgba(0,0,0,0.6)'); g.addColorStop(1, 'rgba(0,0,0,0.9)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  // headline
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '400 74px Lucky'; outlined('PARENTS KI', W / 2, 345, '#fff', 12);
+  ctx.save(); ctx.translate(W / 2, 470); ctx.rotate(-0.03); let fs = 150; do { ctx.font = `400 ${fs}px Lucky`; fs -= 4; } while (ctx.measureText('SABSE BADI GALTI').width > 980);
+  ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 20; outlined('SABSE BADI GALTI', 0, 0, Y, 18); ctx.restore();
+
+  // DAY 47 sticker (right of her head, on the dark hair/background)
+  ctx.save(); ctx.translate(925, 720); ctx.rotate(0.12);
+  ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 20; ctx.fillStyle = Y; ctx.beginPath(); ctx.arc(0, 0, 108, 0, 7); ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.lineWidth = 6; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, 96, 0, 7); ctx.stroke();
+  ctx.fillStyle = INK; ctx.font = '800 36px Poppins'; ctx.fillText('DAY', 0, -36); ctx.font = '400 92px Lucky'; ctx.fillText('45', 0, 30);
+  ctx.restore();
+  await emo('anxious', 150, 740, 170, -0.12);
+
+  // wrong vs right
+  const ex = [['cross', 'rgba(224,70,58,0.30)', '"Ye kya hai? Ye kya hai?"'], ['check', 'rgba(76,208,122,0.28)', '"Cat! Dekho, cat so rahi hai."']];
+  for (let i = 0; i < 2; i++) {
+    const y = 1240 + i * 172, [e, tint, txt] = ex[i];
+    ctx.save(); ctx.fillStyle = tint; ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 3; rr(70, y - 80, 940, 160, 40); ctx.fill(); ctx.stroke(); ctx.restore();
+    await emo(e, 150, y, 110);
+    ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; let f2 = 50; do { ctx.font = `800 ${f2}px Poppins`; f2 -= 2; } while (ctx.measureText(txt).width > (i ? 660 : 760));
+    ctx.fillStyle = i ? '#fff' : 'rgba(255,255,255,0.9)'; ctx.fillText(txt, 225, y + 3);
+    if (!i) { const w = ctx.measureText(txt).width; ctx.strokeStyle = '#FF5A4E'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(220, y + 4); ctx.lineTo(230 + w, y - 2); ctx.stroke(); }
+  }
+  if (true) { const cimg = await img('assets/cat.png'); ctx.save(); ctx.translate(942, 1410); ctx.rotate(0.08); ctx.drawImage(cimg, 0, 0, 256, 256, -55, -55, 110, 110); ctx.restore(); }
+  // bottom line
+  ctx.font = '800 50px Poppins'; ctx.textAlign = 'center'; ctx.font = '800 52px Poppins'; outlined('Sawaal KAM, comments ZYADA!', W / 2, 1558, '#fff', 10);
+  ctx.font = '700 34px Poppins'; ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fillText('Drishti · Speech Therapist', W / 2, 1622);
+  return document.getElementById('c').toDataURL('image/png');
+};
+window.ready = true;
+</script></body></html>
