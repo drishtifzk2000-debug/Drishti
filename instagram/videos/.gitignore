@@ -1,3 +1,4 @@
 *.mp4
 day-*/assets/*.png
 */assets/*.png
+*-thumbnail.jpg
