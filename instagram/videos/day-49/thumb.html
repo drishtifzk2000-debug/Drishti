@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Lucky;src:url('/fonts/luckiest-guy/files/luckiest-guy-latin-400-normal.woff2')}
+@font-face{font-family:Poppins;font-weight:700;src:url('/fonts/poppins/files/poppins-latin-700-normal.woff2')}
+@font-face{font-family:Poppins;font-weight:800;src:url('/fonts/poppins/files/poppins-latin-800-normal.woff2')}
+body{margin:0;background:#000}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="story-kit.js"></script>
+<script>
+// Day 49 reel cover (1080x1920) in the storybook style. Everything important sits inside y 300-1600 (grid crop).
+const im = s => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = s; });
+function outlined(s, x, y, fill, lw, stroke = INK) { ctx.lineJoin = 'round'; ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.strokeText(s, x, y); ctx.fillStyle = fill; ctx.fillText(s, x, y); }
+function rays(x, y, r1, r2, n, col, w) { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round'; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + 0.2; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1); ctx.lineTo(x + Math.cos(a) * r2, y + Math.sin(a) * r2); ctx.stroke(); } ctx.restore(); }
+window.build = async function () {
+  await Promise.all(['800 40px Poppins', '700 40px Poppins', '400 40px Lucky'].map(f => document.fonts.load(f)));
+  await loadEmoji(); buildPaper();
+  ctx.drawImage(PAPER, 0, 0);
+  blob(300, 820, 300, 'rgba(203,219,196,0.6)', 3); blob(860, 700, 200, 'rgba(244,205,178,0.55)', 5); blob(780, 1180, 170, 'rgba(245,225,170,0.5)', 7);
+
+  // tag + headline
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '400 112px Lucky'; outlined('1, 2, 3\u2026', W / 2, 420, INK, 0);
+  ctx.save(); ctx.translate(W / 2, 565); ctx.rotate(-0.04);
+  rays(0, 0, 250, 330, 14, '#F2B53A', 12);
+  ctx.font = '400 210px Lucky'; ctx.shadowColor = 'rgba(0,0,0,0.25)'; ctx.shadowBlur = 20; ctx.shadowOffsetY = 10; outlined('JUMP!', 0, 0, RED, 26, '#fff'); ctx.shadowColor = 'transparent';
+  ctx.restore();
+  tag('DAY 49 \u2022 PLAYTIME GAME', GREEN, 1);
+
+  // her face in the presenter card (left)
+  const f = await im('/frames/cover.jpg'), cx = 60, cy = 720, cw = 430, ch = 600;
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.3)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 12; ctx.fillStyle = '#fff'; rr(cx - 12, cy - 12, cw + 24, ch + 24, 40); ctx.fill(); ctx.restore();
+  ctx.save(); rr(cx, cy, cw, ch, 30); ctx.clip(); const sw = 400, sh = sw * ch / cw; ctx.drawImage(f, 140, 250, sw, sh, cx, cy, cw, ch); ctx.restore();
+  ctx.font = '800 22px Poppins'; const lb = 'DRISHTI \u00b7 SPEECH THERAPIST', lw = ctx.measureText(lb).width + 36;
+  ctx.fillStyle = GREEN; rr(cx + cw / 2 - lw / 2, cy + ch - 30, lw, 50, 25); ctx.fill(); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(lb, cx + cw / 2, cy + ch - 4);
+
+  // drawn mom + child mid-jump (right)
+  ctx.save(); ctx.translate(770, 1335); ctx.scale(0.78, 0.78); ctx.translate(-540, -GY);
+  ctx.fillStyle = 'rgba(0,0,0,0.12)'; ctx.beginPath(); ctx.ellipse(540, GY + 12, 330, 22, 0, 0, 7); ctx.fill();
+  rays(690, GY - 470, 180, 240, 10, '#F2B53A', 10);
+  pair(0, 540, GY, { lift: 170 });
+  ctx.restore();
+  emo('star', 975, 770, 110, 0, { rot: 0.2 }); emo('sparkles', 560, 760, 90, 0);
+
+  // white info card: what the game teaches
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.15)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8; ctx.fillStyle = '#fff'; rr(60, 1385, 960, 175, 30); ctx.fill(); ctx.restore();
+  ctx.textAlign = 'left'; ctx.font = '800 26px Poppins'; ctx.fillStyle = GREEN; ctx.fillText('YE GAME SIKHATA HAI:', 110, 1430);
+  ctx.font = '800 48px Poppins'; let x = 110; [['WAIT karna', ORANGE], [' + ', INK], ['SAHI TIME pe bolna', RED]].forEach(([s, c]) => { ctx.fillStyle = c; ctx.fillText(s, x, 1500); x += ctx.measureText(s).width; });
+  emo('hourglass', 965, 1420, 70, 0, { rot: 0.15 });
+
+  ctx.textAlign = 'center'; ctx.font = '700 32px Poppins'; ctx.fillStyle = '#6B6255'; ctx.fillText('Drishti \u00b7 Speech Therapist \u00b7 100 Day Challenge', W / 2, 1620);
+  return document.getElementById('c').toDataURL('image/png');
+};
+window.ready = true;
+</script></body></html>
