@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Poppins;font-weight:600;src:url('/fonts/poppins/files/poppins-latin-600-normal.woff2')}
+@font-face{font-family:Poppins;font-weight:700;src:url('/fonts/poppins/files/poppins-latin-700-normal.woff2')}
+@font-face{font-family:Poppins;font-weight:800;src:url('/fonts/poppins/files/poppins-latin-800-normal.woff2')}
+body{margin:0;background:#000}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="story-kit.js"></script>
+<script>
+// Day 48 "Dinner Talk", re-shot take, edited in the Day 49 storybook style (the saved default reference).
+// Line timings are the Day 48 SRT re-timed to this 33 s take by its pauses.
+// ---------- extra drawing helpers for this day ----------
+function table(t) {   // dinner table in front of the characters
+  ctx.fillStyle = '#C98F5A'; rr(170, GY - 165, 740, 30, 10); ctx.fill();
+  ctx.fillStyle = '#F3E3C8'; rr(190, GY - 140, 700, 80, 8); ctx.fill();
+  ctx.fillStyle = 'rgba(201,71,61,0.18)'; for (let x = 205; x < 880; x += 46) ctx.fillRect(x, GY - 140, 20, 80);
+  ctx.fillStyle = '#A8733F'; ctx.fillRect(220, GY - 60, 26, 60); ctx.fillRect(834, GY - 60, 26, 60);
+  emo('curry', 470, GY - 195, 100, t); emo('roti', 860, GY - 192, 90, t);
+}
+// speech bubble; tail points down-left (dir -1) or down-right (dir 1)
+function say(x, y, txt, k, dir = -1, col = RED, size = 46) {
+  if (k <= 0.01) return; ctx.save(); ctx.translate(x, y); ctx.scale(back(k), back(k)); ctx.font = `800 ${size}px Poppins`;
+  const w = Math.max(160, ctx.measureText(txt).width + 60), h = size * 2.1;
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 4; rr(-w / 2, -h / 2, w, h, 28); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(dir * 20, h / 2 - 2); ctx.lineTo(dir * 70, h / 2 + 50); ctx.lineTo(dir * 60, h / 2 - 2); ctx.fill(); ctx.stroke();
+  ctx.fillRect(dir > 0 ? 18 : -62, h / 2 - 8, 46, 10);
+  ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, 0, 2); ctx.restore();
+}
+// memory cloud with emoji inside
+function memCloud(x, y, k, items, t) {
+  if (k <= 0.01) return; thought(x, y, '', k);
+  ctx.save(); ctx.translate(x, y); ctx.scale(back(k), back(k)); items.forEach(([n, dx, dy, s]) => emo(n, dx, dy, s, t)); ctx.restore();
+}
+function row(t, t0, icon, txt, y, col = INK) { const k = popIn(t, t0); if (k <= 0.01) return; ctx.save(); ctx.globalAlpha *= clamp(k * 1.5); emo(icon, 200, y, 52, t, { scale: k }); ctx.font = '800 32px Poppins'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = col; ctx.fillText(txt, 245, y + 2); ctx.restore(); }
+
+// ---------- the storyboard: 8 cards laid out 4 x 2, serpentine ----------
+const GRID = [[0, 0], [1, 0], [2, 0], [3, 0], [3, 1], [2, 1], [1, 1], [0, 1]];
+const SC = [
+  { t0: 0, t1: 5.2, rep: 4.8, draw: t => {
+      room(1); tag('DAY 48 \u2022 DINNER TALK', GREEN, popIn(t, 0.1)); heading(['DINNER PE POOCHO:', '"AAJ KYA KIYA?"'], popIn(t, 0.25));
+      pair(t, 540, GY, { momMouth: t > 2.6 ? 'open' : 'smile' }); table(t);
+      emo('moon', 860, 560, 110, t, { scale: popIn(t, 0.8) }); emo('sparkles', 230, 600, 80, t, { scale: popIn(t, 1.2) });
+      infoCard(1230, 120, popIn(t, 2.6), () => { label('DINNER TIME PE', GREEN, 180, 1262); ctx.font = '800 34px Poppins'; ctx.fillStyle = INK; ctx.fillText('Din ki ek ACTIVITY yaad dilao', 180, 1308); });
+      const [c, k] = capAt(t, [[0.15, 2.5, 'Aaj Day 48 pe, DINNER time pe'], [2.5, 9, 'bachche ko din ki ek ACTIVITY yaad dilao']]); caption(c, k); footer(); } },
+  { t0: 5.2, t1: 8.5, rep: 8.2, draw: t => {
+      room(2); tag('STEP 1 \u2022 YAAD DILAO', ORANGE); heading(['"HUM BAHAR GAYE THE\u2026"']);
+      pair(t, 540, GY, { momMouth: 'open', momFree: t > 7.4 ? [180, GY - 560] : null }); table(t);
+      memCloud(720, 610, popIn(t, 5.4), [['tree', -70, -10, 110], ['slide', 60, -5, 100]], t);
+      infoCard(1205, 175, popIn(t, 5.3), () => {
+        ctx.font = '800 32px Poppins'; ctx.textAlign = 'left'; ctx.fillStyle = INK; ctx.fillText('"Hum BAHAR gaye the."', 180, 1250);
+        if (t > 6.6) ctx.fillText('"Humne JHOOLA jhoola."', 180, 1300);
+        if (t > 7.3) { ctx.fillStyle = RED; ctx.fillText('"Aur kya kiya?"', 180, 1350); } });
+      const [c, k] = capAt(t, [[5.25, 6.6, 'Jaise \u2014 "Hum BAHAR gaye the."'], [6.6, 9, '"Humne JHOOLA jhoola. Aur kya kiya?"']]); caption(c, k); footer(); } },
+  { t0: 8.5, t1: 12.85, rep: 12.3, draw: t => {
+      room(3); tag('STEP 2 \u2022 SOCHNE DO', GREEN); heading(['RUKO\u2026 BACHCHE KO', 'SOCHNE DO']);
+      pair(t, 520, GY, { momFree: [215, GY - 600], kidMouth: 'o' }); table(t);
+      emo('thinking', 690, 600, 130, t, { scale: popIn(t, 9.0) }); thought(840, 520, '?', popIn(t, 9.6));
+      emo('hourglass', 930, 930, 110, t, { scale: popIn(t, 8.7), rot: 0.2 * Math.sin(t * 2) });
+      infoCard(1230, 150, popIn(t, 8.6), () => { meter('BACHCHE KA TURN (SOCH RAHA HAI\u2026)', clamp((t - 8.8) / 3.6), 1262, GREEN, 'Aap chup \u2014 bachcha yaad karega, phir bolega'); });
+      const [c, k] = capAt(t, [[8.55, 10.5, 'Bachche ko SOCHNE do,'], [10.5, 14, 'aur BOLNE ka mauka do']], KG); caption(c, k, KG); footer(); } },
+  { t0: 12.85, t1: 16.15, rep: 15.6, draw: t => {
+      room(4); tag('STEP 3 \u2022 SENTENCE POORA KARO', ORANGE); heading(['"BALL!" \u2026 "CAR!"', 'KUCH BHI BOLE']);
+      pair(t, 540, GY, { kidMouth: 'open', kidFree: [880, GY - 520] }); table(t);
+      say(820, 470, 'Ball!', popIn(t, 13.1), -1); emo('soccer', 940, 640, 100, t, { scale: popIn(t, 13.2) });
+      say(215, 560, 'Car!', popIn(t, 13.8), 1, ORANGE); emo('car', 200, 720, 100, t, { scale: popIn(t, 13.9) });
+      infoCard(1215, 170, popIn(t, 13.0), () => {
+        label('BACHCHA BOLA:', ORANGE, 180, 1250); ctx.font = '800 34px Poppins'; ctx.fillStyle = INK; ctx.textAlign = 'left'; ctx.fillText('"Ball"  /  "Car"', 180, 1295);
+        if (t > 14.3) { label('AAP:', GREEN, 180, 1345); ctx.font = '800 32px Poppins'; ctx.fillStyle = GREEN; ctx.fillText('poora SENTENCE bolo!', 250, 1347); } });
+      const [c, k] = capAt(t, [[12.9, 14.2, 'Woh "BALL" ya "CAR" kuch bhi bole \u2014'], [14.2, 17, 'aap SENTENCE poora karo']]); caption(c, k); footer(); } },
+  { t0: 16.15, t1: 20.35, rep: 19.8, draw: t => {
+      room(5); tag('AISE POORA KARO', ORANGE); heading(['"HAAN, HUMNE CAR SE', 'BHI KHELA!"']);
+      pair(t, 540, GY, { momMouth: 'open', lift: hop(t, 17.1, 120) + hop(t, 19.0, 120) }); 
+      emo('car', 800, 600, 120, t, { scale: popIn(t, 16.4) }); emo('soccer', 280, 620, 110, t, { scale: popIn(t, 18.1) });
+      burst(690, 760, t, 17.15); burst(690, 760, t, 19.05);
+      infoCard(1215, 170, popIn(t, 16.2), () => { row(t, 16.3, 'check', '"Haan, humne CAR se bhi khela!"', 1262); row(t, 18.0, 'check', '"Tumne BALL se bhi khela!"', 1330); });
+      const [c, k] = capAt(t, [[16.2, 18.0, '"Haan, humne CAR se bhi khela!"'], [18.0, 22, '"Tumne BALL se bhi khela!"']]); caption(c, k); footer(); } },
+  { t0: 20.35, t1: 24.3, rep: 23.8, draw: t => {
+      room(6); tag('YE BHI PRACTICE HAI', RED); heading(['YAAD KARNA =', 'PRACTICE!']);
+      person(KID, 540, GY, { mouth: 'open', armR: t > 22.7 ? [700, GY - 420] : null, lift: hop(t, 22.8, 110) });
+      emo('brain', 540, 560, 130, t, { scale: popIn(t, 20.6) }); emo('sparkles', 680, 500, 80, t, { scale: popIn(t, 21.0) });
+      emo('star', 300, 720, 110, t, { scale: popIn(t, 22.8) }); emo('glowstar', 820, 760, 100, t, { scale: popIn(t, 23.0) });
+      infoCard(1205, 200, popIn(t, 20.5), () => { meter('YAAD KARNA (MEMORY)', clamp((t - 20.7) / 2.0) * 0.9, 1240, GREEN); meter('BOLNA (WORDS)', clamp((t - 22.8) / 1.4) * 0.9, 1320, ORANGE); });
+      const [c, k] = capAt(t, [[20.4, 22.7, 'Beeti baatein YAAD karwana bhi practice hai'], [22.7, 25, 'aur bahut ZAROORI practice hai!']]); caption(c, k); footer(); } },
+  { t0: 24.3, t1: 30.4, rep: 29.8, draw: t => {
+      room(7); tag('ASAR KYA HOTA HAI', RED); heading(['BACHCHA AAPKO', 'SAB BATAYEGA']);
+      pair(t, 540, GY, { kidMouth: 'open', kidFree: t > 28.7 ? [880, GY - 520] : null });
+      const it = t < 26.2 ? 'unamused' : t < 27.3 ? 'school' : 'party';
+      say(810, 470, '    ', popIn(t, 24.5), -1, RED, 56); emo(it, 810, 470, 110, t, { scale: popIn(t, t < 26.2 ? 24.5 : t < 27.3 ? 26.2 : 27.3) });
+      emo('heart', 300, 640, 100, t, { scale: popIn(t, 28.8) });
+      infoCard(1180, 230, popIn(t, 24.4), () => { row(t, 24.5, 'unamused', 'Kuch PASAND nahi aaya', 1222); row(t, 26.2, 'school', 'SCHOOL mein kya hua', 1290); row(t, 27.3, 'party', 'FUNCTION ki baatein', 1358); });
+      const [c, k] = capAt(t, [[24.35, 26.15, 'Kyunki agar bachche ko kuch PASAND nahi aaya,'], [26.15, 28.65, 'ya SCHOOL ya FUNCTION ki baat batani hai,'], [28.65, 31, 'inhi BAATON se seekh ke woh aapko SAB batayega']]); caption(c, k); footer(); } },
+  { t0: 30.4, t1: 33.2, rep: 33.0, draw: t => {
+      room(8); tag('AAJ KA TASK', GREEN); heading(['AAJ DINNER PE', 'TRY KARO!']);
+      pair(t, 540, GY, { kidMouth: 'open', momMouth: 'smile' }); table(t);
+      emo('speech', 820, 600, 120, t, { scale: popIn(t, 31.9) }); emo('moon', 250, 600, 100, t, { scale: popIn(t, 30.6) });
+      infoCard(1230, 140, popIn(t, 30.5), () => { label('COMMENT KARO:', GREEN, 180, 1262); ctx.font = '800 36px Poppins'; ctx.fillStyle = INK; ctx.fillText('Bachche ne kya bola?', 180, 1312); emo('speak', 860, 1295, 70, t); });
+      const [c, k] = capAt(t, [[30.5, 31.8, 'Aaj DINNER time pe try karo,'], [31.8, 34, 'COMMENT mein batao bachche ne kya bola!']], KG); caption(c, k, KG); footer(); } },
+];
+const END = SC[SC.length - 1].t1; // storyboard zoom-out starts here
+function cellPos(i) { const [c, r] = GRID[i]; return [c * (W + GAP), r * (H + GAP)]; }
+function drawCard(i, t) {
+  const [x, y] = cellPos(i), s = SC[i];
+  ctx.save(); ctx.translate(x, y);
+  ctx.shadowColor = 'rgba(0,0,0,0.25)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 12; ctx.fillStyle = CREAM; rr(0, 0, W, H, 44); ctx.fill(); ctx.shadowColor = 'transparent';
+  rr(0, 0, W, H, 44); ctx.clip(); ctx.drawImage(PAPER, 0, 0);
+  BASE = ctx.getTransform();
+  ctx.save(); ctx.translate(660, GY); ctx.scale(0.8, 0.8); ctx.translate(-540, -GY);
+  s.draw(clamp(t, s.t0, s.t1 - 0.001)); ctx.restore(); BASE = null;
+  presenter(); ctx.restore();
+}
+// the presenter: her own video in a portrait card on the left of every story card
+let FRAME = null;
+function presenter() {
+  if (!FRAME) return; const x = 50, y = 545, w = 290, h = 410;
+  ctx.save(); ctx.shadowColor = 'rgba(80,60,40,0.28)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8; ctx.fillStyle = '#fff'; rr(x - 8, y - 8, w + 16, h + 16, 30); ctx.fill(); ctx.shadowColor = 'transparent';
+  rr(x, y, w, h, 24); ctx.clip();
+  const iw = FRAME.naturalWidth, sw = iw * 0.74, sh = sw * h / w; ctx.drawImage(FRAME, iw * 0.13, iw * 0.06, sw, sh, x, y, w, h);
+  ctx.restore();
+  ctx.save(); ctx.fillStyle = GREEN; rr(x + 22, y + h - 18, w - 44, 40, 20); ctx.fill(); ctx.fillStyle = '#fff'; let f = 20; do { ctx.font = `800 ${f}px Poppins`; f--; } while (ctx.measureText('DRISHTI \u00b7 SPEECH THERAPIST').width > w - 70); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('DRISHTI \u00b7 SPEECH THERAPIST', x + w / 2, y + h + 2); ctx.restore();
+}
+function load(i) { return new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = `/frames/f${String(i).padStart(5, '0')}.jpg`; }); }
+function arrows(t) {
+  ctx.save(); ctx.strokeStyle = '#D04A3F'; ctx.fillStyle = '#D04A3F'; ctx.lineWidth = 10; ctx.setLineDash([26, 20]); ctx.lineCap = 'round';
+  for (let i = 0; i < SC.length - 1; i++) {
+    const [x1, y1] = cellPos(i), [x2, y2] = cellPos(i + 1); let a, b;
+    if (y1 === y2) { const dir = x2 > x1 ? 1 : -1; a = [dir > 0 ? x1 + W + 30 : x1 - 30, y1 + H / 2]; b = [dir > 0 ? x2 - 40 : x2 + W + 40, y2 + H / 2]; }
+    else { a = [x1 + W / 2, y1 + H + 30]; b = [x2 + W / 2, y2 - 40]; }
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    const an = Math.atan2(b[1] - a[1], b[0] - a[0]); ctx.save(); ctx.setLineDash([]); ctx.translate(b[0], b[1]); ctx.rotate(an); ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-30, -26); ctx.lineTo(-30, 26); ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+  ctx.restore();
+}
+function camera(t) {
+  const centre = i => { const [x, y] = cellPos(i); return [x + W / 2, y + H / 2]; };
+  let cx, cy, z = 1;
+  let i = SC.findIndex(s => t < s.t1); if (i < 0) i = SC.length - 1;
+  [cx, cy] = centre(i); z = 1 + 0.025 * clamp((t - SC[i].t0) / (SC[i].t1 - SC[i].t0));
+  if (i > 0 && t < SC[i].t0 + 0.4) { const k = ease((t - (SC[i].t0 - 0.25)) / 0.65), [px, py] = centre(i - 1); cx = px + (cx - px) * k; cy = py + (cy - py) * k; z = 1 - 0.32 * Math.sin(Math.PI * k); }
+  if (i < SC.length - 1 && t > SC[i].t1 - 0.25) { const k = ease((t - (SC[i].t1 - 0.25)) / 0.65), [nx, ny] = centre(i + 1); cx = cx + (nx - cx) * k; cy = cy + (ny - cy) * k; z = 1 - 0.32 * Math.sin(Math.PI * k); }
+  if (t >= END - 0.1) {
+    const k = ease((t - (END - 0.1)) / 1.4), wx = (4 * W + 3 * GAP) / 2, wy = (2 * H + GAP) / 2, zEnd = 0.185, [lx, ly] = centre(SC.length - 1);
+    cx = lx + (wx - lx) * k; cy = ly + (wy - ly) * k + 60 * k; z = Math.exp(Math.log(1.025) + (Math.log(zEnd) - Math.log(1.025)) * k);
+  }
+  return [cx, cy, z];
+}
+function endTitle(t) {
+  const k = popIn(t, END + 1.0); if (k <= 0.01) return;
+  ctx.save(); ctx.translate(W / 2, 330); ctx.scale(k, k); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = GREEN; rr(-200, -110, 400, 52, 10); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = '800 26px Poppins'; ctx.fillText('DAY 48 \u2022 DINNER TALK', 0, -83);
+  ctx.fillStyle = '#fff'; let f = 58; do { ctx.font = `800 ${f}px Poppins`; f -= 2; } while (ctx.measureText('Yaad dilao \u2192 Ruko \u2192 Poora karo').width > 980); ctx.fillText('Yaad dilao \u2192 Ruko \u2192 Poora karo', 0, 0); ctx.restore();
+  const k2 = popIn(t, END + 1.5); if (k2 <= 0.01) return;
+  ctx.save(); ctx.translate(W / 2, 1520); ctx.scale(k2, k2); ctx.fillStyle = '#FFFDF9'; rr(-400, -70, 800, 140, 26); ctx.fill();
+  ctx.fillStyle = INK; ctx.font = '800 40px Poppins'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('Save karo \u2022 Share karo', 0, -20);
+  ctx.fillStyle = GREEN; ctx.font = '700 30px Poppins'; ctx.fillText('Follow: Drishti \u00b7 Speech Therapist', 0, 32); ctx.restore();
+}
+window.drawFrame = async function (i) {
+  const t = i / FPS; FRAME = await load(i + 1);
+  ctx.fillStyle = '#D8D3C8'; ctx.fillRect(0, 0, W, H);
+  const [cx, cy, z] = camera(t);
+  ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-cx, -cy);
+  const vx0 = cx - W / 2 / z, vx1 = cx + W / 2 / z, vy0 = cy - H / 2 / z, vy1 = cy + H / 2 / z;
+  arrows(t);
+  SC.forEach((s, k) => { const [x, y] = cellPos(k); if (x + W < vx0 || x > vx1 || y + H < vy0 || y > vy1) return; drawCard(k, t >= END ? s.rep : t); });
+  ctx.restore();
+  if (t >= END + 0.6) { ctx.fillStyle = `rgba(20,18,16,${0.55 * clamp((t - END - 0.6) / 0.6)})`; ctx.fillRect(0, 0, W, 470); ctx.fillRect(0, 1400, W, 520); }
+  endTitle(t);
+  return document.getElementById('c').toDataURL('image/jpeg', 0.92);
+};
+Promise.all(['600', '700', '800'].map(w => document.fonts.load(`${w} 40px Poppins`))).then(loadEmoji).then(() => { buildPaper(); window.ready = true; });
+</script></body></html>
