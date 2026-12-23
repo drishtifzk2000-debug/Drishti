@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Poppins;font-weight:600;src:url('/fonts/poppins/files/poppins-latin-600-normal.woff2')}
+@font-face{font-family:Poppins;font-weight:700;src:url('/fonts/poppins/files/poppins-latin-700-normal.woff2')}
+@font-face{font-family:Poppins;font-weight:800;src:url('/fonts/poppins/files/poppins-latin-800-normal.woff2')}
+body{margin:0;background:#000}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="story-kit.js"></script>
+<script>
+// Day 49, v2 (asked for): her own video full-screen, with the storybook graphics from v1 layered on top:
+// a cream story panel under her face (tag, drawn mom & child, heading, counter dots / meters), sliding
+// card-to-card with a red dashed arrow, black caption boxes, zoom pulses on every "JUMP!", and a follow ending.
+const PX = 50, PY = 925, PW = 980, PH = 485;      // story panel (below her chin, above the captions)
+const CUTS = [0, 3.0, 5.9, 7.7, 9.75, 13.25, 16.85, 24.0, 27.6];
+const JUMPS = [5.05, 8.8, 15.2];
+
+function ptag(s, col) { ctx.font = '800 22px Poppins'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; const w = ctx.measureText(s).width + 32; ctx.fillStyle = col; rr(24, 22, w, 40, 9); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(s, 40, 43); }
+function phead(lines) { ctx.fillStyle = INK; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; lines.forEach((s, i) => { let f = 38; do { ctx.font = `800 ${f}px Poppins`; f -= 2; } while (ctx.measureText(s).width > 500); ctx.fillText(s, 450, 105 + i * 48); }); }
+function meter2(lbl, frac, y, col) {
+  ctx.font = '800 24px Poppins'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = INK; ctx.fillText(lbl, 450, y);
+  ctx.textAlign = 'right'; ctx.fillStyle = col; ctx.font = '800 22px Poppins'; ctx.fillText(Math.round(frac * 100) + '%', 950, y);
+  ctx.fillStyle = '#ECE6DA'; rr(450, y + 20, 500, 18, 9); ctx.fill(); if (frac > 0.01) { ctx.fillStyle = col; rr(450, y + 20, 500 * frac, 18, 9); ctx.fill(); }
+}
+function pill2(s, on, k, x, y, col = RED) { ctx.save(); ctx.translate(x, y); const sc = on ? back(clamp(k)) : 1; ctx.scale(sc, sc); ctx.fillStyle = on ? col : '#EFE9DD'; rr(-95, -32, 190, 64, 32); ctx.fill(); ctx.fillStyle = on ? '#fff' : '#B8AFA0'; ctx.font = '800 32px Poppins'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, 0, 2); ctx.restore(); }
+function textLine(s, x, y, size = 30, col = INK) { ctx.font = `800 ${size}px Poppins`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = col; ctx.fillText(s, x, y); }
+// illustration in the left part of the panel: scene coords (cx 540, ground GY) -> panel (225, 470) at 42%
+function ill(fn) { ctx.save(); ctx.translate(225, 470); ctx.scale(0.42, 0.42); ctx.translate(-540, -GY); fn(); ctx.restore(); }
+
+const SCN = [
+  { tag: ['DAY 49 \u2022 PLAYTIME GAME', GREEN], head: ['AAJ KA GAME:', '"1, 2, 3\u2026 JUMP!"'],
+    ill: t => { pair(t, 540, GY, { lift: 18 * Math.abs(Math.sin(t * 4)) }); emo('dice', 170, 700, 150, t); emo('teddy', 930, 760, 150, t); },
+    info: t => { textLine('Haath pakdo \u2192 gino \u2192', 450, 230, 28, '#6B6255'); textLine('ruko \u2192 JUMP!', 450, 272, 28, '#6B6255'); emo('kangaroo', 880, 380, 120, t, { scale: popIn(t, 0.8) }); },
+    caps: [[0.15, 1.4, 'Aaj Day 49 pe'], [1.4, 3.0, 'bachche ke saath GAME khelo!']] },
+  { tag: ['STEP 1 \u2022 GINO AUR JUMP', ORANGE], head: ['HAATH PAKDO,', 'GINO\u2026'],
+    ill: t => { pair(t, 540, GY, { lift: hop(t, 5.05, 190), kidMouth: 'o' }); burst(690, 760, t, 5.1); },
+    info: t => { dots(3, (t >= 3.07) + (t >= 3.72) + (t >= 4.31), 480, 300, 30, null, ORANGE); pill2('JUMP!', t >= 5.05, popIn(t, 5.05), 840, 300); },
+    caps: [[3.0, 5.05, 'One\u2026 two\u2026 three\u2026', KR], [5.05, 5.9, '\u2026 JUMP!', KR]] },
+  { tag: ['STEP 1 \u2022 GINO AUR JUMP', ORANGE], head: ['HAATH PAKAD KE', 'JUMP KARAO'],
+    ill: t => { pair(t, 540, GY, { lift: hop(t, 6.35, 170, 0.5) + hop(t, 6.95, 170, 0.5) }); },
+    info: t => { textLine('AISE BOLIYE:', 450, 250, 20, ORANGE); textLine('"One, two, three\u2026', 450, 295, 32); textLine('JUMP!"', 450, 340, 32, RED); },
+    caps: [[5.9, 7.7, 'Bachche ka HAATH pakdo aur JUMP karao!']] },
+  { tag: ['PHIR SE \u2022 1, 2, 3', ORANGE], head: ['ONE, TWO,', 'THREE\u2026'],
+    ill: t => { pair(t, 540, GY, { lift: hop(t, 8.8, 200), kidMouth: 'o' }); burst(690, 740, t, 8.85); },
+    info: t => { dots(3, (t >= 7.85) + (t >= 8.1) + (t >= 8.35), 480, 300, 30, null, ORANGE); pill2('JUMP!', t >= 8.8, popIn(t, 8.8), 840, 300); },
+    caps: [[7.7, 8.8, 'One, two, three\u2026', KR], [8.8, 9.75, 'JUMP!', KR]] },
+  { tag: ['STEP 2 \u2022 PAUSE KARO', GREEN], head: ['RUKO\u2026 BACHCHE KO', 'BOLNE KA MAUKA DO'],
+    ill: t => { pair(t, 520, GY, { momFree: t > 10.0 ? [215, GY - 600] : null, kidMouth: 'o' }); thought(800, 650, 'JUMP?', popIn(t, 11.6)); },
+    info: t => { meter2('BACHCHE KA TURN (WAIT\u2026)', clamp((t - 10.2) / 2.8), 250, GREEN); textLine('Aap chup \u2014 bachcha sochega', 450, 340, 22, '#8A8274'); emo('hourglass', 905, 395, 80, t, { rot: 0.2 * Math.sin(t * 2) }); },
+    caps: [[9.85, 11.5, 'Phir RUKO\u2026', KG], [11.5, 13.25, "bachche ko 'JUMP' bolne ka MAUKA do", KG]] },
+  { tag: ['STEP 3 \u2022 TURANT JUMP', ORANGE], head: ['BOLE YA NA BOLE \u2014', 'TURANT JUMP!'],
+    ill: t => { pair(t, 540, GY, { lift: hop(t, 15.2, 220, 0.6) + hop(t, 16.0, 180, 0.55) }); burst(690, 720, t, 15.25); emo('star', 880, 600, 120, t, { scale: popIn(t, 15.3) }); },
+    info: t => { emo('check', 470, 255, 44, t, { scale: popIn(t, 13.6) }); textLine('Bola "Jump"? \u2192 JUMP!', 505, 255, 28); emo('check', 470, 320, 44, t, { scale: popIn(t, 14.3) }); textLine('Nahi bola? \u2192 phir bhi JUMP!', 505, 320, 28); },
+    caps: [[13.35, 15.05, 'Woh BOLE ya na bole,'], [15.05, 16.85, 'TURANT jump karao!']] },
+  { tag: ['ASAR KYA HOTA HAI', RED], head: ['BACHCHA', 'SEEKHTA HAI'],
+    ill: t => { person(KID, 540, GY, { mouth: t > 19.6 ? 'open' : 'smile', armR: t > 19.6 ? [700, GY - 400] : null, lift: t > 21.5 ? hop(t, 21.6, 120) : 0 }); emo('alarm', 270, 780, 170, t, { scale: popIn(t, 17.0) }); emo('brain', 540, 560, 140, t, { scale: popIn(t, 18.0) });
+      if (t > 19.6) { ctx.save(); const k = back((t - 19.6) / 0.3); ctx.translate(820, 720); ctx.scale(k * 1.3, k * 1.3); ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 4; rr(-120, -60, 240, 110, 30); ctx.fill(); ctx.stroke(); ctx.fillStyle = RED; ctx.font = '800 50px Poppins'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('Jump!', 0, -4); ctx.restore(); } },
+    info: t => { meter2('WAIT KARNA', clamp((t - 17.2) / 2.0) * 0.9, 240, GREEN); meter2('SAHI TIME PE BOLNA', clamp((t - 19.7) / 2.5) * 0.9, 320, ORANGE); },
+    caps: [[16.9, 19.5, 'Isse bachcha WAIT karna seekhta hai'], [19.5, 24.0, 'aur SAHI TIME pe bolna \u2014 kab bolna hai!']] },
+  { tag: ['AAJ KA TASK', GREEN], head: ['PLAYTIME MEIN', '5 BAAR TRY KARO'],
+    ill: t => { let lift = 0; [24.6, 25.15, 25.7, 26.25, 26.8].forEach(b => lift += hop(t, b, 140, 0.45)); pair(t, 540, GY, { lift }); },
+    info: t => { dots(5, [24.6, 25.15, 25.7, 26.25, 26.8].filter(b => t >= b).length, 480, 300, 28, null, GREEN); emo('party', 905, 395, 80, t, { scale: popIn(t, 26.9) }); },
+    caps: [[24.05, 27.6, 'Aaj playtime mein 5 BAAR try karo!', KG]] },
+];
+function sceneAt(t) { let i = 0; while (i < SCN.length - 1 && t >= CUTS[i + 1]) i++; return i; }
+function drawPanelContent(i, t) {
+  const s = SCN[i], tt = clamp(t, CUTS[i], CUTS[i + 1] - 0.001);
+  ctx.drawImage(PAPER, 0, 400, W, 600, 0, 0, PW, PH);
+  ctx.save(); ctx.globalAlpha = 0.9; blob(225, 300, 190, 'rgba(203,219,196,0.6)', i + 1); ctx.restore();
+  ill(() => s.ill(tt)); ptag(s.tag[0], s.tag[1]); phead(s.head); s.info(tt);
+}
+function panel(t) {
+  if (t >= CUTS[CUTS.length - 1]) return;
+  const k0 = soft(t / 0.45); if (k0 <= 0.01) return;
+  ctx.save(); ctx.translate(PX, PY + 40 * (1 - k0)); ctx.globalAlpha = k0;
+  ctx.shadowColor = 'rgba(0,0,0,0.4)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10; ctx.fillStyle = CREAM; rr(0, 0, PW, PH, 34); ctx.fill(); ctx.shadowColor = 'transparent';
+  rr(0, 0, PW, PH, 34); ctx.clip();
+  const i = sceneAt(t), tr = t - CUTS[i];
+  if (i > 0 && tr < 0.45) {         // slide from the previous card, with the dashed arrow in between
+    const k = ease(tr / 0.45), off = PW + 120;
+    ctx.save(); ctx.translate(-off * k, 0); drawPanelContent(i - 1, t); ctx.restore();
+    ctx.save(); ctx.translate(off * (1 - k), 0); drawPanelContent(i, t); ctx.restore();
+    ctx.save(); ctx.translate(PW - off * k + 10, PH / 2); ctx.strokeStyle = '#D04A3F'; ctx.fillStyle = '#D04A3F'; ctx.lineWidth = 8; ctx.setLineDash([20, 14]); ctx.beginPath(); ctx.moveTo(-50, 0); ctx.lineTo(70, 0); ctx.stroke(); ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(100, 0); ctx.lineTo(70, -20); ctx.lineTo(70, 20); ctx.closePath(); ctx.fill(); ctx.restore();
+  } else drawPanelContent(i, t);
+  ctx.restore();
+  ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.globalAlpha = k0; rr(PX, PY + 40 * (1 - k0), PW, PH, 34); ctx.stroke(); ctx.restore();
+}
+function captions(t) { const i = sceneAt(t); if (t >= CUTS[CUTS.length - 1]) return; const c = SCN[i].caps.find(c => t >= c[0] && t < c[1]); if (c) caption(c[2], clamp((t - c[0]) / 0.25), c[3] || KY); }
+// header pill: bigger for the hook, then settles
+function header(t) {
+  const big = 1 + 0.25 * (1 - ease((t - 2.4) / 0.6));
+  ctx.save(); ctx.translate(W / 2, 300); ctx.scale(big, big);
+  ctx.font = '800 44px Poppins'; ctx.textBaseline = 'middle'; const a = 'Day 49: ', b = '1-2-3 JUMP Game', wa = ctx.measureText(a).width, wb = ctx.measureText(b).width, w = wa + wb;
+  ctx.fillStyle = 'rgba(30,27,24,0.85)'; rr(-w / 2 - 30, -40, w + 60, 80, 40); ctx.fill();
+  ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.fillText(a, -w / 2, 3); ctx.fillStyle = KY; ctx.fillText(b, -w / 2 + wa, 3); ctx.restore();
+}
+// big pop words next to her face on every "JUMP!"
+function jumpWords(t) {
+  JUMPS.forEach((tj, k) => { const a = t - tj; if (a < 0 || a > 0.9) return; const al = clamp((0.9 - a) / 0.25);
+    ctx.save(); ctx.globalAlpha = al; bigWord('JUMP!', 830, 640 - 30 * a, popIn(t, tj), RED, 110); ctx.restore(); burst(830, 640, t, tj); emo('boom', 960, 540, 110, t, { scale: popIn(t, tj), alpha: al }); });
+}
+// the follow ending
+function followEnd(t, img) {
+  const t0 = CUTS[CUTS.length - 1], k = popIn(t, t0), PY = 1030, PH = 380; if (k <= 0.01) return;
+  ctx.save(); ctx.translate(W / 2, 1150); ctx.scale(k, k); ctx.translate(-W / 2, -1150);
+  ctx.shadowColor = 'rgba(0,0,0,0.4)'; ctx.shadowBlur = 30; ctx.fillStyle = CREAM; rr(PX, PY, PW, PH, 34); ctx.fill(); ctx.shadowColor = 'transparent';
+  // avatar
+  ctx.save(); ctx.beginPath(); ctx.arc(190, PY + 120, 80, 0, 7); ctx.clip(); const iw = img.naturalWidth; ctx.drawImage(img, iw * 0.1, iw * 0.47, iw * 0.56, iw * 0.56, 110, PY + 40, 160, 160); ctx.restore();
+  ctx.lineWidth = 6; ctx.strokeStyle = '#E86A8C'; ctx.beginPath(); ctx.arc(190, PY + 120, 84, 0, 7); ctx.stroke();
+  textLine('Drishti', 310, PY + 95, 46); textLine('Speech Therapist \u00b7 100 Day Challenge', 310, PY + 148, 26, '#6B6255');
+  const clicked = t > t0 + 1.9, press = clicked ? 1 : 1 - 0.08 * clamp(1 - Math.abs(t - (t0 + 1.85)) / 0.1);
+  ctx.save(); ctx.translate(540, PY + 250); ctx.scale(press, press);
+  ctx.fillStyle = clicked ? '#EDEDED' : '#2F8CF0'; rr(-220, -40, 440, 80, 40); ctx.fill();
+  ctx.fillStyle = clicked ? INK : '#fff'; ctx.font = '800 36px Poppins'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(clicked ? '\u2714 Following' : 'Follow', 0, 3); ctx.restore();
+  textLine('Save karo \u2022 Share karo \u2022 Kal: Day 50', 160, PY + 340, 30, GREEN);
+  // cursor
+  const ct = clamp((t - t0 - 0.6) / 1.0), cx = 600 + 200 * (1 - ease(ct)), cy = PY + 260 + 160 * (1 - ease(ct));
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy + 50); ctx.lineTo(cx + 13, cy + 38); ctx.lineTo(cx + 24, cy + 61); ctx.lineTo(cx + 33, cy + 57); ctx.lineTo(cx + 22, cy + 35); ctx.lineTo(cx + 39, cy + 35); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
+  emo('heart', 940, PY + 90, 80, t, { scale: popIn(t, t0 + 2.0) });
+  const k2 = popIn(t, t0 + 0.4); if (k2 > 0.01) { ctx.save(); ctx.globalAlpha = clamp(k2); caption('Comment karo: bachche ne JUMP bola?', 1, KY); ctx.restore(); }
+}
+function zoomAt(t) { let z = 1 + 0.03 * clamp(t / 32); JUMPS.forEach(tj => { if (t > tj) z += 0.07 * Math.exp(-(t - tj) * 4); }); return z; }
+function load(i) { return new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = `/frames/f${String(i).padStart(5, '0')}.jpg`; }); }
+window.drawFrame = async function (i) {
+  const t = i / FPS, img = await load(i + 1);
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  // video moved up 160 px and enlarged 10% so her chin sits above the story panel
+  const z = zoomAt(t), ax = 410, ay = 560; ctx.save(); ctx.translate(ax, ay); ctx.scale(z, z); ctx.translate(-ax, -ay); ctx.drawImage(img, -54, -160, W * 1.1, H * 1.1); ctx.restore();
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(0,0,0,0.35)'); g.addColorStop(0.22, 'rgba(0,0,0,0)'); g.addColorStop(0.45, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.55)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  header(t); panel(t); jumpWords(t); captions(t); followEnd(t, img);
+  return document.getElementById('c').toDataURL('image/jpeg', 0.92);
+};
+Promise.all(['600', '700', '800'].map(w => document.fonts.load(`${w} 40px Poppins`))).then(loadEmoji).then(() => { buildPaper(); window.ready = true; });
+</script></body></html>

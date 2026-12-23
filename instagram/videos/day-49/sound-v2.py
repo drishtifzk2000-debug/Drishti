@@ -88,7 +88,7 @@ for k, t in enumerate((24.6, 25.15, 25.7, 26.25, 26.8)): put(t + 0.05, tick(True
 put(6.0, pop(640)); put(10.0, pop(600)); put(10.1, pop(680)); put(11.6, pop(760))
 put(13.4, pop(600)); put(13.6, tick(True), 0.7); put(14.3, tick(True), 0.7)
 put(17.0, pop(600)); put(17.05, pop(560)); put(18.0, pop(700)); put(19.6, pop(760)); put(19.65, ding(), 0.4)
-put(24.1, pop(600)); put(26.9, chime(), 0.45)
+put(24.1, pop(600)); put(26.9, chime(), 0.45); put(29.5, tick(True), 1.0); put(29.55, ding(), 0.5)
 
 # ---- soft background music: ukulele-like plucks, C - G - Am - F, 96 bpm ----
 music = np.zeros(N)

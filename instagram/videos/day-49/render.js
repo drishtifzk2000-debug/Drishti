@@ -4,7 +4,7 @@ const { spawn, execFileSync } = require('child_process');
 const { chromium } = require('playwright');
 const [framesDir, voice, outFile, mode, ...stillTimes] = process.argv.slice(2);
 const FONTS = path.resolve(__dirname, '../../node_modules/@fontsource');
-const TYPES = { '.html': 'text/html', '.jpg': 'image/jpeg', '.png': 'image/png', '.json': 'application/json', '.woff2': 'font/woff2' };
+const TYPES = { '.html': 'text/html', '.jpg': 'image/jpeg', '.png': 'image/png', '.json': 'application/json', '.js': 'text/javascript', '.woff2': 'font/woff2' };
 
 const srv = http.createServer((req, res) => {
   const u = decodeURIComponent(req.url.split('?')[0]);
