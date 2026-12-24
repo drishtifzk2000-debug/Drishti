@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Poppins;font-weight:600;src:url('/fonts/poppins/files/poppins-latin-600-normal.woff2')}
+@font-face{font-family:Poppins;font-weight:700;src:url('/fonts/poppins/files/poppins-latin-700-normal.woff2')}
+@font-face{font-family:Poppins;font-weight:800;src:url('/fonts/poppins/files/poppins-latin-800-normal.woff2')}
+body{margin:0;background:#000}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="story-kit.js"></script>
+<script>
+// Day 50 "Compare mat karo" (halfway day), in the Day 49 storybook style (the saved default reference).
+// Line timings from the Day 50 SRT. The last line (Day 51) plays over the storyboard zoom-out.
+// ---------- the storyboard: 8 cards laid out 4 x 2, serpentine ----------
+const GRID = [[0, 0], [1, 0], [2, 0], [3, 0], [3, 1], [2, 1], [1, 1], [0, 1]];
+// ---------- extra drawing helpers ----------
+function say(x, y, txt, k, dir = -1, col = RED, size = 46) {
+  if (k <= 0.01) return; ctx.save(); ctx.translate(x, y); ctx.scale(back(k), back(k)); ctx.font = `800 ${size}px Poppins`;
+  const w = Math.max(160, ctx.measureText(txt).width + 60), h = size * 2.1;
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 4; rr(-w / 2, -h / 2, w, h, 28); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(dir * 20, h / 2 - 2); ctx.lineTo(dir * 70, h / 2 + 50); ctx.lineTo(dir * 60, h / 2 - 2); ctx.fill(); ctx.stroke();
+  ctx.fillRect(dir > 0 ? 18 : -62, h / 2 - 8, 46, 10);
+  ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, 0, 2); ctx.restore();
+}
+function row(t, t0, icon, txt, y, col = INK, size = 32) { const k = popIn(t, t0); if (k <= 0.01) return; ctx.save(); ctx.globalAlpha *= clamp(k * 1.5); emo(icon, 200, y, 52, t, { scale: k }); let f = size; do { ctx.font = `800 ${f}px Poppins`; f -= 2; } while (ctx.measureText(txt).width > 660); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = col; ctx.fillText(txt, 245, y + 2); ctx.restore(); }
+// big 50/100 progress track (scene coords)
+function halfway(t) {
+  const k = clamp((t - 0.6) / 1.6), f = 0.5 * ease(k);
+  ctx.save(); ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 4; rr(170, 520, 740, 60, 30); ctx.fill(); ctx.stroke();
+  if (f > 0.01) { ctx.fillStyle = GREEN; rr(176, 526, 728 * f, 48, 24); ctx.fill(); }
+  ctx.font = '800 34px Poppins'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = f > 0.3 ? '#fff' : INK; ctx.fillText(Math.round(f * 100) + ' / 100', 170 + 728 * Math.max(f, 0.25) / 2 + 6, 552);
+  ctx.restore(); if (t > 2.2) { emo('party', 540 + 0, 450, 100, t, { scale: popIn(t, 2.2) }); }
+}
+// three plants growing at their own pace
+function plants(t) {
+  const g = n => ease((t - 16.6 - n * 0.4) / 1.2);
+  [['seedling', 300, 0.55], ['plant', 540, 0.8], ['tree', 780, 1.1]].forEach(([n, x, s], i) => { const k = 0.4 + 0.6 * g(i); emo(n, x, GY - 70 * s * k - 20, 160 * s * k, t); });
+  ctx.fillStyle = '#B98A5E'; rr(200, GY - 20, 680, 26, 12); ctx.fill();
+}
+const KID2 = Object.assign({}, KID, { top: '#3D7CC9', top2: '#2F62A3', bottom: '#8A6E52', h: 430 });
+const SC = [
+  { t0: 0, t1: 5.0, rep: 4.6, draw: t => {
+      room(1); tag('DAY 50 \u2022 HALFWAY!', GREEN, popIn(t, 0.1)); heading(['100 DIN KA CHALLENGE:', 'AADHA SAFAR POORA!'], popIn(t, 0.25));
+      halfway(t); pair(t, 540, GY + 40, { lift: hop(t, 2.3, 110) });
+      emo('sparkles', 220, 700, 80, t, { scale: popIn(t, 2.4) }); emo('hundred', 880, 720, 110, t, { scale: popIn(t, 1.0) });
+      infoCard(1250, 110, popIn(t, 2.6), () => { label('THANK YOU \u2014 SAATH BANE RAHO!', GREEN, 180, 1280); ctx.font = '800 32px Poppins'; ctx.fillStyle = INK; ctx.fillText('50 din ho gaye, 50 aur baaki!', 180, 1322); });
+      const [c, k] = capAt(t, [[0.15, 2.5, 'Aaj DAY 50 hai \u2014'], [2.5, 9, '100 din ke challenge ka AADHA safar!']]); caption(c, k); footer(); } },
+  { t0: 5.0, t1: 9.5, rep: 9.0, draw: t => {
+      room(2); tag('AAJ KI BAAT', RED); heading(['EK GALTI JO PARENTS', 'AKSAR KARTE HAIN']);
+      pair(t, 540, GY, { momMouth: 'o' });
+      emo('warning', 820, 600, 130, t, { scale: popIn(t, 5.3) }); emo('confused', 260, 640, 100, t, { scale: popIn(t, 7.3) });
+      infoCard(1250, 110, popIn(t, 7.2), () => { label('KAI BAAR', RED, 180, 1280); ctx.font = '800 32px Poppins'; ctx.fillStyle = INK; ctx.fillText('ANJAANE mein \u2014 bina soche', 180, 1322); });
+      const [c, k] = capAt(t, [[5.05, 7.2, 'Aaj baat karte hain ek GALTI ki'], [7.2, 10, 'jo parents aksar ANJAANE mein karte hain']]); caption(c, k); footer(); } },
+  { t0: 9.5, t1: 13.5, rep: 13.0, draw: t => {
+      room(3); tag('AISE MAT BOLO', RED); heading(['"TUM BOLTE KYUN', 'NAHI HO?"']);
+      pair(t, 480, GY, { momMouth: 'open', kidMouth: 'o', momFree: t > 11.5 ? [880, GY - 560] : null });
+      say(640, 480, 'Bolo na!', popIn(t, 9.7), -1);
+      if (t > 11.5) { ctx.save(); const k = back((t - 11.5) / 0.35); ctx.translate(880, GY); ctx.scale(0.75 * k, 0.75 * k); ctx.translate(-880, -GY); person(KID2, 880, GY, { mouth: 'open', armR: [980, GY - 380] }); ctx.restore(); say(860, 640, '2 saal!', popIn(t, 11.8), 1, ORANGE, 40); }
+      infoCard(1215, 170, popIn(t, 9.7), () => { row(t, 9.8, 'cross', '"Tum bolte KYUN nahi ho?"', 1262, RED); row(t, 11.6, 'cross', '"Woh 2 saal mein bolne laga!"', 1330, RED); });
+      const [c, k] = capAt(t, [[9.55, 11.5, '"Tum bolte KYUN nahi ho?"'], [11.5, 14, '"Woh toh 2 SAAL mein bolne laga tha!"']], KR); caption(c, k, KR); footer(); } },
+  { t0: 13.5, t1: 19.5, rep: 19.0, draw: t => {
+      room(4); tag('SABSE BADI GALTI', RED); heading(t < 16.5 ? ['COMPARE KARNA'] : ['HAR BACHCHA APNI', 'SPEED SE BADHTA HAI']);
+      if (t < 16.5) { person(KID, 380, GY, { mouth: 'o' }); person(KID2, 760, GY, { mouth: 'open', armR: [880, GY - 420] }); bigWord('VS', 570, 760, popIn(t, 14.2), RED, 90); emo('cross', 570, 600, 90, t, { scale: popIn(t, 15.0) }); }
+      else plants(t);
+      infoCard(1250, 110, popIn(t, 16.6), () => { label('YAAD RAKHO', GREEN, 180, 1280); ctx.font = '800 32px Poppins'; ctx.fillStyle = INK; ctx.fillText('Har bachche ki apni SPEED hoti hai', 180, 1322); });
+      const [c, k] = capAt(t, [[13.6, 16.5, 'Yahi sabse BADI galti hai \u2014 COMPARE karna'], [16.5, 20, 'Kyunki har bachcha apni SPEED se aage badhta hai']]); caption(c, k); footer(); } },
+  { t0: 19.5, t1: 22.5, rep: 22.0, draw: t => {
+      room(5); tag('COMPARE KARNE SE', RED); heading(['DONO PE PRESSURE!']);
+      pair(t, 540, GY, { momMouth: 'o', kidMouth: 'o' });
+      emo('anxious', 400, 520, 110, t, { scale: popIn(t, 19.8) }); emo('tired', 700, 690, 100, t, { scale: popIn(t, 20.6) });
+      infoCard(1205, 200, popIn(t, 19.6), () => { meter('AAP PE PRESSURE', clamp((t - 19.8) / 1.6) * 0.9, 1240, RED); meter('BACHCHE PE PRESSURE', clamp((t - 20.8) / 1.5) * 0.9, 1320, RED); });
+      const [c, k] = capAt(t, [[19.55, 21.4, 'COMPARE karne se PRESSURE aata hai'], [21.4, 23, 'aap pe bhi, bachche pe bhi']], KR); caption(c, k, KR); footer(); } },
+  { t0: 22.5, t1: 30.0, rep: 29.4, draw: t => {
+      room(6); tag('ISKE BADLE', GREEN); heading(['CHHOTI PROGRESS', 'CELEBRATE KARO!']);
+      pair(t, 540, GY, { kidMouth: 'open', momMouth: 'open', lift: hop(t, 24.6, 140) + hop(t, 25.4, 120), momFree: t > 24.4 ? [200, GY - 560] : null });
+      say(820, 470, 'Ball!', popIn(t, 24.3), -1); burst(690, 760, t, 24.65);
+      emo('party', 250, 560, 110, t, { scale: popIn(t, 24.7) }); emo('clap', 900, 700, 100, t, { scale: popIn(t, 25.0) });
+      infoCard(1200, 215, popIn(t, 22.7), () => { row(t, 22.8, 'eyes', 'Aaj ek CHHOTI progress dekho', 1238); row(t, 24.3, 'party', 'Naya SHABD bola? CELEBRATE!', 1292, GREEN); if (t > 26.5) meter('BACHCHE KA HAUSLA', clamp((t - 26.6) / 2.5) * 0.9, 1342, GREEN); });
+      const [c, k] = capAt(t, [[22.55, 24.2, 'Iske BADLE aaj ek CHHOTI progress dekho'], [24.2, 26.55, 'Naya SHABD bole? CELEBRATE karo!'], [26.55, 31, 'Isse bachche ka HAUSLA badhta hai aur woh BOLNA seekhta hai']], KG); caption(c, k, KG); footer(); } },
+  { t0: 30.0, t1: 36.5, rep: 36.0, draw: t => {
+      room(7); tag('ZAROORI BAAT', ORANGE); heading(['BACHCHA BAHUT DER SE', 'BOL RAHA HAI?']);
+      pair(t, 540, GY, { momMouth: 'smile' });
+      emo('clipboard', 830, 600, 120, t, { scale: popIn(t, 31.2) }); emo('ear2', 250, 650, 100, t, { scale: popIn(t, 31.6) }); emo('glowstar', 830, 820, 90, t, { scale: popIn(t, 34.2) });
+      infoCard(1215, 170, popIn(t, 30.6), () => { row(t, 30.8, 'check', 'SPEECH THERAPIST se zaroor milo', 1262, INK); row(t, 34.1, 'check', 'JALDI pehchaan = bahut madad', 1330, GREEN); });
+      const [c, k] = capAt(t, [[30.7, 34.0, 'Lagta hai bachcha bahut DER se bol raha hai? SPEECH THERAPIST se milo'], [34.0, 37, 'JALDI pehchaan se bahut madad milti hai']]); caption(c, k); footer(); } },
+  { t0: 36.5, t1: 45.5, rep: 45.0, draw: t => {
+      room(8); tag(t < 40 ? 'SHARE KARO' : 'DM KARO', GREEN); heading(t < 40 ? ['JIS PARENT KO ZAROORAT HAI,', 'USKE SAATH SHARE KARO'] : ['DM KARO \u2014', 'SAATH MEIN ASSESSMENT']);
+      pair(t, 540, GY, { momMouth: 'open', momFree: [200, GY - 540] });
+      emo('mobile', 170, GY - 600, 110, t, { scale: popIn(t, 36.8) }); emo('heart', 860, 600, 100, t, { scale: popIn(t, 37.5) }); emo('envelope', 860, 820, 110, t, { scale: popIn(t, 40.2) });
+      infoCard(1215, 170, popIn(t, 36.7), () => { row(t, 36.8, 'mobile', 'Reel SHARE karo kisi parent ke saath', 1262); row(t, 40.2, 'envelope', 'DM karo \u2014 ASSESSMENT saath karenge', 1330, GREEN); });
+      const [c, k] = capAt(t, [[36.55, 40.0, 'Ye reel us PARENT ke saath share karo jise sach mein zaroorat hai'], [40.0, 42.8, 'Bachcha der se bol raha hai? Mujhe DM karo'], [42.8, 46, 'hum saath mein ASSESSMENT karenge']], KG); caption(c, k, KG); footer(); } },
+];
+const END = SC[SC.length - 1].t1; // storyboard zoom-out starts here
+function cellPos(i) { const [c, r] = GRID[i]; return [c * (W + GAP), r * (H + GAP)]; }
+function drawCard(i, t) {
+  const [x, y] = cellPos(i), s = SC[i];
+  ctx.save(); ctx.translate(x, y);
+  ctx.shadowColor = 'rgba(0,0,0,0.25)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 12; ctx.fillStyle = CREAM; rr(0, 0, W, H, 44); ctx.fill(); ctx.shadowColor = 'transparent';
+  rr(0, 0, W, H, 44); ctx.clip(); ctx.drawImage(PAPER, 0, 0);
+  BASE = ctx.getTransform();
+  ctx.save(); ctx.translate(660, GY); ctx.scale(0.8, 0.8); ctx.translate(-540, -GY);
+  s.draw(clamp(t, s.t0, s.t1 - 0.001)); ctx.restore(); BASE = null;
+  presenter(); ctx.restore();
+}
+// the presenter: her own video in a portrait card on the left of every story card
+let FRAME = null;
+function presenter() {
+  if (!FRAME) return; const x = 50, y = 545, w = 290, h = 410;
+  ctx.save(); ctx.shadowColor = 'rgba(80,60,40,0.28)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8; ctx.fillStyle = '#fff'; rr(x - 8, y - 8, w + 16, h + 16, 30); ctx.fill(); ctx.shadowColor = 'transparent';
+  rr(x, y, w, h, 24); ctx.clip();
+  const iw = FRAME.naturalWidth, sw = iw * 0.74, sh = sw * h / w; ctx.drawImage(FRAME, iw * 0.12, 0, sw, sh, x, y, w, h);
+  ctx.restore();
+  ctx.save(); ctx.fillStyle = GREEN; rr(x + 22, y + h - 18, w - 44, 40, 20); ctx.fill(); ctx.fillStyle = '#fff'; let f = 20; do { ctx.font = `800 ${f}px Poppins`; f--; } while (ctx.measureText('DRISHTI \u00b7 SPEECH THERAPIST').width > w - 70); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('DRISHTI \u00b7 SPEECH THERAPIST', x + w / 2, y + h + 2); ctx.restore();
+}
+function load(i) { return new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = `/frames/f${String(i).padStart(5, '0')}.jpg`; }); }
+function arrows(t) {
+  ctx.save(); ctx.strokeStyle = '#D04A3F'; ctx.fillStyle = '#D04A3F'; ctx.lineWidth = 10; ctx.setLineDash([26, 20]); ctx.lineCap = 'round';
+  for (let i = 0; i < SC.length - 1; i++) {
+    const [x1, y1] = cellPos(i), [x2, y2] = cellPos(i + 1); let a, b;
+    if (y1 === y2) { const dir = x2 > x1 ? 1 : -1; a = [dir > 0 ? x1 + W + 30 : x1 - 30, y1 + H / 2]; b = [dir > 0 ? x2 - 40 : x2 + W + 40, y2 + H / 2]; }
+    else { a = [x1 + W / 2, y1 + H + 30]; b = [x2 + W / 2, y2 - 40]; }
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    const an = Math.atan2(b[1] - a[1], b[0] - a[0]); ctx.save(); ctx.setLineDash([]); ctx.translate(b[0], b[1]); ctx.rotate(an); ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-30, -26); ctx.lineTo(-30, 26); ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+  ctx.restore();
+}
+function camera(t) {
+  const centre = i => { const [x, y] = cellPos(i); return [x + W / 2, y + H / 2]; };
+  let cx, cy, z = 1;
+  let i = SC.findIndex(s => t < s.t1); if (i < 0) i = SC.length - 1;
+  [cx, cy] = centre(i); z = 1 + 0.025 * clamp((t - SC[i].t0) / (SC[i].t1 - SC[i].t0));
+  if (i > 0 && t < SC[i].t0 + 0.4) { const k = ease((t - (SC[i].t0 - 0.25)) / 0.65), [px, py] = centre(i - 1); cx = px + (cx - px) * k; cy = py + (cy - py) * k; z = 1 - 0.32 * Math.sin(Math.PI * k); }
+  if (i < SC.length - 1 && t > SC[i].t1 - 0.25) { const k = ease((t - (SC[i].t1 - 0.25)) / 0.65), [nx, ny] = centre(i + 1); cx = cx + (nx - cx) * k; cy = cy + (ny - cy) * k; z = 1 - 0.32 * Math.sin(Math.PI * k); }
+  if (t >= END - 0.1) {
+    const k = ease((t - (END - 0.1)) / 1.4), wx = (4 * W + 3 * GAP) / 2, wy = (2 * H + GAP) / 2, zEnd = 0.185, [lx, ly] = centre(SC.length - 1);
+    cx = lx + (wx - lx) * k; cy = ly + (wy - ly) * k + 60 * k; z = Math.exp(Math.log(1.025) + (Math.log(zEnd) - Math.log(1.025)) * k);
+  }
+  return [cx, cy, z];
+}
+function endTitle(t) {
+  const k = popIn(t, END + 1.0); if (k <= 0.01) return;
+  ctx.save(); ctx.translate(W / 2, 330); ctx.scale(k, k); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = GREEN; rr(-230, -110, 460, 52, 10); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = '800 26px Poppins'; ctx.fillText('DAY 50 \u2022 HALFWAY DONE', 0, -83);
+  ctx.fillStyle = '#fff'; let f = 58; do { ctx.font = `800 ${f}px Poppins`; f -= 2; } while (ctx.measureText('Compare nahi \u2192 Celebrate karo!').width > 980); ctx.fillText('Compare nahi \u2192 Celebrate karo!', 0, 0); ctx.restore();
+  const k2 = popIn(t, END + 1.5); if (k2 <= 0.01) return;
+  ctx.save(); ctx.translate(W / 2, 1520); ctx.scale(k2, k2); ctx.fillStyle = '#FFFDF9'; rr(-420, -80, 840, 160, 26); ctx.fill();
+  ctx.fillStyle = INK; ctx.font = '800 40px Poppins'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('Kal milte hain: DAY 51', 0, -28);
+  ctx.fillStyle = GREEN; ctx.font = '700 28px Poppins'; ctx.fillText('Second half shuru! \u2022 Follow: Drishti \u00b7 Speech Therapist', 0, 28); ctx.restore();
+}
+window.drawFrame = async function (i) {
+  const t = i / FPS; FRAME = await load(i + 1);
+  ctx.fillStyle = '#D8D3C8'; ctx.fillRect(0, 0, W, H);
+  const [cx, cy, z] = camera(t);
+  ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-cx, -cy);
+  const vx0 = cx - W / 2 / z, vx1 = cx + W / 2 / z, vy0 = cy - H / 2 / z, vy1 = cy + H / 2 / z;
+  arrows(t);
+  SC.forEach((s, k) => { const [x, y] = cellPos(k); if (x + W < vx0 || x > vx1 || y + H < vy0 || y > vy1) return; drawCard(k, t >= END ? s.rep : t); });
+  ctx.restore();
+  if (t >= END + 0.6) { ctx.fillStyle = `rgba(20,18,16,${0.55 * clamp((t - END - 0.6) / 0.6)})`; ctx.fillRect(0, 0, W, 470); ctx.fillRect(0, 1400, W, 520); }
+  endTitle(t);
+  return document.getElementById('c').toDataURL('image/jpeg', 0.92);
+};
+Promise.all(['600', '700', '800'].map(w => document.fonts.load(`${w} 40px Poppins`))).then(loadEmoji).then(() => { buildPaper(); window.ready = true; });
+</script></body></html>
