@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Lucky;src:url('/fonts/luckiest-guy/files/luckiest-guy-latin-400-normal.woff2')}
+@font-face{font-family:Poppins;font-weight:700;src:url('/fonts/poppins/files/poppins-latin-700-normal.woff2')}
+@font-face{font-family:Poppins;font-weight:800;src:url('/fonts/poppins/files/poppins-latin-800-normal.woff2')}
+body{margin:0;background:#000}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="story-kit.js"></script>
+<script>
+// Day 50 reel cover (1080x1920), storybook style, illustration only. Key content inside y 300-1600 (grid crop).
+function outlined(s, x, y, fill, lw, stroke = INK) { ctx.lineJoin = 'round'; ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.strokeText(s, x, y); ctx.fillStyle = fill; ctx.fillText(s, x, y); }
+const KID2 = Object.assign({}, KID, { top: '#3D7CC9', top2: '#2F62A3', bottom: '#8A6E52', h: 430 });
+window.build = async function () {
+  await Promise.all(['800 40px Poppins', '700 40px Poppins', '400 40px Lucky'].map(f => document.fonts.load(f)));
+  await loadEmoji(); buildPaper();
+  ctx.drawImage(PAPER, 0, 0);
+  blob(540, 960, 380, 'rgba(203,219,196,0.6)', 3); blob(880, 700, 170, 'rgba(244,205,178,0.55)', 5); blob(220, 1200, 160, 'rgba(245,225,170,0.5)', 7);
+  tag('DAY 50 \u2022 HALFWAY!', GREEN, 1);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  // headline: COMPARE (struck through) / MAT KARO!
+  ctx.save(); ctx.translate(W / 2, 445); ctx.rotate(-0.03);
+  ctx.font = '400 150px Lucky'; ctx.shadowColor = 'rgba(0,0,0,0.2)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 8; outlined('COMPARE', 0, 0, INK, 0); ctx.shadowColor = 'transparent';
+  const cw = ctx.measureText('COMPARE').width; ctx.strokeStyle = RED; ctx.lineWidth = 18; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-cw / 2 - 20, 10); ctx.lineTo(cw / 2 + 20, -24); ctx.stroke();
+  ctx.font = '400 170px Lucky'; outlined('MAT KARO!', 0, 165, RED, 24, '#fff');
+  ctx.restore();
+
+  // two drawn children with a crossed-out VS
+  ctx.save(); ctx.translate(540, 1330); ctx.scale(0.95, 0.95); ctx.translate(-540, -GY);
+  ctx.fillStyle = 'rgba(0,0,0,0.1)'; ctx.beginPath(); ctx.ellipse(540, GY + 12, 380, 22, 0, 0, 7); ctx.fill();
+  person(KID, 330, GY, { mouth: 'smile', armR: [450, GY - 420] }); person(KID2, 750, GY, { mouth: 'smile', armL: [630, GY - 430] });
+  ctx.restore();
+  ctx.save(); ctx.translate(540, 1000); ctx.rotate(-0.06); ctx.font = '400 120px Lucky'; outlined('VS', 0, 0, ORANGE, 16, '#fff'); ctx.restore();
+  ctx.save(); ctx.strokeStyle = RED; ctx.lineWidth = 16; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(470, 935); ctx.lineTo(610, 1065); ctx.moveTo(610, 935); ctx.lineTo(470, 1065); ctx.stroke(); ctx.restore();
+
+  // 50/100 halfway sticker
+  ctx.save(); ctx.translate(890, 870); ctx.rotate(0.12);
+  ctx.shadowColor = 'rgba(0,0,0,0.3)'; ctx.shadowBlur = 20; ctx.fillStyle = KY; ctx.beginPath(); ctx.arc(0, 0, 118, 0, 7); ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.lineWidth = 6; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, 104, 0, 7); ctx.stroke();
+  ctx.fillStyle = INK; ctx.font = '400 96px Lucky'; ctx.fillText('50', 0, -8); ctx.font = '800 30px Poppins'; ctx.fillText('/ 100', 0, 58);
+  ctx.restore();
+  emo('party', 170, 860, 130, 0, { rot: -0.15 }); emo('sparkles', 290, 800, 70, 0); emo('seedling', 160, 1130, 100, 0); emo('tree', 930, 1120, 120, 0);
+
+  // white info card
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.15)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8; ctx.fillStyle = '#fff'; rr(60, 1385, 960, 175, 30); ctx.fill(); ctx.restore();
+  ctx.textAlign = 'left'; ctx.font = '800 26px Poppins'; ctx.fillStyle = GREEN; ctx.fillText('YAAD RAKHO:', 110, 1430);
+  ctx.font = '800 44px Poppins'; let x = 110; [['Har bachcha apni ', INK], ['SPEED', ORANGE], [' se seekhta hai', INK]].forEach(([s, c]) => { ctx.fillStyle = c; ctx.fillText(s, x, 1500); x += ctx.measureText(s).width; });
+
+  ctx.textAlign = 'center'; ctx.font = '700 32px Poppins'; ctx.fillStyle = '#6B6255'; ctx.fillText('Drishti \u00b7 Speech Therapist \u00b7 100 Day Challenge', W / 2, 1620);
+  return document.getElementById('c').toDataURL('image/png');
+};
+window.ready = true;
+</script></body></html>
