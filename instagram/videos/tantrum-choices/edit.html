@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Anton;src:url('/fonts/anton/files/anton-latin-400-normal.woff2')}
+@font-face{font-family:Poppins;font-weight:600;src:url('/fonts/poppins/files/poppins-latin-600-normal.woff2')}
+@font-face{font-family:Poppins;font-weight:700;src:url('/fonts/poppins/files/poppins-latin-700-normal.woff2')}
+@font-face{font-family:Poppins;font-weight:800;src:url('/fonts/poppins/files/poppins-latin-800-normal.woff2')}
+body{margin:0;background:#000}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="story-kit.js"></script>
+<script>
+// Tantrum reel ("2 choices do"), HOOK FIRST, in the style of the user's reference reel (talking head + big two-tone
+// pop-up words + name tag + short drawn cutaways; she stays on screen in a small circle during them). No day number.
+// Cut: original 21.40-35.78 (shoes example, as the hook) + 0.18-21.10 (why tantrums happen, 2 approaches) + 35.78-49.35 (ending).
+// The 3 stock-photo inserts in the original are replaced: drawn cutaways cover them, and the talking-head layer
+// holds the nearest real frame of her (STOCK) so there is never a stock photo or black screen.
+const Y2 = '#FFD43B', WHITE = '#FFFFFF', NAME_RED = '#E0463A', NAME_BLUE = '#2F6FDE';
+const DUR = 48.87;
+// ---------- pop-up words (phrases; CAPS words = big yellow keywords) ----------
+const CAPS = [
+  [0.03, 1.7, 'Jab bachcha SHOES pehenne pe'], [1.7, 3.27, 'TANTRUM kare, toh ye mat bolo\u2014'], [3.74, 4.7, '"Shoes PEHNO!"'], [4.92, 5.46, 'Ye try karo:'],
+  [5.62, 6.95, '"BLUE shoes pehnoge'], [6.95, 8.31, 'ya RED shoes?"'], [8.5, 10.6, 'ORDER dene ki jagah,'], [10.6, 12.4, 'unki feelings samjho aur'], [12.4, 14.38, 'jo karwana hai uske 2 CHOICES do.'],
+  [14.45, 15.7, 'TANTRUM karna'], [15.7, 16.95, 'bachche ki growth ka NORMAL hissa hai,'], [17.19, 18.6, 'kyunki is umar mein bachche'], [18.6, 20.3, 'BADI feelings sambhalna seekh rahe hote hain'], [20.3, 22.15, 'aur unke paas abhi KAM shabd hote hain.'],
+  [22.5, 24.0, 'Tantrums kam karne ke liye'], [24.0, 25.41, 'hum 2 TARIKE use karte hain.'], [25.58, 26.8, 'Pehla: PREVENTION,'], [26.8, 28.0, 'doosra: REGULATION.'],
+  [28.12, 29.58, 'Prevention matlab bachche ko SUCCESS ke liye tayyar karna,'], [29.82, 31.5, 'aur Regulation matlab'], [31.5, 33.2, 'us PAL mein aap kaise react karte ho.'],
+  [33.3, 34.2, 'Jaise,'], [34.2, 35.28, 'chhote-chhote CHOICES dena.'],
+  [35.3, 37.52, 'Aise situations handle karne ke BAHUT tarike hain,'], [37.52, 39.3, 'jab tantrum itna BADH jaaye'], [39.3, 41.01, 'ki samajh na aaye kya karein.'],
+  [41.14, 41.97, 'Tantrums kam karne ke liye'], [42.11, 43.7, 'neeche COMMENT karo "LINK"'], [43.8, 45.46, 'aur main aapko bhejungi'], [45.6, 47.24, 'tantrums kam karne ke'], [47.42, 48.87, '10 sabse ASARDAAR tarike!'],
+];
+function popWords(t) {
+  const c = CAPS.find(c => t >= c[0] && t < c[1] + 0.12); if (!c) return;
+  const words = c[2].split(' '); const isKey = w => { const b = w.replace(/[^A-Za-z0-9-]/g, ''); return /\d/.test(b) || (b.length >= 2 && b === b.toUpperCase()); };
+  const lens = words.map(w => w.length + 2), tot = lens.reduce((a, b) => a + b, 0); let acc = 0;
+  const starts = lens.map(l => { const s = c[0] + (c[1] - c[0]) * 0.8 * acc / tot; acc += l; return s; });
+  const fontOf = w => isKey(w) ? '400 108px Anton' : '800 54px Poppins';
+  const ws = words.map(w => { ctx.font = fontOf(w); return ctx.measureText(isKey(w) ? w.toUpperCase() : w).width; });
+  const lines = [[]]; let lw = 0; words.forEach((w, i) => { if (lw + ws[i] > 920 && lines[lines.length - 1].length) { lines.push([]); lw = 0; } lines[lines.length - 1].push(i); lw += ws[i] + 18; });
+  const yBase = endPhase(t) ? 1290 : inCut(t) > 0.5 ? 1620 : 1420, out = clamp((c[1] + 0.12 - t) / 0.12);
+  ctx.save(); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.lineJoin = 'round';
+  if (inCut(t) > 0.5) { ctx.fillStyle = 'rgba(20,16,12,0.72)'; rr(60, yBase - 100 - (lines.length - 1) * 112, 960, 140 + (lines.length - 1) * 112, 30); ctx.fill(); }
+  lines.forEach((ln, li) => {
+    const lwid = ln.reduce((p, i) => p + ws[i], 0) + 18 * (ln.length - 1); let x = W / 2 - lwid / 2;
+    const y = yBase - (lines.length - 1 - li) * 112;
+    ln.forEach(i => {
+      const w = words[i], k = clamp((t - starts[i]) / 0.18); if (k <= 0) { x += ws[i] + 18; return; }
+      const key = isKey(w), s = 0.6 + 0.4 * back(k);
+      ctx.save(); ctx.globalAlpha = Math.min(1, k * 2) * out; ctx.translate(x + ws[i] / 2, y); ctx.scale(s, s); ctx.font = fontOf(w);
+      const str = key ? w.toUpperCase() : w;
+      ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 0; ctx.shadowOffsetX = 4; ctx.shadowOffsetY = 6;
+      ctx.lineWidth = key ? 10 : 8; ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.strokeText(str, -ws[i] / 2, 0);
+      ctx.shadowColor = 'transparent'; ctx.fillStyle = key ? Y2 : WHITE; ctx.fillText(str, -ws[i] / 2, 0);
+      ctx.restore(); x += ws[i] + 18;
+    });
+  });
+  ctx.restore();
+}
+// ---------- video + punch-ins (the jumps sit on the cut points) ----------
+const ZOOMS = [[0, 1.07], [8.5, 1.0], [10.6, 1.06], [16.95, 1.0], [22.5, 1.06], [28.1, 1.0], [35.3, 1.06], [41.1, 1.0]];
+function zoomAt(t) { let z = 1; for (const [t0, v] of ZOOMS) if (t >= t0) z = v; return z + 0.012 * clamp((t % 8) / 8); }
+// stock-photo spans in the cut, and which real frame of her to hold instead
+const STOCK = [[0.0, 0.43, 0.46], [3.14, 4.33, 3.1], [15.17, 16.33, 15.13], [33.97, 35.3, 33.93]];
+function srcFrame(i) { const t = i / FPS; const s = STOCK.find(([a, b]) => t >= a && t < b); return s ? Math.round(s[2] * FPS) : i; }
+function drawVideo(img, t) {
+  const z = zoomAt(t), ax = 540, ay = 780; ctx.save(); ctx.translate(ax, ay); ctx.scale(z, z); ctx.translate(-ax, -ay); ctx.drawImage(img, 0, 0, W, H); ctx.restore();
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(0,0,0,0.55)'); g.addColorStop(0.25, 'rgba(0,0,0,0.05)'); g.addColorStop(0.55, 'rgba(0,0,0,0)'); g.addColorStop(0.75, 'rgba(0,0,0,0.35)'); g.addColorStop(1, 'rgba(0,0,0,0.6)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+// ---------- hook headline (from frame 1) and the day title after it ----------
+function header(t) {
+  ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const hk = 1 - ease((t - 8.2) / 0.4);
+  if (hk > 0.01 && inCut(t) < 0.5) {
+    ctx.globalAlpha = hk * (1 - inCut(t));
+    ctx.font = '800 30px Poppins'; const p = 'BACHCHA TANTRUM KARTA HAI?', pw = ctx.measureText(p).width + 50; ctx.fillStyle = NAME_RED; rr(W / 2 - pw / 2, 248, pw, 50, 25); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(p, W / 2, 274);
+    ctx.font = '400 150px Anton'; ctx.lineJoin = 'round'; ctx.lineWidth = 14; ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.strokeText('ORDER NAHI,', W / 2, 382); ctx.fillStyle = '#fff'; ctx.fillText('ORDER NAHI,', W / 2, 382);
+    ctx.strokeText('2 CHOICES DO', W / 2, 530); ctx.fillStyle = Y2; ctx.fillText('2 CHOICES DO', W / 2, 530);
+  }
+  const dk = ease((t - 8.4) / 0.4);
+  if (dk > 0.01) {
+    ctx.globalAlpha = dk; ctx.font = '800 32px Poppins'; const p = 'TANTRUM KAISE KAM KAREIN?', pw = ctx.measureText(p).width + 56;
+    ctx.fillStyle = 'rgba(20,16,12,0.75)'; rr(W / 2 - pw / 2, 262, pw, 56, 28); ctx.fill(); ctx.fillStyle = Y2; ctx.fillText(p, W / 2, 291);
+  }
+  ctx.restore();
+}
+// ---------- name tag (lower third) ----------
+function nameTag(t) {
+  const a = Math.min(soft((t - 17.2) / 0.35), soft((21.0 - t) / 0.3)); if (t < 17.2 || t > 21.0) return;
+  ctx.save(); ctx.globalAlpha = a; const x = 70 - 40 * (1 - a);
+  ctx.font = '400 50px Anton'; const n = 'DRISHTI', nw = ctx.measureText(n).width + 40; ctx.fillStyle = NAME_RED; ctx.fillRect(x, 1190, nw, 66); ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText(n, x + 20, 1225);
+  ctx.font = '700 28px Poppins'; const s = 'Speech Therapist', sw = ctx.measureText(s).width + 36; ctx.fillStyle = NAME_BLUE; ctx.fillRect(x, 1256, sw, 46); ctx.fillStyle = '#fff'; ctx.fillText(s, x + 18, 1280);
+  ctx.restore();
+}
+// ---------- side emoji on the talking head ----------
+function sideEmoji(t) {
+  [['thinking', 930, 760, 8.6, 10.5], ['heart', 150, 780, 10.7, 12.3], ['bulb', 930, 760, 28.2, 29.7], ['hug', 150, 780, 29.9, 33.2], ['anxious', 930, 760, 37.6, 40.9]].forEach(([n, x, y, t0, t1]) => {
+    if (t < t0 || t > t1 || inCut(t) > 0.5) return; const k = Math.min(back(clamp((t - t0) / 0.3)), soft((t1 - t) / 0.25));
+    emo(n, x, y + 6 * Math.sin(t * 3), 150, t, { scale: k });
+  });
+}
+// ---------- full-screen cutaways (drawn), she stays in a small circle ----------
+const CUTS_ = [[2.95, 8.4, 'shoes'], [14.42, 16.95, 'normal'], [25.5, 28.05, 'two'], [33.3, 35.3, 'choices']];
+function inCut(t) { let v = 0; CUTS_.forEach(([a, b]) => { if (t >= a - 0.15 && t <= b + 0.15) v = Math.max(v, Math.min(clamp((t - (a - 0.15)) / 0.15), clamp(((b + 0.15) - t) / 0.15))); }); if (t >= 33.3 && t <= 35.45) v = Math.max(v, t > 35.3 ? 1 - clamp((t - 35.3) / 0.15) : v); return v; }
+function endPhase(t) { return t >= 41.1; }
+function shoe(x, y, col, s = 1, rot = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.fillStyle = col; ctx.strokeStyle = INK; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(-60, -40); ctx.lineTo(-10, -40); ctx.quadraticCurveTo(0, -5, 40, 0); ctx.quadraticCurveTo(75, 6, 75, 28); ctx.lineTo(-62, 28); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.fillRect(-64, 22, 141, 12); ctx.strokeRect(-64, 22, 141, 12);
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(-14 + k * 14, -28 + k * 6); ctx.lineTo(0 + k * 14, -18 + k * 6); ctx.stroke(); }
+  ctx.restore();
+}
+function cup(x, y, col) { ctx.save(); ctx.fillStyle = col; ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x - 50, y - 70); ctx.lineTo(x + 50, y - 70); ctx.lineTo(x + 38, y + 60); ctx.lineTo(x - 38, y + 60); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
+function mark(x, y, ok, k) { if (k <= 0) return; ctx.save(); ctx.translate(x, y); ctx.scale(back(k), back(k)); ctx.fillStyle = ok ? GREEN : RED; ctx.beginPath(); ctx.arc(0, 0, 46, 0, 7); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.beginPath();
+  if (ok) { ctx.moveTo(-20, 2); ctx.lineTo(-5, 18); ctx.lineTo(22, -14); } else { ctx.moveTo(-16, -16); ctx.lineTo(16, 16); ctx.moveTo(16, -16); ctx.lineTo(-16, 16); } ctx.stroke(); ctx.restore(); }
+function cutaway(t, img) {
+  const c = CUTS_.find(([a, b]) => t >= a - 0.15 && t <= b + 0.15); if (!c) return; const k = inCut(t), [a, b, kind] = c, tt = clamp(t, a, b);
+  ctx.save(); ctx.globalAlpha = k; const s = 0.94 + 0.06 * ease(k); ctx.translate(W / 2, H / 2); ctx.scale(s, s); ctx.translate(-W / 2, -H / 2);
+  ctx.drawImage(PAPER, 0, 0);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  if (kind === 'shoes') {
+    room(4); const choice = tt >= 4.9;
+    ctx.fillStyle = INK; ctx.font = '400 84px Anton'; ctx.fillText(choice ? 'ISKE BADLE \u2192 2 CHOICES' : 'ORDER \u2192 TANTRUM', W / 2, 420);
+    pair(tt, 520, GY, { kidMouth: choice ? 'smile' : 'open', momMouth: 'open' });
+    if (!choice) { emo('anxious', 660, GY - 470, 110, tt); say2(330, 560, 'Shoes pehno!', popIn(tt, 3.2), 1, RED, 52); mark(860, 640, false, clamp((tt - 3.5) / 0.3)); }
+    else { shoe(300, GY - 300, '#2F6FDE', 1.15, -0.1); shoe(780, GY - 300, '#E0463A', 1.15, 0.1); say2(540, 560, tt < 6.95 ? 'Blue pehnoge\u2026' : '\u2026ya red?', popIn(tt, 5.0), 1, tt < 6.95 ? '#2F6FDE' : '#E0463A', 52);
+      if (tt > 7.3) { mark(860, 690, true, clamp((tt - 7.3) / 0.3)); emo('smile', 660, GY - 470, 100, tt); } }
+  } else if (kind === 'normal') {
+    room(8); ctx.fillStyle = INK; ctx.font = '400 92px Anton'; ctx.fillText('TANTRUM = NORMAL', W / 2, 420);
+    ctx.font = '800 42px Poppins'; ctx.fillStyle = '#6B6357'; ctx.fillText('bachche ki growth ka hissa', W / 2, 500);
+    pair(tt, 540, GY, { kidMouth: 'open', momMouth: 'smile' }); emo('anxious', 640, GY - 470, 110, tt); emo('seedling', 230, 760, 120, tt);
+  } else if (kind === 'two') {
+    ctx.fillStyle = INK; ctx.font = '400 96px Anton'; ctx.fillText('2 TARIKE', W / 2, 420);
+    [['1', 'PREVENTION', 'pehle se tayyari', 'bulb', 25.58, GREEN], ['2', 'REGULATION', 'us pal mein react', 'hug', 26.8, '#2F6FDE']].forEach(([n, h, sub, e, t0, col], i) => {
+      const k = clamp((tt - t0 + 0.1) / 0.35); if (k <= 0) return; const y = 600 + i * 270;
+      ctx.save(); ctx.globalAlpha = k; ctx.translate(0, 30 * (1 - k)); ctx.fillStyle = '#fff'; ctx.strokeStyle = col; ctx.lineWidth = 6; rr(110, y, 860, 220, 34); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(200, y + 110, 52, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = '400 64px Anton'; ctx.fillText(n, 200, y + 112);
+      ctx.textAlign = 'left'; ctx.fillStyle = INK; ctx.font = '400 72px Anton'; ctx.fillText(h, 285, y + 82); ctx.font = '800 38px Poppins'; ctx.fillStyle = '#6B6357'; ctx.fillText(sub, 287, y + 158); ctx.textAlign = 'center'; ctx.restore();
+      emo(e, 880, y + 110, 110, tt, { alpha: k });
+    });
+  } else {
+    room(2); ctx.fillStyle = INK; ctx.font = '400 92px Anton'; ctx.fillText('CHHOTE CHOICES', W / 2, 420);
+    cup(330, 760, '#2F6FDE'); cup(750, 760, '#E0463A'); ctx.font = '800 60px Poppins'; ctx.fillStyle = INK; ctx.fillText('ya', 540, 760);
+    say2(540, 560, 'Kaunsa cup?', popIn(tt, 33.45), 1, INK, 50);
+    ctx.font = '800 40px Poppins'; ctx.fillStyle = '#6B6357'; ctx.fillText('Blue ya red shoes \u2022 Doodh ya paani', W / 2, 940);
+  }
+  ctx.restore();
+  // her, in a circle
+  if (k > 0.05 && img) {
+    ctx.save(); ctx.globalAlpha = k; ctx.beginPath(); ctx.arc(900, 1250, 112, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.beginPath(); ctx.arc(900, 1250, 104, 0, 7); ctx.clip(); ctx.drawImage(img, 250, 380, 580, 580, 796, 1146, 208, 208); ctx.restore(); }
+}
+function say2(x, y, txt, k, dir, col, size) {
+  if (k <= 0.01) return; ctx.save(); ctx.translate(x, y); ctx.scale(back(k), back(k)); ctx.font = `800 ${size}px Poppins`;
+  const w = ctx.measureText(txt).width + 64, h = size * 2.1;
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 4; rr(-w / 2, -h / 2, w, h, 28); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(dir * 20, h / 2 - 2); ctx.lineTo(dir * 70, h / 2 + 50); ctx.lineTo(dir * 60, h / 2 - 2); ctx.fill(); ctx.stroke(); ctx.fillRect(dir > 0 ? 18 : -62, h / 2 - 8, 46, 10);
+  ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, 0, 2); ctx.restore();
+}
+// ---------- ending: save + share + follow ----------
+function endCard(t) {
+  const a = Math.min(soft((t - 41.15) / 0.35), 1); if (t < 41.15) return;
+  const x = 90, y = 1335, w = 900, h = 225;
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(0, 26 * (1 - a));
+  ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 12; ctx.fillStyle = '#fff'; rr(x, y, w, h, 34); ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  const typed = 'LINK'.slice(0, Math.floor(clamp((t - 42.3) / 0.6) * 4)); ctx.fillStyle = '#F2F2F2'; rr(x + 30, y + 25, w - 240, 84, 42); ctx.fill();
+  ctx.fillStyle = typed ? INK : '#8A8478'; ctx.font = typed ? '400 58px Anton' : '700 32px Poppins'; ctx.fillText(typed ? typed + ((t * 2) % 2 < 1 && typed.length < 4 ? '|' : '') : 'Add a comment\u2026', x + 70, y + 68);
+  const sent = t > 43.2; ctx.fillStyle = sent ? GREEN : '#2F8CF0'; rr(x + w - 190, y + 32, 160, 70, 35); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = '800 30px Poppins'; ctx.textAlign = 'center'; ctx.fillText(sent ? '\u2714 Sent' : 'Post', x + w - 110, y + 68);
+  ctx.textAlign = 'left'; ctx.fillStyle = INK; ctx.font = '800 32px Poppins'; ctx.fillText('10 tarike aapko \u2022 Drishti', x + 40, y + 168);
+  const f = t > 46.0, press = 1 - 0.08 * clamp(1 - Math.abs(t - 45.95) / 0.1);
+  ctx.save(); ctx.translate(x + w - 140, y + 168); ctx.scale(press, press); ctx.fillStyle = f ? '#EDEDED' : '#2F8CF0'; rr(-110, -32, 220, 64, 32); ctx.fill(); ctx.fillStyle = f ? INK : '#fff'; ctx.font = '800 30px Poppins'; ctx.textAlign = 'center'; ctx.fillText(f ? '\u2714 Following' : 'Follow', 0, 2); ctx.restore();
+  ctx.restore();
+}
+function load(i) { return new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = `/frames/f${String(i).padStart(5, '0')}.jpg`; }); }
+window.drawFrame = async function (i) {
+  const t = i / FPS, img = await load(srcFrame(i) + 1);
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  drawVideo(img, t); sideEmoji(t); cutaway(t, img); header(t); nameTag(t); endCard(t); popWords(t);
+  return document.getElementById('c').toDataURL('image/jpeg', 0.92);
+};
+Promise.all(['600', '700', '800'].map(w => document.fonts.load(`${w} 40px Poppins`))).then(() => document.fonts.load('400 40px Anton')).then(loadEmoji).then(() => { buildPaper(); window.ready = true; });
+</script></body></html>
