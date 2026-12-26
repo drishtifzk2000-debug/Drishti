@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DSSSB PRT 2027 model paper</title>
+<meta name="claude:search" content="A full-length 200-question practice mock test for the DSSSB PRT primary teacher exam, written in the newer style of match-the-following, sequence and statement-based questions. Take it as a timed two-hour test with negative marking, then see your section-wise score and an explanation for every answer. Like an online CBT mock test or model question paper.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Hind:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1320);--ink:light-dark(#121826,#e8ecf6);--blue:light-dark(#1f3fbf,#8fa6ff);--red:light-dark(#d62839,#ff6b78);--green:light-dark(#127a3e,#5fd08f);--soft:light-dark(#eef2ff,#1a2135);--line:light-dark(#d6dcef,#2a3350);--mute:light-dark(#4b5570,#a7b0c8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Hind,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Hind,system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,50px);color:#fff}
+h2{font-size:clamp(24px,3vw,32px);margin:0 0 8px}
+.band{padding-block:clamp(24px,4vw,48px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1000px;margin:0 auto}
+.hero{background:var(--blue);color:#fff}
+.hero p{max-width:66ch;margin:10px 0 0;opacity:.94}
+.facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:20px}
+.facts b{display:block;font:700 30px/1 "Baloo 2",sans-serif}
+.mix{margin-top:22px;max-width:640px}
+.mix div{display:grid;grid-template-columns:150px minmax(0,1fr) 40px;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.mix i{display:block;height:12px;background:#fff;border-radius:6px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.tabs{display:flex;gap:6px;overflow-x:auto;flex:1 1 100%}
+.tabs a{flex:none;padding:8px 12px;border-radius:20px;background:var(--soft);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;min-height:40px;display:flex;align-items:center}
+.tabs a span{color:var(--mute);font-weight:400;margin-left:6px}
+#timer{font:700 22px/1 "Baloo 2",sans-serif;color:var(--blue)}
+#timer.low{color:var(--red)}
+button{font:inherit;font-size:16px;min-height:44px;padding:6px 16px;border-radius:8px;border:0;background:var(--blue);color:#fff;font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--blue);border:1px solid var(--line)}
+button.red{background:var(--red)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+label.tog{display:flex;align-items:center;gap:8px;font-size:15px;min-height:44px}
+label.tog input{width:20px;height:20px;accent-color:var(--blue)}
+.sec{padding-top:28px}
+.sec h2{border-bottom:3px solid var(--blue);padding-bottom:6px;color:var(--blue)}
+.sec .note{color:var(--mute);font-size:14px;margin:0 0 6px}
+.pass{background:var(--soft);border-radius:10px;padding:14px 18px;margin:16px 0 4px;white-space:pre-line}
+.q{padding:18px 0;border-bottom:1px solid var(--line)}
+.q .t{white-space:pre-line;margin:0 0 10px}
+.q .t b{color:var(--blue)}
+.tag{display:inline-block;font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:12px;padding:0 8px;margin-left:6px;vertical-align:2px}
+.ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px}
+.ops label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;min-height:44px}
+.ops input{width:18px;height:18px;margin-top:3px;flex:none;accent-color:var(--blue)}
+.ops label:has(input:checked){border-color:var(--blue);background:var(--soft)}
+.ops label.ok{border-color:var(--green);background:color-mix(in srgb,var(--green) 14%,transparent)}
+.ops label.bad{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}
+.ex{display:none;margin-top:10px;padding:10px 14px;border-left:4px solid var(--green);background:var(--soft);border-radius:0 8px 8px 0;font-size:15px}
+.q.show .ex{display:block}
+.res{background:var(--soft)}
+.big{display:flex;flex-wrap:wrap;gap:16px 40px;margin:10px 0 20px}
+.big b{display:block;font:700 clamp(40px,6vw,60px)/1 "Baloo 2",sans-serif;color:var(--blue)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--bg)}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td.n{font-variant-numeric:tabular-nums}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+#modal.on{display:flex}
+#modal div{background:var(--bg);color:var(--ink);border-radius:12px;padding:22px;max-width:420px}
+#modal p{margin:0 0 16px}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:600px){table{font-size:13px}.mix div{grid-template-columns:110px minmax(0,1fr) 34px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+ <div class="wrap">
+  <h1>DSSSB PRT 2027 model paper</h1>
+  <p>A full-length practice paper written the way recent teacher-exam papers are set. Many questions ask you to match pairs, put steps in order or judge statements, not just recall a fact. This is an unofficial practice paper, not a leaked or official DSSSB paper.</p>
+  <div class="facts">
+   <div><b>200</b>questions</div><div><b>120</b>minutes</div><div><b>+1 / −0.25</b>marking</div><div><b>~36 s</b>per question</div>
+  </div>
+  <div class="mix" id="mix"></div>
+ </div>
+</header>
+
+<div class="bar">
+ <div class="wrap">
+  <span id="timer">120:00</span>
+  <button id="startBtn">Start 2-hour test</button>
+  <button id="submitBtn" class="red">Submit</button>
+  <label class="tog"><input type="checkbox" id="practice"> Practice mode: show the answer as soon as I choose</label>
+  <nav class="tabs" id="tabs"></nav>
+ </div>
+</div>
+
+<main class="band" style="padding-top:0">
+ <div class="wrap" id="paper"></div>
+</main>
+
+<section class="band res" id="results" hidden>
+ <div class="wrap">
+  <h2>Your result</h2>
+  <div class="big" id="big"></div>
+  <h3 style="font-size:22px;margin:8px 0">Section-wise</h3>
+  <div class="scroll"><table><thead><tr><th>Section</th><th>Correct</th><th>Wrong</th><th>Skipped</th><th>Marks</th></tr></thead><tbody id="secT"></tbody></table></div>
+  <h3 style="font-size:22px;margin:22px 0 8px">Section B by topic</h3>
+  <div class="scroll"><table><thead><tr><th>Topic</th><th>Correct</th><th>Wrong</th><th>Skipped</th><th>Marks</th></tr></thead><tbody id="subT"></tbody></table></div>
+  <p id="advice"></p>
+  <div class="actions"><button id="reviewBtn">Review answers and explanations</button><button id="resetBtn" class="ghost">Clear and retake</button></div>
+ </div>
+</section>
+
+<footer class="band"><div class="wrap">Answers are saved in this browser, so you can close the page and come back. Questions on current events cover events up to 2025, so add a monthly current-affairs capsule for 2026–27. Check the official DSSSB notification for the exact pattern of your exam.</div></footer>
+
+<div id="modal" role="dialog" aria-modal="true"><div><p id="mText"></p><div class="actions" style="margin:0"><button id="mYes">Submit now</button><button id="mNo" class="ghost">Keep going</button></div></div></div>
+
+<script>
+{
+const SECS=[["GA","General Awareness"],["RE","Reasoning"],["NU","Numerical Ability"],["HI","Hindi"],["EN","English"],["B","Section B: Pedagogy"]];
+const SUBS={CDP:"Child development & psychology",INC:"Inclusive education",POL:"Policies: NEP, RTE, NCF",ASM:"Assessment",HP:"Hindi pedagogy",EP:"English pedagogy",MP:"Maths pedagogy",EVS:"EVS pedagogy",ICT:"ICT & classroom management"};
+const TYPES={m:"Match",s:"Sequence",st:"Statements",ar:"Assertion–reason",d:"Direct"};
+const AR=["Both A and R are true, and R is the correct explanation of A","Both A and R are true, but R is not the correct explanation of A","A is true, but R is false","A is false, but R is true"];
+const PASS={
+HI:`निम्नलिखित गद्यांश को पढ़कर प्रश्न 61 से 65 के उत्तर दीजिए:\n\nशिक्षा केवल पुस्तकों तक सीमित नहीं है। सच्ची शिक्षा वह है जो बालक के भीतर छिपी संभावनाओं को जगाए और उसे एक संवेदनशील नागरिक बनाए। जो शिक्षक बच्चे के प्रश्नों का स्वागत करता है, वह उसकी जिज्ञासा को पंख देता है। रटने पर आधारित पढ़ाई बच्चे की सोचने की क्षमता को कुंद कर देती है, जबकि अनुभव से सीखा गया ज्ञान जीवन भर साथ रहता है।`,
+EN:`Read the passage and answer questions 81 to 85:\n\nReading is to the mind what exercise is to the body. A child who reads regularly develops a richer vocabulary, a longer attention span and a deeper capacity for empathy, because stories allow us to live briefly inside another person's experience. Yet reading cannot be forced. Children who are punished for not reading often come to see books as a chore. The wiser approach is to surround them with books that match their interests and to let them see adults reading for pleasure.`};
+// Each: [section, type, question, [correct, wrong, wrong, wrong], explanation, subtopic, passageKey]
+const Q=[
+["GA","m",`Match Column I (monument in Delhi) with Column II (person associated with building it):\na. Qutub Minar (construction begun by)   i. Shah Jahan\nb. Red Fort   ii. Bega Begum\nc. Humayun's Tomb (commissioned by)   iii. Qutb-ud-din Aibak\nd. Purana Qila (rebuilt by)   iv. Sher Shah Suri`,["a-iii, b-i, c-ii, d-iv","a-i, b-iii, c-ii, d-iv","a-iii, b-i, c-iv, d-ii","a-ii, b-i, c-iii, d-iv"],"Aibak began the Qutub Minar (Iltutmish completed it); Shah Jahan built the Red Fort; Humayun's widow Bega Begum commissioned his tomb; Sher Shah Suri rebuilt the Purana Qila."],
+["GA","st",`Consider the following statements about Article 21A of the Constitution:\nI. It was inserted by the 86th Constitutional Amendment, 2002.\nII. It provides free and compulsory education to children aged 6 to 14 years.\nIII. It is a Directive Principle of State Policy.\nIV. The RTE Act, 2009 was enacted to give effect to it.\nWhich of the statements are correct?`,["I, II and IV only","I and II only","II, III and IV only","I, III and IV only"],"Article 21A is a Fundamental Right (Part III), not a Directive Principle. The other three statements are correct."],
+["GA","s",`Arrange these events in chronological order:\nI. Jallianwala Bagh massacre\nII. Partition of Bengal\nIII. Quit India Movement\nIV. Dandi March`,["II, I, IV, III","I, II, IV, III","II, I, III, IV","II, IV, I, III"],"Partition of Bengal 1905 → Jallianwala Bagh 1919 → Dandi March 1930 → Quit India 1942."],
+["GA","d",`The decision to shift the capital of British India from Calcutta to Delhi was announced in:`,["1911","1905","1919","1931"],"It was announced at the Delhi Durbar of 1911. New Delhi was formally inaugurated in 1931."],
+["GA","d",`Special provisions with respect to the National Capital Territory of Delhi are contained in:`,["Article 239AA","Article 370","Article 371A","Article 244"],"Article 239AA was inserted by the 69th Amendment, 1991 and gives Delhi a Legislative Assembly."],
+["GA","m",`Match the national park with its state:\na. Kaziranga   i. Kerala\nb. Gir   ii. Uttarakhand\nc. Jim Corbett   iii. Assam\nd. Periyar   iv. Gujarat`,["a-iii, b-iv, c-ii, d-i","a-iv, b-iii, c-ii, d-i","a-iii, b-iv, c-i, d-ii","a-ii, b-iv, c-iii, d-i"],"Kaziranga – Assam; Gir – Gujarat; Jim Corbett – Uttarakhand; Periyar – Kerala."],
+["GA","st",`Consider the following statements about human blood:\nI. Mature red blood cells in mammals do not have a nucleus.\nII. Platelets help in the clotting of blood.\nIII. White blood cells are the main carriers of oxygen.\nIV. Blood group O is called the universal donor.\nWhich of the statements are correct?`,["Only I, II and IV","Only I and II","Only II, III and IV","Only I, III and IV"],"Haemoglobin in red blood cells carries oxygen; white blood cells fight infection."],
+["GA","s",`Arrange the layers of the atmosphere from the Earth's surface upwards:\nI. Mesosphere\nII. Troposphere\nIII. Thermosphere\nIV. Stratosphere`,["II, IV, I, III","II, I, IV, III","IV, II, I, III","II, IV, III, I"],"Troposphere → Stratosphere (ozone layer) → Mesosphere → Thermosphere."],
+["GA","d",`In India, the repo rate is decided by the:`,["Monetary Policy Committee of the RBI","Union Ministry of Finance","SEBI","NITI Aayog"],"The six-member Monetary Policy Committee of the RBI sets the repo rate."],
+["GA","d",`The oath of office to the President of India is administered by the:`,["Chief Justice of India","Vice-President","Prime Minister","Speaker of the Lok Sabha"],"Under Article 60, the Chief Justice of India (or the senior-most Supreme Court judge) administers the oath."],
+["GA","d",`India's National Space Day, marking the Chandrayaan-3 landing near the Moon's south pole, is observed on:`,["23 August","14 July","15 August","2 September"],"Chandrayaan-3's Vikram lander touched down on 23 August 2023."],
+["GA","d",`The G20 Leaders' Summit held in New Delhi in September 2023 took place at:`,["Bharat Mandapam","Vigyan Bhawan","Yashobhoomi","Talkatora Stadium"],"Bharat Mandapam is the convention centre at Pragati Maidan."],
+["GA","d",`How many medals did India win at the Paris 2024 Olympic Games?`,["6","7","5","4"],"India won 1 silver (Neeraj Chopra) and 5 bronze. Tokyo 2020 was India's best with 7."],
+["GA","d",`Which Indian state has the longest coastline?`,["Gujarat","Andhra Pradesh","Tamil Nadu","Maharashtra"],"Gujarat has the longest mainland coastline, about 1,600 km."],
+["GA","m",`Match the book with its author:\na. The Discovery of India   i. Premchand\nb. Gitanjali   ii. A.P.J. Abdul Kalam\nc. Godaan   iii. Jawaharlal Nehru\nd. Wings of Fire   iv. Rabindranath Tagore`,["a-iii, b-iv, c-i, d-ii","a-iv, b-iii, c-i, d-ii","a-iii, b-iv, c-ii, d-i","a-i, b-iv, c-iii, d-ii"],"Nehru wrote The Discovery of India in Ahmednagar Fort jail; Gitanjali won Tagore the 1913 Nobel Prize."],
+["GA","m",`Match the vitamin with the disease caused by its deficiency:\na. Vitamin A   i. Beriberi\nb. Vitamin B1   ii. Scurvy\nc. Vitamin C   iii. Rickets\nd. Vitamin D   iv. Night blindness`,["a-iv, b-i, c-ii, d-iii","a-iv, b-ii, c-i, d-iii","a-iii, b-i, c-ii, d-iv","a-i, b-iv, c-ii, d-iii"],"A – night blindness; B1 (thiamine) – beriberi; C – scurvy; D – rickets."],
+["GA","d",`Teachers' Day in India (5 September) marks the birth anniversary of:`,["Dr Sarvepalli Radhakrishnan","Dr Zakir Husain","Savitribai Phule","Maulana Abul Kalam Azad"],"Maulana Azad's birthday (11 November) is National Education Day."],
+["GA","ar",`Assertion (A): Air quality in Delhi often becomes severe in November.\nReason (R): Stubble burning in neighbouring states and winter temperature inversion trap pollutants close to the ground.`,AR,"Both are true, and R explains A: inversion and low wind speeds stop pollutants from dispersing."],
+["GA","st",`Consider the following statements about GST:\nI. It came into force on 1 July 2017.\nII. It was introduced through the 101st Constitutional Amendment.\nIII. The GST Council is chaired by the Union Finance Minister.\nIV. GST replaced income tax.\nWhich are correct?`,["I, II and III only","I and II only","I, II and IV only","II, III and IV only"],"GST is an indirect tax and replaced taxes such as VAT and service tax. Income tax is a direct tax and still exists."],
+["GA","s",`Arrange the dynasties of the Delhi Sultanate in chronological order:\nI. Tughlaq  II. Slave (Mamluk)  III. Lodi  IV. Khalji  V. Sayyid`,["II, IV, I, V, III","II, I, IV, V, III","IV, II, I, V, III","II, IV, I, III, V"],"Slave (1206) → Khalji (1290) → Tughlaq (1320) → Sayyid (1414) → Lodi (1451–1526)."],
+
+["RE","d",`Find the next term: 3, 8, 15, 24, 35, ?`,["48","46","49","50"],"The terms are n² − 1 for n = 2 to 6, so the next is 7² − 1 = 48."],
+["RE","d",`Find the next letter: B, E, I, N, ?`,["T","S","U","R"],"The gaps are +3, +4, +5, +6: N (14) + 6 = T (20)."],
+["RE","d",`Doctor : Hospital :: Teacher : ?`,["School","Student","Book","Chalk"],"The relation is a professional and their place of work."],
+["RE","d",`If TEACHER is coded as VGCEJGT, how is SCHOOL coded?`,["UEJQQN","UEJQQM","TDIPPM","UEIQQN"],"Each letter moves 2 places forward: S→U, C→E, H→J, O→Q, O→Q, L→N."],
+["RE","d",`Pointing to a boy in a photograph, Riya said, "He is the son of the only son of my grandfather." How is the boy related to Riya?`,["Brother","Cousin","Father","Uncle"],"The only son of Riya's grandfather is her father, so his son is her brother."],
+["RE","d",`Aman walks 5 km north, turns right and walks 3 km, then turns right again and walks 5 km. How far is he from the start, and in which direction?`,["3 km East","3 km West","5 km North","13 km East"],"The north and south legs cancel out, leaving 3 km east."],
+["RE","d",`1 January 2027 is a Friday. What day of the week will 1 March 2027 be?`,["Monday","Sunday","Tuesday","Thursday"],"31 + 28 = 59 days; 59 ÷ 7 leaves 3 odd days; Friday + 3 = Monday."],
+["RE","d",`What is the angle between the hour and minute hands of a clock at 3:40?`,["130°","120°","140°","150°"],"|30 × 3 − 5.5 × 40| = |90 − 220| = 130°."],
+["RE","m",`Match each series in Column I with its next term in Column II:\na. 2, 6, 12, 20, ?   i. 19\nb. 1, 8, 27, 64, ?   ii. 30\nc. 5, 10, 20, 40, ?   iii. 125\nd. 7, 11, 13, 17, ?   iv. 80`,["a-ii, b-iii, c-iv, d-i","a-iii, b-ii, c-iv, d-i","a-ii, b-iii, c-i, d-iv","a-iv, b-iii, c-ii, d-i"],"a: n(n+1) gives 30; b: cubes give 125; c: doubling gives 80; d: primes give 19."],
+["RE","d",`Statements: All teachers are graduates. Some graduates are players.\nConclusions: I. Some teachers are players. II. Some players are graduates.`,["Only conclusion II follows","Only conclusion I follows","Both follow","Neither follows"],"'Some graduates are players' converts to II. Nothing definitely links teachers to players."],
+["RE","s",`Five books A, B, C, D and E are placed in a row from left to right. B is immediately to the right of A. C is at the right end. D is immediately to the left of C. E is somewhere to the left of A. Which arrangement satisfies every condition?`,["E-A-B-D-C","A-B-E-D-C","E-D-A-B-C","D-E-A-B-C"],"C is last and D is next to it; the block A-B must follow E, so the order is E, A, B, D, C."],
+["RE","d",`Find the odd one out: Mercury, Venus, Moon, Mars`,["Moon","Mercury","Venus","Mars"],"The Moon is a natural satellite; the others are planets."],
+["RE","d",`A cube painted on all faces is cut into 27 equal smaller cubes. How many small cubes have no painted face?`,["1","0","8","6"],"Only the centre cube is unpainted: (3 − 2)³ = 1."],
+["RE","d",`In a class of 40 students, 25 like Maths, 20 like Science and 10 like both. How many like neither?`,["5","15","10","0"],"Those who like at least one subject: 25 + 20 − 10 = 35, so 40 − 35 = 5."],
+["RE","d",`Ravi is 12th from the top and 18th from the bottom of a class. How many students are in the class?`,["29","30","28","31"],"12 + 18 − 1 = 29."],
+["RE","d",`A survey finds that students who use the school library more often score higher in exams. The school concludes that using the library causes higher scores. Which finding most seriously weakens this conclusion?`,["Students who use the library more were already high scorers before the library opened","Library users also borrow more storybooks","Library users score higher in every subject","The library has more books this year than last year"],"If the high scorers were already scoring high, the cause may be the type of student, not the library."],
+["RE","d",`If '+' means '×', '−' means '÷', '×' means '−' and '÷' means '+', find the value of: 16 − 4 + 3 ÷ 5 × 2`,["15","13","17","20"],"The expression becomes 16 ÷ 4 × 3 + 5 − 2 = 12 + 5 − 2 = 15."],
+["RE","s",`Arrange these words in dictionary order:\nI. Team  II. Teacher  III. Tea  IV. Tear  V. Teach`,["III, V, II, I, IV","III, II, V, I, IV","V, III, II, IV, I","III, V, II, IV, I"],"Tea → Teach → Teacher → Team → Tear."],
+["RE","d",`A clock shows 3:15. What time does its mirror image show?`,["8:45","9:45","8:15","9:15"],"For a mirror image, subtract from 11:60: 11:60 − 3:15 = 8:45."],
+["RE","d",`7 : 50 :: 9 : ?`,["82","81","80","90"],"The rule is n² + 1: 7² + 1 = 50, so 9² + 1 = 82."],
+
+["NU","d",`35% of 840 + 15% of 460 = ?`,["363","353","373","383"],"294 + 69 = 363."],
+["NU","d",`1.25 × 0.8 ÷ 0.5 + 3 = ?`,["5","3.5","2.5","4"],"1.25 × 0.8 = 1; 1 ÷ 0.5 = 2; 2 + 3 = 5."],
+["NU","d",`A shopkeeper marks goods 40% above cost price and gives a 20% discount. What is the profit percentage?`,["12%","20%","10%","8%"],"1.4 × 0.8 = 1.12, which is a 12% profit."],
+["NU","d",`A sum doubles itself in 10 years at simple interest. What is the rate of interest per annum?`,["10%","5%","12.5%","20%"],"Interest equals the principal in 10 years, so the rate is 100 ÷ 10 = 10%."],
+["NU","d",`What is the compound interest on ₹10,000 at 10% per annum for 2 years, compounded annually?`,["₹2,100","₹2,000","₹2,200","₹2,010"],"10,000 × 1.21 = 12,100, so CI = ₹2,100."],
+["NU","d",`If A : B = 2 : 3 and B : C = 4 : 5, then A : B : C = ?`,["8 : 12 : 15","2 : 3 : 5","8 : 12 : 10","6 : 12 : 15"],"Make B equal: A : B = 8 : 12 and B : C = 12 : 15."],
+["NU","d",`What is the average of the first 20 even natural numbers?`,["21","20","22","10.5"],"Their sum is 20 × 21 = 420, and 420 ÷ 20 = 21."],
+["NU","d",`A can finish a work in 12 days and B in 18 days. How long will they take working together?`,["7.2 days","7.5 days","6 days","15 days"],"1/12 + 1/18 = 5/36 per day, so together they take 36/5 = 7.2 days."],
+["NU","d",`A 240 m long train crosses a pole in 12 seconds. What is its speed?`,["72 km/h","20 km/h","60 km/h","80 km/h"],"240 ÷ 12 = 20 m/s, and 20 × 18/5 = 72 km/h."],
+["NU","d",`The circumference of a circle is 44 cm. What is its area?`,["154 cm²","144 cm²","616 cm²","77 cm²"],"2πr = 44 gives r = 7, so the area is 22/7 × 49 = 154 cm²."],
+["NU","m",`Match Column I with Column II:\na. 20% of 450   i. 12\nb. √1764   ii. 37.5%\nc. HCF of 36 and 48   iii. 42\nd. 3/8 as a percentage   iv. 90`,["a-iv, b-iii, c-i, d-ii","a-iii, b-iv, c-i, d-ii","a-iv, b-iii, c-ii, d-i","a-iv, b-i, c-iii, d-ii"],"90; 42 (since 42² = 1764); 12; 37.5%."],
+["NU","s",`Arrange the steps to find the percentage increase in a price:\nI. Find the increase (new value − old value).\nII. Divide the increase by the original value.\nIII. Multiply by 100.\nIV. Identify the original and the new values.`,["IV, I, II, III","I, II, III, IV","IV, II, I, III","I, IV, II, III"],"First identify the values, then find the increase, divide by the original and multiply by 100."],
+["NU","st",`Consider the following statements:\nI. Every prime number is odd.\nII. 1 is neither prime nor composite.\nIII. The product of two consecutive integers is always even.\nIV. The sum of two odd numbers is always odd.\nWhich are correct?`,["II and III only","I and II only","III and IV only","I and IV only"],"2 is an even prime, so I is false. Odd + odd is even, so IV is false."],
+["NU","d",`The ratio of the present ages of a father and his son is 7 : 2. After 10 years it will be 9 : 4. What is the father's present age?`,["35 years","40 years","30 years","45 years"],"(7x + 10)/(2x + 10) = 9/4 gives x = 5, so the father is 35."],
+["NU","d",`A town's population of 20,000 increases by 10% and then decreases by 10%. What is the new population?`,["19,800","20,000","19,000","20,200"],"20,000 × 1.1 × 0.9 = 19,800. An equal percentage rise and fall always gives a net loss."],
+["NU","d",`How many numbers from 1 to 100 are divisible by 7?`,["14","15","13","12"],"100 ÷ 7 = 14 remainder 2, so there are 14."],
+["NU","d",`The total surface area of a cube is 150 cm². What is its volume?`,["125 cm³","150 cm³","216 cm³","64 cm³"],"6a² = 150 gives a = 5, so the volume is 125 cm³."],
+["NU","d",`The marks of five students are 45, 52, 60, 48 and 55. What is the median?`,["52","55","48","50"],"In order: 45, 48, 52, 55, 60. The middle value is 52."],
+["NU","d",`If 12 pens cost ₹180, what is the cost of 20 pens?`,["₹300","₹280","₹320","₹360"],"Each pen costs ₹15, and 15 × 20 = ₹300."],
+["NU","d",`Which fraction is the largest: 2/3, 3/5, 5/8, 7/12?`,["2/3","3/5","5/8","7/12"],"In decimals: 0.667, 0.6, 0.625, 0.583."],
+
+["HI","d",`गद्यांश के अनुसार सच्ची शिक्षा क्या करती है?`,["बालक में छिपी संभावनाओं को जगाकर उसे संवेदनशील नागरिक बनाती है","केवल पुस्तकों का ज्ञान देती है","बच्चे को अधिक अंक दिलाती है","बच्चे को रटने का अभ्यास कराती है"],"गद्यांश की दूसरी पंक्ति में यही बात कही गई है।","","HI"],
+["HI","d",`'जिज्ञासा को पंख देना' का आशय है:`,["जिज्ञासा को बढ़ावा देना","जिज्ञासा समाप्त करना","बच्चे को उड़ना सिखाना","प्रश्नों को टालना"],"पंख देना यानी आगे बढ़ने की शक्ति देना।"],
+["HI","d",`'संवेदनशील' शब्द में प्रत्यय है:`,["शील","सं","वेदन","ल"],"संवेदन + शील = संवेदनशील।"],
+["HI","d",`'कुंद कर देना' का अर्थ है:`,["धार या क्षमता कम कर देना","तेज कर देना","सुंदर बना देना","पूरा कर देना"],"कुंद का अर्थ है भोथरा (बिना धार का)।"],
+["HI","d",`गद्यांश का सबसे उपयुक्त शीर्षक है:`,["सच्ची शिक्षा","पुस्तकों का महत्व","परीक्षा की तैयारी","रटने के लाभ"],"पूरा गद्यांश सच्ची शिक्षा के स्वरूप पर केंद्रित है।"],
+["HI","d",`'विद्यालय' का सही संधि-विच्छेद है:`,["विद्या + आलय","विद्य + आलय","विद्या + लय","विद् + यालय"],"आ + आ = आ (दीर्घ स्वर संधि)।"],
+["HI","m",`समस्त पद को उसके समास से सुमेलित कीजिए:\na. राजपुत्र   i. द्विगु\nb. नीलकमल   ii. अव्ययीभाव\nc. चौराहा   iii. तत्पुरुष\nd. यथाशक्ति   iv. कर्मधारय`,["a-iii, b-iv, c-i, d-ii","a-iv, b-iii, c-i, d-ii","a-iii, b-iv, c-ii, d-i","a-i, b-iv, c-iii, d-ii"],"राजा का पुत्र – तत्पुरुष; नीला है जो कमल – कर्मधारय; चार राहों का समूह – द्विगु; शक्ति के अनुसार – अव्ययीभाव।"],
+["HI","d",`'आस्तिक' का विलोम शब्द है:`,["नास्तिक","अनास्तिक","अस्तिक","निरास्तिक"],"आस्तिक यानी ईश्वर में विश्वास रखने वाला; नास्तिक यानी विश्वास न रखने वाला।"],
+["HI","d",`निम्नलिखित में से कौन-सा शब्द 'जल' का पर्यायवाची नहीं है?`,["अनल","नीर","वारि","तोय"],"अनल का अर्थ आग है।"],
+["HI","d",`'नौ दो ग्यारह होना' मुहावरे का अर्थ है:`,["भाग जाना","हिसाब लगाना","लाभ कमाना","झगड़ा करना"],"यह मुहावरा चुपचाप भाग जाने के अर्थ में प्रयुक्त होता है।"],
+["HI","d",`'अधजल गगरी छलकत जाए' लोकोक्ति का अर्थ है:`,["कम ज्ञान वाला अधिक दिखावा करता है","आधा काम करना","पानी बर्बाद करना","धैर्य रखना"],"अधूरा ज्ञान रखने वाला अधिक इतराता है।"],
+["HI","d",`शुद्ध वाक्य चुनिए:`,["मुझे यह काम करना है।","मैंने यह काम करना है।","मेरे को यह काम करना है।","मैं यह काम करना है।"],"कर्तव्य के भाव में 'मुझे' के साथ 'करना है' का प्रयोग होता है।"],
+["HI","d",`'जिसका कोई शत्रु न जन्मा हो' के लिए एक शब्द है:`,["अजातशत्रु","शत्रुघ्न","निःशत्रु","अरिहंत"],"अ + जात + शत्रु = जिसका शत्रु पैदा ही न हुआ हो।"],
+["HI","d",`'अग्नि' का तद्भव रूप है:`,["आग","अनल","पावक","ज्वाला"],"अनल, पावक और ज्वाला तत्सम शब्द हैं।"],
+["HI","st",`उपसर्ग के संबंध में निम्नलिखित कथनों पर विचार कीजिए:\nI. 'अभिमान' में 'अभि' उपसर्ग है।\nII. 'प्रत्येक' में 'प्रति' उपसर्ग है।\nIII. 'मिठास' में 'आस' उपसर्ग है।\nIV. 'अनपढ़' में 'अन' उपसर्ग है।\nसही कथन चुनिए:`,["I, II और IV","I और II","II, III और IV","I, III और IV"],"'आस' प्रत्यय है, उपसर्ग नहीं, क्योंकि वह शब्द के अंत में जुड़ता है।"],
+["HI","m",`पंक्ति को उसके अलंकार से सुमेलित कीजिए:\na. चरण-कमल बंदौं हरि राई   i. उपमा\nb. मुख चंद्रमा-सा सुंदर है   ii. रूपक\nc. कनक कनक ते सौ गुनी मादकता अधिकाय   iii. अनुप्रास\nd. चारु चंद्र की चंचल किरणें   iv. यमक`,["a-ii, b-i, c-iv, d-iii","a-i, b-ii, c-iv, d-iii","a-ii, b-i, c-iii, d-iv","a-iv, b-i, c-ii, d-iii"],"चरण-कमल में अभेद (रूपक); 'सा' वाचक शब्द (उपमा); कनक के दो अर्थ (यमक); 'च' वर्ण की आवृत्ति (अनुप्रास)।"],
+["HI","d",`शुद्ध वर्तनी वाला शब्द चुनिए:`,["आशीर्वाद","आर्शीवाद","आशिर्वाद","आर्शिवाद"],"आशीः + वाद = आशीर्वाद।"],
+["HI","d",`'राम ने रावण को बाण से मारा' में 'बाण से' कौन-सा कारक है?`,["करण","कर्म","अपादान","संप्रदान"],"जिस साधन से क्रिया हो, वह करण कारक है। अपादान में 'से' अलग होने के अर्थ में आता है।"],
+["HI","d",`'मोहन पत्र लिखता है' का कर्मवाच्य रूप है:`,["मोहन द्वारा पत्र लिखा जाता है।","मोहन पत्र लिखेगा।","मोहन से पत्र लिखा नहीं जाता।","पत्र मोहन लिखता है।"],"कर्मवाच्य में क्रिया कर्म (पत्र) के अनुसार होती है।"],
+["HI","d",`'बुढ़ापा' कौन-सी संज्ञा है?`,["भाववाचक","जातिवाचक","व्यक्तिवाचक","समूहवाचक"],"बूढ़ा + आपा: अवस्था का बोध कराने वाली भाववाचक संज्ञा।"],
+
+["EN","d",`According to the passage, stories develop empathy because they:`,["let us briefly live inside another person's experience","improve our vocabulary","increase attention span","are read for pleasure by adults"],"The passage links empathy to living 'inside another person's experience'.","","EN"],
+["EN","d",`The author suggests that children should be:`,["surrounded by books that match their interests and shown adults reading","punished for not reading","forced to read for an hour daily","given only textbooks"],"Look at the last sentence of the passage."],
+["EN","d",`The word 'chore' in the passage means:`,["a tedious task","a reward","a hobby","a story"],"A chore is a routine task, often unpleasant."],
+["EN","d",`The tone of the passage is mainly:`,["advisory","sarcastic","humorous","angry"],"It gives advice on how to build a reading habit."],
+["EN","d",`'Reading is to the mind what exercise is to the body' is an example of:`,["Analogy","Personification","Hyperbole","Irony"],"It compares two relationships to explain one through the other."],
+["EN","d",`Spot the part with an error: Each of the students have (A) / submitted the (B) / project on time (C) / No error (D)`,["A","B","C","D"],"'Each of' takes a singular verb: 'Each of the students has'."],
+["EN","d",`She has been teaching here ___ 2019.`,["since","for","from","by"],"'Since' is used with a point in time; 'for' with a period of time."],
+["EN","d",`Choose the synonym of 'Diligent':`,["Hard-working","Lazy","Careless","Clever"],"Diligent means showing care and effort."],
+["EN","d",`Choose the antonym of 'Scarce':`,["Abundant","Rare","Limited","Short"],"Scarce means insufficient; its opposite is abundant."],
+["EN","d",`'To burn the midnight oil' means:`,["to work or study late into the night","to waste resources","to cook at night","to start a fire"],"This is a common idiom for late-night study."],
+["EN","d",`One word for 'a person who can speak two languages':`,["Bilingual","Biennial","Bipartisan","Bilateral"],"Bi- (two) + lingual (language)."],
+["EN","d",`Choose the passive form of: "The teacher praised the students."`,["The students were praised by the teacher.","The students are praised by the teacher.","The students had been praised by the teacher.","The teacher was praised by the students."],"In simple past passive, use was/were + past participle."],
+["EN","d",`Choose the indirect form of: He said, "I am tired."`,["He said that he was tired.","He said that I am tired.","He said that he is tired.","He says that he was tired."],"With a past reporting verb, change the pronoun and backshift the tense."],
+["EN","m",`Match the sentence with its tense:\na. She has finished her work.   i. Simple present\nb. They were playing.   ii. Future perfect\nc. He will have left by noon.   iii. Past continuous\nd. I write daily.   iv. Present perfect`,["a-iv, b-iii, c-ii, d-i","a-iii, b-iv, c-ii, d-i","a-iv, b-iii, c-i, d-ii","a-ii, b-iii, c-iv, d-i"],"has + V3 is present perfect; was/were + -ing is past continuous; will have + V3 is future perfect."],
+["EN","s",`Rearrange the parts to form a correct sentence:\nP: The children  Q: in the garden  R: were playing  S: happily`,["P R S Q","P S R Q","Q P R S","R P S Q"],"The children were playing happily in the garden."],
+["EN","d",`He is ___ honest man.`,["an","a","the","no article"],"'Honest' begins with a vowel sound because the 'h' is silent."],
+["EN","st",`Consider the following statements:\nI. 'Fewer' is used with countable nouns.\nII. 'Less' is used with countable nouns.\nIII. 'Much' is used with uncountable nouns.\nIV. 'Many' is used with uncountable nouns.\nWhich are correct?`,["I and III only","I and II only","II and IV only","III and IV only"],"Fewer and many go with countable nouns; less and much go with uncountable nouns."],
+["EN","d",`He is good ___ mathematics.`,["at","in","on","with"],"The fixed phrase is 'good at'."],
+["EN","d",`Choose the correctly spelt word:`,["Accommodation","Accomodation","Acommodation","Accommodaton"],"It has a double c and a double m."],
+["EN","d",`Which sentence uses the apostrophe correctly?`,["The children's books are on the shelf.","The childrens' books are on the shelf.","The childrens books are on the shelf.","The childrens's books are on the shelf."],"'Children' is already plural, so add 's."],
+
+["B","m",`Match Piaget's stage with its age range:\na. Sensorimotor   i. 11 years onwards\nb. Pre-operational   ii. 7–11 years\nc. Concrete operational   iii. Birth–2 years\nd. Formal operational   iv. 2–7 years`,["a-iii, b-iv, c-ii, d-i","a-iv, b-iii, c-ii, d-i","a-iii, b-iv, c-i, d-ii","a-iii, b-ii, c-iv, d-i"],"These are Piaget's four stages of cognitive development.","CDP"],
+["B","d",`A child says a tall, thin glass holds more water than a short, wide glass, although both hold the same amount. The child has not yet developed:`,["Conservation","Object permanence","Egocentrism","Animism"],"Conservation develops in the concrete operational stage. This child is pre-operational.","CDP"],
+["B","d",`'The difference between what a child can do alone and what the child can do with help from a more knowledgeable other' describes:`,["Zone of Proximal Development","Schema","Equilibration","Readiness"],"Vygotsky's ZPD.","CDP"],
+["B","d",`A teacher gives a lot of help at first and withdraws it gradually as the learner becomes competent. This is called:`,["Scaffolding","Assimilation","Conditioning","Shaping"],"The term was given by Wood, Bruner and Ross and builds on Vygotsky's ideas.","CDP"],
+["B","s",`Arrange Kohlberg's stages of moral development in order:\nI. Social contract orientation\nII. Obedience and punishment orientation\nIII. Good boy–good girl orientation\nIV. Law and order orientation`,["II, III, IV, I","II, IV, III, I","III, II, IV, I","II, III, I, IV"],"Stage 1 obedience → stage 3 good boy/girl → stage 4 law and order → stage 5 social contract.","CDP"],
+["B","st",`Consider the following principles of development:\nI. Development is continuous.\nII. Development proceeds from head to toe (cephalocaudal).\nIII. All children develop at the same rate.\nIV. Development proceeds from general to specific.\nWhich are correct?`,["I, II and IV only","I and II only","II, III and IV only","I, III and IV only"],"Development follows the same sequence in all children, but its rate differs from child to child.","CDP"],
+["B","d",`Studies of identical twins raised apart are mainly used to understand:`,["the relative influence of heredity and environment","the effect of diet on height","language acquisition","peer pressure"],"Identical twins share the same genes, so differences between them point to the environment.","CDP"],
+["B","d",`According to Erikson, the psychosocial crisis of the primary school years (about 6–12 years) is:`,["Industry vs inferiority","Trust vs mistrust","Identity vs role confusion","Initiative vs guilt"],"School-age children gain competence by completing tasks.","CDP"],
+["B","d",`Bandura's Bobo doll experiment is associated with:`,["Observational (social) learning","Classical conditioning","Insight learning","Trial-and-error learning"],"Children imitated the aggression they saw a model show.","CDP"],
+["B","m",`Match the psychologist with the theory:\na. Pavlov   i. Insight learning\nb. Skinner   ii. Trial and error\nc. Thorndike   iii. Operant conditioning\nd. Köhler   iv. Classical conditioning`,["a-iv, b-iii, c-ii, d-i","a-iii, b-iv, c-ii, d-i","a-iv, b-iii, c-i, d-ii","a-ii, b-iii, c-iv, d-i"],"Pavlov used dogs, Skinner a box, Thorndike a cat in a puzzle box, Köhler chimpanzees.","CDP"],
+["B","d",`In operant conditioning, 'negative reinforcement' means:`,["removing an unpleasant stimulus to increase a behaviour","punishing a behaviour","ignoring a behaviour","giving a reward to stop a behaviour"],"Negative reinforcement is not punishment. It increases behaviour by taking something unpleasant away.","CDP"],
+["B","d",`A child understands her own feelings well and reflects on her strengths. In Gardner's theory, this is:`,["Intrapersonal intelligence","Interpersonal intelligence","Naturalistic intelligence","Logical-mathematical intelligence"],"Interpersonal intelligence is understanding others; intrapersonal is understanding oneself.","CDP"],
+["B","d",`A child's mental age is 12 years and chronological age is 10 years. The child's IQ is:`,["120","83","100","112"],"IQ = (MA ÷ CA) × 100 = 120.","CDP"],
+["B","d",`Which is an example of intrinsic motivation?`,["A child solves puzzles because she enjoys them","A child studies to win a prize","A child completes homework to avoid scolding","A child reads to get a star sticker"],"Intrinsic motivation comes from the activity itself.","CDP"],
+["B","d",`A stage in learning when no visible progress occurs for a while is called:`,["Learning plateau","Transfer of learning","Forgetting curve","Reinforcement"],"Plateaus are normal. Changing the method or giving rest helps the learner move past one.","CDP"],
+["B","ar",`Assertion (A): Children are not passive recipients of knowledge.\nReason (R): Children actively construct knowledge through interaction with their environment.`,AR,"This is the constructivist view of Piaget and Vygotsky, which NCF 2005 supports.","CDP"],
+["B","d",`A teacher always gives cleaning duties to girls and lifting work to boys. This reflects:`,["Gender stereotyping","Gender equality","Inclusive practice","Co-operative learning"],"Assigning roles by gender reinforces stereotypes.","CDP"],
+["B","d",`'List as many uses of a brick as you can.' This task develops:`,["Divergent thinking","Convergent thinking","Rote memory","Reflex action"],"Divergent thinking produces many possible answers, which is a mark of creativity.","CDP"],
+["B","d",`From a constructivist point of view, children's errors are:`,["windows into their thinking that help plan teaching","signs of carelessness to be punished","to be ignored","proof of low intelligence"],"Analysing errors shows the teacher what to address.","CDP"],
+["B","s",`Arrange Bruner's modes of representation in the order in which they develop:\nI. Symbolic  II. Enactive  III. Iconic`,["II, III, I","III, II, I","II, I, III","I, III, II"],"Enactive (action) → Iconic (images) → Symbolic (language and symbols).","CDP"],
+["B","d",`'Storm and stress' as a description of adolescence was given by:`,["G. Stanley Hall","Jean Piaget","Sigmund Freud","Lev Vygotsky"],"Stanley Hall is often called the father of adolescent psychology.","CDP"],
+["B","d",`The primary agent of socialisation for a young child is the:`,["Family","School","Media","Peer group"],"The school is the secondary agent.","CDP"],
+["B","d",`'Metacognition' means:`,["thinking about one's own thinking","memorising facts","learning by imitation","physical development"],"Planning, monitoring and evaluating one's own learning.","CDP"],
+["B","d",`'Learning by doing' is mainly associated with:`,["John Dewey","B.F. Skinner","Ivan Pavlov","Alfred Binet"],"Dewey's progressive, experience-based education.","CDP"],
+["B","d",`In Piaget's theory, fitting new information into an existing schema is called:`,["Assimilation","Accommodation","Equilibration","Adaptation"],"Accommodation is changing the schema itself to fit new information.","CDP"],
+["B","s",`Arrange these stages of early language development in order:\nI. Babbling\nII. Two-word (telegraphic) speech\nIII. Cooing\nIV. One-word (holophrastic) speech`,["III, I, IV, II","I, III, IV, II","III, IV, I, II","III, I, II, IV"],"Cooing (about 2 months) → babbling (about 6 months) → one word (about 1 year) → two words (about 2 years).","CDP"],
+["B","d",`The Language Acquisition Device (LAD) was proposed by:`,["Noam Chomsky","Lev Vygotsky","Jean Piaget","B.F. Skinner"],"Chomsky held that humans have an innate capacity for language.","CDP"],
+["B","d",`The concept of 'Emotional Intelligence' was popularised by:`,["Daniel Goleman","Howard Gardner","Robert Sternberg","Charles Spearman"],"Goleman's 1995 book made the idea widely known.","CDP"],
+["B","d",`Which is a characteristic of Piaget's concrete operational stage?`,["Logical thinking about concrete objects, including reversibility","Abstract hypothetical reasoning","Object permanence developing for the first time","Thinking dominated by egocentrism and animism"],"Abstract reasoning belongs to the formal operational stage, and egocentrism to the pre-operational stage.","CDP"],
+["B","d",`In early childhood, play mainly:`,["supports cognitive, social, emotional and physical development","wastes learning time","is useful only for physical health","should be replaced by worksheets"],"NCF-FS 2022 treats play as central to learning.","CDP"],
+
+["B","d",`How many types of disability are recognised under the Rights of Persons with Disabilities Act, 2016?`,["21","7","15","25"],"The earlier 1995 Act recognised 7.","INC"],
+["B","d",`Dyscalculia is a learning disability related to:`,["numbers and mathematics","reading","writing","motor coordination"],"Dyslexia affects reading, dysgraphia writing and dyspraxia motor coordination.","INC"],
+["B","d",`A child's handwriting is very poor, and the child struggles to form letters and space words. This may indicate:`,["Dysgraphia","Dyscalculia","Dyslexia","Aphasia"],"Dysgraphia is a difficulty with writing.","INC"],
+["B","s",`Arrange the steps for supporting a child with a suspected learning disability:\nI. Refer to a specialist or resource teacher for detailed assessment\nII. Classroom observation and screening by the teacher\nIII. Prepare and implement an Individualised Education Plan (IEP)\nIV. Monitor and review progress`,["II, I, III, IV","I, II, III, IV","II, III, I, IV","IV, II, I, III"],"Observe → refer → IEP → monitor.","INC"],
+["B","d",`Inclusive education means:`,["all children learn together in mainstream classrooms with the support they need","children with disabilities study in separate schools","only gifted children are given extra attention","children are grouped by ability permanently"],"This is the position of the RPWD Act 2016 and NEP 2020.","INC"],
+["B","d",`The best strategy for a gifted child in a regular class is:`,["enrichment through more challenging, open-ended tasks","giving more of the same worksheets","making the child teach the whole class daily","ignoring the child since they already know"],"Enrichment deepens learning rather than repeating it.","INC"],
+["B","st",`Consider the following statements:\nI. Braille is used by learners with visual impairment.\nII. Sign language supports learners with hearing impairment.\nIII. Inclusive education means separate schools for children with special needs.\nIV. Assistive technology helps children with special needs participate.\nWhich are correct?`,["I, II and IV only","I and II only","II, III and IV only","I, III and IV only"],"Statement III describes segregation, not inclusion.","INC"],
+["B","d",`For a child with ADHD, the teacher should:`,["give short, structured tasks with movement breaks","seat the child at the back alone","give long tasks to build patience","punish the child for restlessness"],"Structure, short tasks and breaks help attention.","INC"],
+
+["B","m",`Match the NEP 2020 school stage with its age group:\na. Foundational   i. 8–11 years\nb. Preparatory   ii. 14–18 years\nc. Middle   iii. 11–14 years\nd. Secondary   iv. 3–8 years`,["a-iv, b-i, c-iii, d-ii","a-i, b-iv, c-iii, d-ii","a-iv, b-i, c-ii, d-iii","a-iv, b-iii, c-i, d-ii"],"NEP 2020 uses a 5+3+3+4 structure.","POL"],
+["B","d",`According to NEP 2020, the medium of instruction should preferably be the mother tongue or home language at least till:`,["Grade 5 (preferably till Grade 8)","Grade 2","Grade 10","Grade 12"],"See paragraph 4.11 of NEP 2020.","POL"],
+["B","d",`The NIPUN Bharat Mission aims that every child achieves foundational literacy and numeracy by the end of:`,["Grade 3","Grade 1","Grade 5","Grade 8"],"NIPUN Bharat was launched in 2021.","POL"],
+["B","d",`Section 12(1)(c) of the RTE Act, 2009 provides for:`,["25% reservation for disadvantaged children in private unaided schools","no detention till Class 8","pupil–teacher ratio","teacher qualifications"],"These seats are for children from weaker and disadvantaged groups at entry level.","POL"],
+["B","d",`Under the RTE Act, the pupil–teacher ratio at the primary level should be:`,["30 : 1","40 : 1","35 : 1","25 : 1"],"For the upper primary level it is 35 : 1.","POL"],
+["B","d",`Section 17 of the RTE Act, 2009 prohibits:`,["physical punishment and mental harassment","private tuition by teachers","capitation fees","screening for admission"],"Section 13 deals with capitation fees and screening; Section 28 with private tuition.","POL"],
+["B","st",`Consider the following statements about NCF 2005:\nI. It recommends connecting knowledge to life outside school.\nII. It recommends a shift away from rote learning.\nIII. It recommends making examinations more rigid.\nIV. It recommends enriching the curriculum beyond textbooks.\nWhich are correct?`,["I, II and IV only","I and II only","II, III and IV only","I, III and IV only"],"NCF 2005 recommends making examinations more flexible and integrated with classroom life.","POL"],
+["B","d",`The National Curriculum Framework for Foundational Stage (NCF-FS), 2022 covers children aged:`,["3–8 years","6–14 years","0–6 years","5–10 years"],"It covers three years of pre-school plus Classes 1 and 2.","POL"],
+["B","d",`The Happiness Curriculum in Delhi government schools mainly focuses on:`,["mindfulness and socio-emotional well-being","competitive exam coaching","vocational training","English speaking skills"],"It was introduced in 2018 for Nursery to Class 8.","POL"],
+["B","d",`PARAKH, set up under NEP 2020, is a:`,["National Assessment Centre","teacher training institute","digital textbook platform","scholarship scheme"],"PARAKH stands for Performance Assessment, Review and Analysis of Knowledge for Holistic Development.","POL"],
+
+["B","d",`When a teacher fixes the weightage of each topic and objective before writing the questions of a test, the tool used is a:`,["Blueprint","Rubric","Answer key","Item bank"],"A blueprint is a table of specifications.","ASM"],
+["B","d",`'Assessment for learning' is mainly:`,["formative, ongoing assessment used to improve teaching and learning","a final exam for grading","a selection test","an IQ test"],"Assessment of learning is summative; assessment as learning is self-assessment.","ASM"],
+["B","d",`A scoring guide that lists criteria and describes levels of performance is a:`,["Rubric","Portfolio","Checklist","Anecdotal record"],"Rubrics make marking transparent and consistent.","ASM"],
+["B","d",`A purposeful collection of a child's work over a period of time is a:`,["Portfolio","Blueprint","Report card","Rating scale"],"A portfolio shows progress over time.","ASM"],
+["B","m",`Match the type of assessment with its purpose:\na. Diagnostic test   i. Ongoing feedback during teaching\nb. Achievement test   ii. Measures learning at the end of a term\nc. Formative assessment   iii. Identifies specific learning difficulties\nd. Summative assessment   iv. Measures how much was learnt after teaching a unit`,["a-iii, b-iv, c-i, d-ii","a-iv, b-iii, c-i, d-ii","a-iii, b-iv, c-ii, d-i","a-i, b-iv, c-iii, d-ii"],"A diagnostic test is often followed by remedial teaching.","ASM"],
+["B","d",`The 360-degree Holistic Progress Card recommended by NEP 2020 includes:`,["self-assessment, peer assessment and teacher assessment","only marks in written exams","only attendance","only teacher remarks"],"It records cognitive, socio-emotional and physical progress.","ASM"],
+
+["B","d",`बच्चे भाषा सबसे स्वाभाविक रूप से कैसे अर्जित करते हैं?`,["घर और परिवेश में स्वाभाविक बातचीत से","व्याकरण के नियम रटकर","केवल लिखने के अभ्यास से","अनुवाद के अभ्यास से"],"भाषा-अर्जन सहज और स्वाभाविक प्रक्रिया है।","HP"],
+["B","d",`भाषा-कौशलों का स्वाभाविक क्रम है:`,["सुनना, बोलना, पढ़ना, लिखना","पढ़ना, लिखना, सुनना, बोलना","बोलना, सुनना, लिखना, पढ़ना","लिखना, पढ़ना, बोलना, सुनना"],"यही LSRW क्रम है।","HP"],
+["B","d",`प्राथमिक कक्षाओं में कविता-शिक्षण का मुख्य उद्देश्य है:`,["आनंद, लय और भाव-बोध का विकास","कविता को रटना","कठिन शब्दों के अर्थ लिखना","कवि की जीवनी याद करना"],"प्राथमिक स्तर पर कविता का आनंद लेना प्रमुख उद्देश्य है।","HP"],
+["B","d",`'संपूर्ण भाषा दृष्टिकोण' (Whole Language Approach) किस पर बल देता है?`,["अर्थपूर्ण संदर्भ में भाषा सीखने पर","अलग-अलग वर्ण रटने पर","केवल व्याकरण पर","केवल अनुवाद पर"],"यह दृष्टिकोण भाषा को टुकड़ों में नहीं, समग्र रूप में देखता है।","HP"],
+["B","d",`कक्षा 2 की एक बच्ची 'मैं जाऊँगी' के स्थान पर 'मैं जाऊँगा' बोलती है। शिक्षक को क्या करना चाहिए?`,["बिना टोके स्वयं सही रूप का प्रयोग करके आदर्श प्रस्तुत करना","तुरंत सबके सामने गलती बताना","उसे दंड देना","सही रूप दस बार लिखवाना"],"सहज सुधार से बच्चे का आत्मविश्वास बना रहता है।","HP"],
+["B","d",`उपचारात्मक शिक्षण का मुख्य उद्देश्य है:`,["निदान की गई कमजोरियों को दूर करना","नया पाठ पढ़ाना","परीक्षा लेना","अच्छे विद्यार्थियों को पुरस्कृत करना"],"पहले निदानात्मक परीक्षण होता है, फिर उपचारात्मक शिक्षण।","HP"],
+["B","m",`पठन-विधि को उसकी विशेषता से सुमेलित कीजिए:\na. वर्ण विधि   i. शिक्षक के उच्चारण को दोहराकर पढ़ना\nb. ध्वनि-साम्य विधि   ii. पहले अक्षरों की पहचान, फिर शब्द\nc. कहानी विधि   iii. रोचक कथा के माध्यम से पढ़ना सिखाना\nd. अनुकरण विधि   iv. समान ध्वनि वाले शब्दों के समूह से पढ़ना`,["a-ii, b-iv, c-iii, d-i","a-iv, b-ii, c-iii, d-i","a-ii, b-iii, c-iv, d-i","a-i, b-iv, c-iii, d-ii"],"उदाहरण के लिए, ध्वनि-साम्य विधि में कल, जल, फल जैसे शब्द साथ पढ़ाए जाते हैं।","HP"],
+["B","d",`कक्षा में बहुभाषिकता को कैसे देखा जाना चाहिए?`,["एक संसाधन के रूप में","एक बाधा के रूप में","अनुशासनहीनता के रूप में","केवल अंग्रेज़ी पर ध्यान देकर"],"NCF 2005 और NEP 2020 दोनों बहुभाषिकता को संसाधन मानते हैं।","HP"],
+["B","d",`प्राथमिक स्तर पर व्याकरण-शिक्षण की सबसे उपयुक्त विधि है:`,["संदर्भ में प्रयोग द्वारा (आगमन विधि)","नियम रटवाना","परिभाषाएँ लिखवाना","अनुवाद विधि"],"उदाहरण से नियम की ओर बढ़ना आगमन विधि है।","HP"],
+["B","d",`भाषा में सतत आकलन के लिए सबसे उपयुक्त साधन है:`,["बच्चे की मौखिक और लिखित अभिव्यक्ति का पोर्टफोलियो","केवल वर्ष के अंत की परीक्षा","केवल श्रुतलेख","केवल व्याकरण परीक्षा"],"पोर्टफोलियो समय के साथ हुई प्रगति दिखाता है।","HP"],
+
+["B","d",`Krashen's idea of 'comprehensible input' is often written as:`,["i + 1","i − 1","i × 2","1 + 1"],"Input should be slightly above the learner's current level.","EP"],
+["B","m",`Match the method with its main feature:\na. Grammar-Translation   i. Meaningful real-life communication\nb. Direct Method   ii. Drills and habit formation\nc. Audio-lingual   iii. Only the target language, no mother tongue\nd. Communicative Language Teaching   iv. Rules and translation`,["a-iv, b-iii, c-ii, d-i","a-iii, b-iv, c-ii, d-i","a-iv, b-ii, c-iii, d-i","a-iv, b-iii, c-i, d-ii"],"CLT is the approach preferred by NCF 2005.","EP"],
+["B","d",`Which activity develops phonemic awareness?`,["Identifying that 'cat' and 'hat' rhyme","Copying sentences from the board","Learning the dictionary meaning of words","Writing an essay"],"Phonemic awareness is the ability to hear and work with the sounds in words.","EP"],
+["B","d",`An approach that uses children's own spoken experiences, written down by the teacher, as reading material is the:`,["Language Experience Approach","Phonics Approach","Grammar-Translation Method","Audio-lingual Method"],"Children read text about their own lives.","EP"],
+["B","d",`A child says "I goed to school". This shows:`,["overgeneralisation of a rule, which is a natural part of learning","a speech disorder","lack of intelligence","carelessness that should be punished"],"The child has learnt the '-ed' rule and is applying it too widely.","EP"],
+["B","d",`The best way to teach new vocabulary to young learners is:`,["in context, through pictures, real objects and stories","through lists to memorise","through dictionary definitions","through translation only"],"Context and visuals make meanings memorable.","EP"],
+["B","d",`Reading a text quickly to get the general idea is called:`,["Skimming","Scanning","Intensive reading","Loud reading"],"Scanning is reading to find a specific piece of information.","EP"],
+["B","s",`Arrange these reading-lesson activities in the correct order:\nI. Retell the story through role-play\nII. Look at pictures and predict the story\nIII. Read the text and answer guiding questions`,["II, III, I","III, II, I","II, I, III","I, II, III"],"Pre-reading → while-reading → post-reading.","EP"],
+["B","d",`A Class 1 child keeps confusing 'b' and 'd'. A suitable remedial activity is:`,["multisensory practice such as tracing letters in sand while saying the sound","making the child write each letter 100 times","moving the child to a lower class","ignoring it until Class 5"],"Multisensory work (seeing, saying and touching) strengthens letter recognition.","EP"],
+["B","d",`'Language across the curriculum' means:`,["every subject teacher supports students' language development","only English teachers teach language","language is taught only in language periods","students learn many languages at once"],"Language is the medium of learning in every subject.","EP"],
+
+["B","d",`The first level of Van Hiele's levels of geometric thinking is:`,["Visualisation","Analysis","Informal deduction","Rigour"],"At this level children recognise shapes by how they look as a whole.","MP"],
+["B","s",`Arrange the stages of teaching addition in the Concrete–Pictorial–Abstract order:\nI. Drawing 3 dots and 2 dots\nII. Writing 3 + 2 = 5\nIII. Adding 3 counters and 2 counters`,["III, I, II","I, III, II","III, II, I","II, III, I"],"Objects first, then pictures, then symbols.","MP"],
+["B","d",`A child writes 23 + 19 = 312. The error shows that the child:`,["does not understand place value and regrouping","does not know addition facts","has poor handwriting","copied wrongly"],"The child wrote 12 (3 + 9) as it is instead of carrying 1 ten.","MP"],
+["B","d",`Dienes blocks (base-ten blocks) are mainly used to teach:`,["place value","fractions","geometry","time"],"The blocks represent units, tens (rods) and hundreds (flats).","MP"],
+["B","st",`Mathematics at the primary level should:\nI. connect to daily life\nII. focus only on memorising procedures\nIII. encourage multiple strategies\nIV. treat errors as learning opportunities\nWhich are correct?`,["I, III and IV only","I and II only","II, III and IV only","I, II and IV only"],"This follows NCF 2005's vision for school mathematics.","MP"],
+["B","d",`According to NCF 2005, the main goal of mathematics education is:`,["the mathematisation of the child's thought processes","finishing the syllabus quickly","preparing for competitive exams","memorising formulae"],"See the NCF 2005 position paper on mathematics.","MP"],
+["B","d",`Tangrams are most useful for developing:`,["understanding of shapes and spatial relations","multiplication tables","division skills","place value"],"Tangram pieces are moved and combined to make shapes.","MP"],
+["B","d",`A suitable data-handling activity for Class 4 is:`,["collecting data on classmates' favourite fruits and drawing a pictograph","memorising the definition of data","copying a bar graph from the textbook","solving 20 sums of addition"],"It uses real data from the children's own context.","MP"],
+["B","d",`To reduce maths anxiety among children, a teacher should:`,["use games and group activities and accept mistakes as part of learning","give timed tests every day","compare children's marks publicly","give extra homework as punishment"],"A safe, playful environment builds confidence.","MP"],
+
+["B","d",`According to NCF 2005, in Classes 1 and 2, EVS is:`,["integrated with language and mathematics","taught as a separate science subject","not taught at all","taught only through textbooks"],"A separate EVS textbook starts in Class 3.","EVS"],
+["B","d",`Which is NOT one of the six themes of the NCERT EVS textbooks (Looking Around)?`,["Space science","Food","Water","Travel"],"The six themes are Family and Friends, Food, Shelter, Water, Travel, and Things We Make and Do.","EVS"],
+["B","d",`A field trip to a nearby pond in an EVS lesson mainly supports:`,["first-hand observation and inquiry","completing the syllabus faster","discipline","exam practice"],"EVS learning begins from direct experience.","EVS"],
+["B","s",`Arrange the steps of Kilpatrick's project method in order:\nI. Executing  II. Planning  III. Judging  IV. Purposing`,["IV, II, I, III","II, IV, I, III","IV, I, II, III","IV, II, III, I"],"Purposing → Planning → Executing → Judging.","EVS"],
+["B","d",`Children interview their grandparents about the food they ate as children. This activity mainly helps children:`,["understand change over time and connect learning to their lives","memorise names of dishes","improve handwriting","prepare for an exam"],"EVS links the past with the present through the child's own family.","EVS"],
+["B","d",`Which is NOT an indicator of learning in EVS?`,["Memorising definitions","Observation and recording","Questioning","Concern for justice and equality"],"NCERT's EVS indicators stress process skills, not rote memory.","EVS"],
+["B","d",`A child believes plants get all their food from the soil. The teacher should:`,["plan experiences that challenge this idea and help the child rebuild the concept","tell the child the answer is wrong and move on","ignore it","give a test on photosynthesis"],"Children's alternative ideas are a starting point for teaching.","EVS"],
+["B","st",`Consider the following statements about EVS teaching:\nI. It should begin from the child's immediate surroundings.\nII. The textbook should be the only resource.\nIII. Children's questions should be encouraged.\nIV. Social issues such as gender and equality can be discussed.\nWhich are correct?`,["I, III and IV only","I and II only","II, III and IV only","I, II and IV only"],"The local environment, community and children's own experiences are all resources.","EVS"],
+["B","d",`The best way to begin map skills in Classes 4–5 is:`,["drawing a map of their own classroom or school","memorising the world map","copying the map of India","learning latitudes and longitudes"],"Start with the familiar and move to the unfamiliar.","EVS"],
+
+["B","d",`DIKSHA, the national digital platform for school education, is part of:`,["PM eVIDYA","SWAYAM","Operation Digital Board","NMEICT"],"PM eVIDYA brings together digital, online and on-air education.","ICT"],
+["B","d",`To calculate the average marks of a class in a spreadsheet, a teacher should use:`,["the AVERAGE function","the SUM function only","the COUNT function","manual calculation on paper"],"For example, =AVERAGE(B2:B41).","ICT"],
+["B","d",`A teacher wants to use an online image under a Creative Commons licence that requires attribution. The teacher should:`,["use it and give credit as the licence requires","claim it as their own","remove the creator's name","use it without mentioning the source because it is for education"],"Respecting licences is part of digital citizenship.","ICT"],
+["B","d",`When showing a science simulation on a smart board, the teacher makes it most meaningful by:`,["asking learners to predict, observe and explain what changes","letting them just watch","using it only to save time","showing it without any discussion"],"Predict–Observe–Explain turns watching into active learning.","ICT"],
+["B","d",`A child repeatedly disturbs the class. The best first step is to:`,["talk to the child privately to understand the cause","send the child out of class","punish the whole class","complain to the parents immediately"],"Find the cause first, then guide the child.","ICT"],
+["B","d",`A teacher changes voice, gestures and movement during a lesson to keep pupils attentive. This teaching skill is called:`,["Stimulus variation","Set induction","Closure","Reinforcement"],"Set induction is the opening of a lesson; closure is its ending.","ICT"],
+["B","d",`Which change in a reward system is most likely to develop intrinsic motivation?`,["Using feedback and self-reflection","Increasing material rewards","Rewarding only top marks","Stopping all praise"],"Informative feedback builds a sense of competence and ownership.","ICT"],
+["B","d",`The most effective way to involve parents in a child's learning is:`,["regular meetings that share the child's progress and ways to support at home","calling parents only when there is a complaint","sending only the final report card","avoiding communication with parents"],"A school–home partnership supports learning.","ICT"]
+];
+
+const KEY="dsssb-prt-2027-mock-v1",$=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const DATA=Q.map((x,i)=>{const r=rng(i*7919+17),ord=[0,1,2,3];for(let k=3;k>0;k--){const j=Math.floor(r()*(k+1));[ord[k],ord[j]]=[ord[j],ord[k]]}
+ return{s:x[0],t:x[1],q:x[2],o:ord.map(k=>x[3][k]),a:ord.indexOf(0),e:x[4],sub:x[0]=="B"?x[5]:"",p:x[6]||(x[0]=="B"?"":x[5]||"")}});
+let S={ans:{},start:0,done:false,practice:false};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+function render(){
+ let h="",n=0;
+ SECS.forEach(([k,name])=>{
+  const qs=DATA.map((d,i)=>[d,i]).filter(([d])=>d.s==k);
+  h+=`<section class="sec" id="sec-${k}"><h2>${name}</h2><p class="note">Questions ${qs[0][1]+1}–${qs[qs.length-1][1]+1}</p>`;
+  qs.forEach(([d,i])=>{
+   if(d.p&&PASS[d.p])h+=`<div class="pass">${esc(PASS[d.p])}</div>`;
+   h+=`<div class="q" id="q${i}"><p class="t"><b>Q${i+1}.</b> ${esc(d.q)}${d.t!="d"?`<span class="tag">${TYPES[d.t]}</span>`:""}</p><div class="ops">${d.o.map((o,j)=>`<label id="l${i}-${j}"><input type="radio" name="q${i}" id="q${i}o${j}" value="${j}"><span>(${"ABCD"[j]}) ${esc(o)}</span></label>`).join("")}</div><div class="ex"><b>Answer: (${"ABCD"[d.a]})</b> ${esc(d.e)}</div></div>`;
+  });
+  h+=`</section>`;
+ });
+ $("paper").innerHTML=h;
+ const cnt={};DATA.forEach(d=>cnt[d.t]=(cnt[d.t]||0)+1);
+ const mx=Math.max(...Object.values(cnt));
+ $("mix").innerHTML=`<p style="margin:0 0 6px;font-weight:600">How this paper asks its questions</p>`+Object.keys(TYPES).filter(t=>cnt[t]).map(t=>`<div><span>${TYPES[t]}</span><i style="width:${cnt[t]/mx*100}%"></i><span>${cnt[t]}</span></div>`).join("");
+}
+function tabs(){
+ $("tabs").innerHTML=SECS.map(([k,name])=>{const idx=DATA.map((d,i)=>d.s==k?i:-1).filter(i=>i>=0);const a=idx.filter(i=>S.ans[i]!=null).length;return`<a href="#sec-${k}">${k=="B"?"Section B":name}<span>${a}/${idx.length}</span></a>`}).join("");
+}
+function mark(i){
+ const d=DATA[i],q=$("q"+i),show=S.done||(S.practice&&S.ans[i]!=null);
+ q.classList.toggle("show",show);
+ d.o.forEach((_,j)=>{const l=$(`l${i}-${j}`);l.classList.toggle("ok",show&&j==d.a);l.classList.toggle("bad",show&&S.ans[i]==j&&j!=d.a)});
+}
+function restore(){
+ DATA.forEach((d,i)=>{if(S.ans[i]!=null){const r=$(`q${i}o${S.ans[i]}`);if(r)r.checked=true}if(S.done)document.querySelectorAll(`[name=q${i}]`).forEach(r=>r.disabled=true);mark(i)});
+ $("practice").checked=!!S.practice;
+ tabs();tick();if(S.done)results();
+}
+function left(){return S.start?Math.max(0,7200-Math.floor((Date.now()-S.start)/1000)):7200}
+function tick(){
+ const l=left(),m=Math.floor(l/60),s=l%60;
+ $("timer").textContent=S.done?"Submitted":`${m}:${String(s).padStart(2,"0")}`;
+ $("timer").classList.toggle("low",!S.done&&S.start&&l<600);
+ $("startBtn").hidden=!!S.start||S.done;
+ $("submitBtn").hidden=S.done;
+ if(S.start&&!S.done&&l==0)submit();
+}
+function score(f){let c=0,w=0,sk=0;DATA.forEach((d,i)=>{if(!f(d))return;const a=S.ans[i];if(a==null)sk++;else if(a==d.a)c++;else w++});return{c,w,sk,m:c-w*.25}}
+function results(){
+ const t=score(()=>true);
+ $("results").hidden=false;
+ $("big").innerHTML=`<div><b>${t.m.toFixed(2)}</b>marks out of 200</div><div><b>${t.c}</b>correct</div><div><b>${t.w}</b>wrong (−${(t.w*.25).toFixed(2)})</div><div><b>${t.sk}</b>skipped</div>`;
+ const row=(n,r)=>`<tr><td>${n}</td><td class="n">${r.c}</td><td class="n">${r.w}</td><td class="n">${r.sk}</td><td class="n"><b>${r.m.toFixed(2)}</b></td></tr>`;
+ $("secT").innerHTML=SECS.map(([k,n])=>row(n,score(d=>d.s==k))).join("");
+ const subs=Object.keys(SUBS).map(k=>[k,score(d=>d.sub==k),DATA.filter(d=>d.sub==k).length]);
+ $("subT").innerHTML=subs.map(([k,r])=>row(SUBS[k],r)).join("");
+ const weak=subs.filter(([k,r,n])=>r.c/n<.7).map(([k])=>SUBS[k]);
+ $("advice").textContent=(t.m>=150?"You are in top-rank range. ":t.m>=120?"A good score. Push accuracy to reach 150+. ":"Keep going: aim for 150+ by fixing weak areas first. ")+(weak.length?"Revise these Section B topics first, where you scored under 70%: "+weak.join(", ")+".":"You scored 70% or more in every Section B topic.");
+}
+function submit(){S.done=true;save();restore();$("results").scrollIntoView({behavior:"smooth"})}
+function confirmSubmit(){const n=DATA.length-Object.keys(S.ans).length;$("mText").textContent=n?`You have ${n} unanswered questions. Submit anyway?`:"Submit the paper and see your result?";$("modal").classList.add("on");$("mYes").focus()}
+
+function start(d){
+ try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)S=Object.assign(S,s)}catch(e){}
+ if(d&&d.ans)S=Object.assign(S,d);
+ render();restore();
+ window.claude?.hot?.snapshot?.(()=>S);
+ setInterval(tick,1000);
+}
+$("paper").addEventListener("change",e=>{const t=e.target;if(t.type!="radio"||S.done)return;const i=+t.name.slice(1);S.ans[i]=+t.value;if(!S.start&&!S.practice)S.start=Date.now();save();mark(i);tabs();tick()});
+$("startBtn").addEventListener("click",()=>{S.start=Date.now();save();tick();$("sec-GA").scrollIntoView({behavior:"smooth"})});
+$("submitBtn").addEventListener("click",confirmSubmit);
+$("mYes").addEventListener("click",()=>{$("modal").classList.remove("on");submit()});
+$("mNo").addEventListener("click",()=>$("modal").classList.remove("on"));
+addEventListener("keydown",e=>{if(e.key=="Escape")$("modal").classList.remove("on")});
+$("practice").addEventListener("change",e=>{S.practice=e.target.checked;save();DATA.forEach((_,i)=>mark(i))});
+$("reviewBtn").addEventListener("click",()=>$("sec-GA").scrollIntoView({behavior:"smooth"}));
+$("resetBtn").addEventListener("click",()=>{S={ans:{},start:0,done:false,practice:S.practice};save();document.querySelectorAll("#paper input").forEach(r=>{r.checked=false;r.disabled=false});$("results").hidden=true;restore();scrollTo({top:0,behavior:"smooth"})});
+addEventListener("claude:export",e=>e.detail.setRows("#paper",DATA.map((d,i)=>({"Q":i+1,"Section":d.s,"Question":d.q,"A":d.o[0],"B":d.o[1],"C":d.o[2],"D":d.o[3],"Answer":"ABCD"[d.a],"Explanation":d.e,"Your answer":S.ans[i]!=null?"ABCD"[S.ans[i]]:""}))));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
