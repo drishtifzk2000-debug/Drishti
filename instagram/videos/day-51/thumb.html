@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Anton;src:url('/fonts/anton/files/anton-latin-400-normal.woff2')}
+@font-face{font-family:Lucky;src:url('/fonts/luckiest-guy/files/luckiest-guy-latin-400-normal.woff2')}
+@font-face{font-family:Poppins;font-weight:800;src:url('/fonts/poppins/files/poppins-latin-800-normal.woff2')}
+@font-face{font-family:Poppins;font-weight:700;src:url('/fonts/poppins/files/poppins-latin-700-normal.woff2')}
+body{margin:0;background:#000}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Day 51 cover with her face: the 5-second-rule hook + the teddy activity (1080x1920). Key content inside y 300-1600, so the profile-grid crop keeps it.
+const W = 1080, H = 1920, Y = '#FBD24A', INK = '#1E1B18', RED = '#FF5A4E', GREEN = '#4CD07A';
+const ctx = document.getElementById('c').getContext('2d');
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+const img = s => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = s; });
+async function emo(n, x, y, size, rot = 0) {
+  const im = await img(`assets/${n}.png`);
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 10;
+  ctx.drawImage(im, 0, 0, 256, 256, -size / 2, -size / 2, size, size); ctx.restore();
+}
+function outlined(s, x, y, fill, lw = 14) { ctx.lineJoin = 'round'; ctx.lineWidth = lw; ctx.strokeStyle = 'rgba(0,0,0,0.9)'; ctx.strokeText(s, x, y); ctx.fillStyle = fill; ctx.fillText(s, x, y); }
+window.build = async function () {
+  await Promise.all(['800 40px Poppins', '700 40px Poppins', '400 40px Lucky', '400 40px Anton'].map(f => document.fonts.load(f)));
+  const f = await img('/frames/cover.jpg');
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.filter = 'blur(28px) brightness(0.6)'; ctx.drawImage(f, -60, -60, W + 120, H + 120); ctx.restore();
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 40; ctx.fillStyle = '#fff'; rr(108, 288, 864, 1191, 48); ctx.fill(); ctx.restore();
+  ctx.save(); rr(120, 300, 840, 1167, 40); ctx.clip(); ctx.drawImage(f, 0, 0, W, 1500, 120, 300, 840, 1167); ctx.restore();
+  ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = 'rgba(255,190,120,0.3)'; ctx.fillRect(0, 0, W, H); ctx.restore();
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(0,0,0,0.75)'); g.addColorStop(0.27, 'rgba(0,0,0,0.05)'); g.addColorStop(0.55, 'rgba(0,0,0,0)'); g.addColorStop(0.68, 'rgba(0,0,0,0.55)'); g.addColorStop(1, 'rgba(0,0,0,0.9)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  // headline: the hook (matches the reel's first frame)
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '800 40px Poppins'; const p = 'BACHCHA NAHI BOLTA?', pw = ctx.measureText(p).width + 60; ctx.fillStyle = RED; rr(W / 2 - pw / 2, 250, pw, 66, 33); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(p, W / 2, 285);
+  ctx.save(); ctx.translate(W / 2, 430); ctx.rotate(-0.025); let fs = 210; do { ctx.font = `400 ${fs}px Anton`; fs -= 4; } while (ctx.measureText('5-SECOND RULE').width > 960);
+  ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 20; outlined('5-SECOND RULE', 0, 0, Y, 18); ctx.restore();
+  await emo('stopwatch', 930, 700, 170, 0.12);
+
+  // wrong vs right
+  const ex = [['stopwatch', 'rgba(76,208,122,0.30)', 'Bolo \u2192 5 sec RUKO \u2192 bolne ka mauka do'], ['teddy', 'rgba(251,210,74,0.28)', '"Teddy ko GOOD NIGHT" game']];
+  for (let i = 0; i < 2; i++) {
+    const y = 1250 + i * 172, [e, tint, txt] = ex[i];
+    ctx.save(); ctx.fillStyle = tint; ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 3; rr(70, y - 80, 940, 160, 40); ctx.fill(); ctx.stroke(); ctx.restore();
+    await emo(e, 150, y, 100);
+    ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; let f2 = 50; do { ctx.font = `800 ${f2}px Poppins`; f2 -= 2; } while (ctx.measureText(txt).width > 740);
+    ctx.fillStyle = '#fff'; ctx.fillText(txt, 225, y + 3);
+    if (false) { const w = ctx.measureText(txt).width; ctx.strokeStyle = RED; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(220, y + 4); ctx.lineTo(230 + w, y - 2); ctx.stroke(); }
+  }
+  ctx.font = '800 52px Poppins'; ctx.textAlign = 'center'; outlined('Aaj hi 5 minute try karo!', W / 2, 1568, '#fff', 10);
+  ctx.font = '700 34px Poppins'; ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fillText('DAY 51 \u00b7 Drishti \u00b7 Speech Therapist', W / 2, 1632);
+  return document.getElementById('c').toDataURL('image/png');
+};
+window.ready = true;
+</script></body></html>

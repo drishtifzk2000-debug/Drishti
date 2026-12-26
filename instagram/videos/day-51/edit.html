@@ -105,7 +105,7 @@ function cutaway(t, img) {
     emo('stopwatch', 540, 760, 260, tt);
     const n = Math.min(5, Math.floor((tt - a) / ((b - a) / 5.2)) + 1);
     for (let i = 0; i < 5; i++) { const on = i < n; ctx.fillStyle = on ? GREEN : '#E4DED2'; ctx.beginPath(); ctx.arc(300 + i * 120, 960, 42, 0, 7); ctx.fill(); ctx.fillStyle = on ? '#fff' : '#9A9283'; ctx.font = '800 40px Poppins'; ctx.fillText(String(i + 1), 300 + i * 120, 962); }
-    ctx.fillStyle = RED; ctx.font = '800 48px Poppins'; ctx.fillText('Bolo \u2192 5 sec RUKO \u2192 bachcha bolega', W / 2, 1080);
+    ctx.fillStyle = RED; ctx.font = '800 48px Poppins'; ctx.fillText('Bolo \u2192 5 sec RUKO \u2192 bolne ka mauka do', W / 2, 1080);
   } else if (kind === 'sleep') {
     room(3); emo('moon', 860, 520, 150, tt); emo('zzz', 300, 560, 110, tt);
     person(MOM, 470, GY, { armR: [560, GY - 330], armL: [470, GY - 330], mouth: 'open', look: 0.4 });
