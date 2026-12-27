@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Anton;src:url('/fonts/anton/files/anton-latin-400-normal.woff2')}
+@font-face{font-family:Poppins;font-weight:600;src:url('/fonts/poppins/files/poppins-latin-600-normal.woff2')}
+@font-face{font-family:Poppins;font-weight:700;src:url('/fonts/poppins/files/poppins-latin-700-normal.woff2')}
+@font-face{font-family:Poppins;font-weight:800;src:url('/fonts/poppins/files/poppins-latin-800-normal.woff2')}
+body{margin:0;background:#000}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="story-kit.js"></script>
+<script>
+// Day 52 "Lunch time baat-cheet", HOOK FIRST. Style mixes the user's saved reference reels (Dec 2026 set):
+//  - hook card on frame 1: white question + blue highlight box (bookshelf-explainer reference)
+//  - word-by-word captions, keyword in a blue box; numbered series bar at the top (01/03 ...)
+//  - paper-texture drawn cutaways (illustrated-storybook reference); she stays on screen in a small circle
+// Cut: original 19.30-24.43 ("pehle sunna, phir bolna", as the hook) + 0.10-19.20 (activity) + 24.43-31.83 (comment + Day 53).
+const BLUE = '#1E6FD9', Y2 = '#FFD43B', WHITE = '#FFFFFF';
+const DUR = 31.63;
+const PAPA = { h: 640, skin: '#B97E58', hair: '#1E140E', top: '#3E5C9A', top2: '#2F4878', bottom: '#4A4F5A', shawl: '#3E5C9A', kid: false };
+const CAPS = [
+  [0.06, 1.52, 'Bachcha pehle SUNNA seekhta hai,'], [1.77, 3.16, 'phir BOLNA seekhta hai.'], [3.51, 5.13, 'Pehle SUNNA, phir BOLNA.'],
+  [5.18, 7.81, 'Aaj LUNCH time pe bachche se baat karo.'], [7.98, 9.1, 'Bolo, "Mummy ROTI kha rahi hai,'], [9.51, 10.42, 'Papa DAL kha rahe hain,'], [10.63, 11.6, 'tum kya kha rahe ho?"'],
+  [11.75, 13.91, 'Agar bachcha "ROTI" bole ya ISHAARA kare,'], [14.07, 16.08, 'toh khush ho jao aur sentence POORA karo.'],
+  [16.28, 17.87, 'Ishaara kare toh DOHRAO,'], [18.02, 19.61, 'aur bas bolne ki KOSHISH kare,'], [19.99, 20.6, 'tab bhi DOHRAO.'], [20.6, 21.55, 'Bolo,'], [21.79, 24.16, '"Haan, tum ROTI kha rahe ho!"'],
+  [24.23, 25.84, 'Aaj lunch time pe ye TRY karo'], [26.02, 27.41, 'aur COMMENT mein batao'], [27.61, 28.79, 'bachche ne kya BOLA.'], [29.18, 30.48, 'Kal milte hain'], [30.73, 31.63, 'DAY 53 pe!'],
+];
+const isKey = w => { const b = w.replace(/[^A-Za-z0-9-]/g, ''); return /\d/.test(b) || (b.length >= 2 && b === b.toUpperCase()); };
+function captions(t) {
+  const c = CAPS.find(c => t >= c[0] && t < c[1] + 0.12); if (!c) return;
+  const words = c[2].split(' ');
+  const lens = words.map(w => w.length + 2), tot = lens.reduce((a, b) => a + b, 0); let acc = 0;
+  const starts = lens.map(l => { const s = c[0] + (c[1] - c[0]) * 0.8 * acc / tot; acc += l; return s; });
+  ctx.font = '800 62px Poppins';
+  const ws = words.map(w => ctx.measureText(w).width + (isKey(w) ? 28 : 0)), SP = 16;
+  const lines = [[]]; let lw = 0; words.forEach((w, i) => { if (lw + ws[i] > 940 && lines[lines.length - 1].length) { lines.push([]); lw = 0; } lines[lines.length - 1].push(i); lw += ws[i] + SP; });
+  const cut = inCut(t) > 0.5, yBase = endPhase(t) ? 1290 : cut ? 1520 : 1400, out = clamp((c[1] + 0.12 - t) / 0.12);
+  ctx.save(); ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.lineJoin = 'round';
+  if (cut) { ctx.fillStyle = 'rgba(20,16,12,0.72)'; rr(50, yBase - 60 - (lines.length - 1) * 86, 980, 120 + (lines.length - 1) * 86, 28); ctx.fill(); }
+  lines.forEach((ln, li) => {
+    const lwid = ln.reduce((p, i) => p + ws[i], 0) + SP * (ln.length - 1); let x = W / 2 - lwid / 2;
+    const y = yBase - (lines.length - 1 - li) * 86;
+    ln.forEach(i => {
+      const w = words[i], k = clamp((t - starts[i]) / 0.15); if (k <= 0) { x += ws[i] + SP; return; }
+      ctx.save(); ctx.globalAlpha = Math.min(1, k * 2) * out; const s = 0.85 + 0.15 * back(k); ctx.translate(x + ws[i] / 2, y); ctx.scale(s, s);
+      if (isKey(w)) { ctx.fillStyle = BLUE; rr(-ws[i] / 2, -40, ws[i], 80, 12); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(w, -ws[i] / 2 + 14, 3); }
+      else { ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3; ctx.lineWidth = 7; ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.strokeText(w, -ws[i] / 2, 3); ctx.fillStyle = '#fff'; ctx.fillText(w, -ws[i] / 2, 3); }
+      ctx.restore(); x += ws[i] + SP;
+    });
+  });
+  ctx.restore();
+}
+// ---------- video: base zoom 1.1 hides the source's black bars; punch-ins on the cuts ----------
+const ZOOMS = [[0, 1.17], [5.13, 1.1], [7.98, 1.1], [11.65, 1.16], [16.2, 1.1], [20.6, 1.16], [24.23, 1.1], [29.18, 1.16]];
+function zoomAt(t) { let z = 1.1; for (const [t0, v] of ZOOMS) if (t >= t0) z = v; return z + 0.012 * clamp((t % 8) / 8); }
+function drawVideo(img, t) {
+  if (!img) return; const z = zoomAt(t), ax = 540, ay = 900; ctx.save(); ctx.translate(ax, ay); ctx.scale(z, z); ctx.translate(-ax, -ay); ctx.drawImage(img, 0, 0, W, H); ctx.restore();
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(0,0,0,0.5)'); g.addColorStop(0.22, 'rgba(0,0,0,0.05)'); g.addColorStop(0.6, 'rgba(0,0,0,0)'); g.addColorStop(0.8, 'rgba(0,0,0,0.4)'); g.addColorStop(1, 'rgba(0,0,0,0.6)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+// ---------- hook card (frame 1) -> numbered series bar ----------
+const STEPS = [[5.13, '01/03 \u00b7 LUNCH PE BAAT KARO'], [11.65, '02/03 \u00b7 ROTI BOLE YA ISHAARA KARE'], [20.6, '03/03 \u00b7 SENTENCE POORA KARO'], [24.23, 'AAJ TRY KARO \u00b7 COMMENT KARO']];
+function header(t) {
+  ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const hk = 1 - ease((t - 4.95) / 0.35);
+  if (hk > 0.01) {
+    ctx.globalAlpha = hk; ctx.font = '800 76px Poppins'; ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 16; ctx.lineJoin = 'round'; ctx.lineWidth = 9; ctx.strokeStyle = 'rgba(0,0,0,0.55)';
+    ctx.strokeText('Bachcha nahi bolta?', W / 2, 330); ctx.fillStyle = '#fff'; ctx.fillText('Bachcha nahi bolta?', W / 2, 330); ctx.shadowColor = 'transparent';
+    ctx.font = '800 72px Poppins'; const l2 = 'Pehle SUNNA, phir BOLNA.', w2 = ctx.measureText(l2).width + 48; ctx.fillStyle = BLUE; rr(W / 2 - w2 / 2, 392, w2, 100, 16); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(l2, W / 2, 445);
+  }
+  const dk = ease((t - 5.1) / 0.35);
+  if (dk > 0.01) {
+    ctx.globalAlpha = dk; ctx.font = '800 32px Poppins'; const p = 'DAY 52  \u2192  LUNCH TIME BAAT-CHEET', pw = ctx.measureText(p).width + 50;
+    ctx.fillStyle = '#123B73'; rr(W / 2 - pw / 2, 258, pw, 58, 14); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(p, W / 2, 288);
+    const st = [...STEPS].reverse().find(s => t >= s[0]); if (st) { const k = clamp((t - st[0]) / 0.3); ctx.globalAlpha = dk * k; ctx.font = '700 26px Poppins'; const sw = ctx.measureText(st[1]).width + 30;
+      ctx.fillStyle = 'rgba(18,59,115,0.75)'; rr(W / 2 - sw / 2, 326, sw, 42, 10); ctx.fill(); ctx.fillStyle = '#DCE9FF'; ctx.fillText(st[1], W / 2, 348); }
+  }
+  ctx.restore();
+}
+// ---------- side emoji on the talking head (visual hook: ear -> speaking) ----------
+function sideEmoji(t) {
+  [['ear2', 150, 720, 0.06, 4.9], ['speak', 930, 720, 1.77, 4.9], ['bento', 930, 760, 5.3, 7.8], ['point', 150, 780, 16.3, 17.9], ['repeat', 930, 760, 18.0, 20.5], ['speech', 930, 760, 26.0, 28.8]].forEach(([n, x, y, t0, t1]) => {
+    if (t < t0 || t > t1 || inCut(t) > 0.5) return; const k = Math.min(back(clamp((t - t0) / 0.3)), soft((t1 - t) / 0.25));
+    emo(n, x, y + 6 * Math.sin(t * 3), 150, t, { scale: k });
+  });
+  if (t > 1.77 && t < 4.9) { const k = Math.min(clamp((t - 1.9) / 0.4), soft((4.9 - t) / 0.25)); ctx.save(); ctx.globalAlpha = k; ctx.strokeStyle = '#fff'; ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.setLineDash([4, 18]);
+    ctx.beginPath(); ctx.moveTo(230, 600); ctx.quadraticCurveTo(540, 470, 850, 600); ctx.stroke(); ctx.restore(); }
+}
+// ---------- paper-texture drawn cutaways ----------
+const CUTS_ = [[7.9, 11.62, 'table'], [11.68, 16.1, 'point'], [21.6, 24.2, 'yes']];
+function inCut(t) { let v = 0; CUTS_.forEach(([a, b]) => { if (t >= a - 0.15 && t <= b + 0.15) v = Math.max(v, Math.min(clamp((t - (a - 0.15)) / 0.15), clamp(((b + 0.15) - t) / 0.15))); }); return v; }
+function endPhase(t) { return t >= 24.25; }
+function paperGrain() { ctx.save(); ctx.globalAlpha = 0.06; for (let i = 0; i < 900; i++) { const x = (i * 977) % W, y = (i * 613) % H; ctx.fillStyle = i % 2 ? '#7A5A3A' : '#FFFFFF'; ctx.fillRect(x, y, 3, 3); } ctx.restore(); }
+function table(tt) {
+  ctx.save(); ctx.fillStyle = '#B9814F'; ctx.strokeStyle = INK; ctx.lineWidth = 4; rr(110, GY - 300, 860, 70, 16); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#9C6A3F'; rr(140, GY - 232, 800, 232, 10); ctx.fill(); ctx.stroke(); ctx.restore();
+  [[260, 'roti'], [540, 'roti'], [820, 'curry']].forEach(([x, e]) => { ctx.save(); ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x, GY - 312, 92, 24, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore(); emo(e, x, GY - 340, 96, tt); });
+}
+function cutaway(t, img) {
+  const c = CUTS_.find(([a, b]) => t >= a - 0.15 && t <= b + 0.15); if (!c) return; const k = inCut(t), [a, b, kind] = c, tt = clamp(t, a, b);
+  ctx.save(); ctx.globalAlpha = k; const s = 0.94 + 0.06 * ease(k); ctx.translate(W / 2, H / 2); ctx.scale(s, s); ctx.translate(-W / 2, -H / 2);
+  ctx.drawImage(PAPER, 0, 0); paperGrain(); room(5); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const kidArm = kind === 'point' && tt > 12.9 ? [540, GY - 340] : null;
+  person(MOM, 260, GY - 120, { mouth: kind === 'table' && tt < 9.4 ? 'open' : (kind === 'table' && tt > 10.6) || kind === 'yes' ? 'open' : 'smile', look: 0.5, armR: kind === 'yes' ? [380, GY - 520] : null });
+  person(PAPA, 820, GY - 120, { mouth: kind === 'table' && tt > 9.5 && tt < 10.5 ? 'open' : 'smile', look: -0.5 });
+  person(KID, 540, GY - 160, { mouth: kind === 'point' && tt < 12.9 ? 'open' : 'smile', look: 0, armR: kidArm });
+  table(tt);
+  if (kind === 'table') {
+    say2(300, 520, 'Mummy roti kha rahi hai', popIn(tt, 7.98), 1, INK, 36);
+    if (tt > 9.5) say2(780, 650, 'Papa dal kha rahe hain', popIn(tt, 9.51), -1, INK, 36);
+    if (tt > 10.6) say2(400, 760, 'Tum kya kha rahe ho?', popIn(tt, 10.63), 1, '#1E6FD9', 40);
+  } else if (kind === 'point') {
+    say2(640, 560, 'Roti!', popIn(tt, 11.8), -1, ORANGE, 60);
+    if (tt > 12.9) emo('point', 640, GY - 470, 90, tt, { scale: popIn(tt, 12.9) });
+    [['BOLA', 11.9], ['ISHAARA', 12.9]].forEach(([s2, t0], i) => { if (tt < t0) return; const kk = back(clamp((tt - t0) / 0.3)); ctx.save(); ctx.translate(300 + i * 480, 430); ctx.scale(kk, kk);
+      ctx.font = '800 40px Poppins'; const w = ctx.measureText(s2).width + 100; ctx.fillStyle = GREEN; rr(-w / 2, -36, w, 72, 36); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText('\u2714 ' + s2, 0, 2); ctx.restore(); });
+    if (tt > 14.07) emo('party', 160, 640, 120, tt, { scale: popIn(tt, 14.1) });
+  } else {
+    say2(420, 560, 'Haan, tum ROTI kha rahe ho!', popIn(tt, 21.8), 1, GREEN, 40);
+    emo('clap', 160, 760, 110, tt); emo('sparkles', 680, GY - 520, 90, tt);
+  }
+  ctx.restore();
+  if (k > 0.05 && img) {
+    ctx.save(); ctx.globalAlpha = k; ctx.beginPath(); ctx.arc(900, 1250, 112, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.beginPath(); ctx.arc(900, 1250, 104, 0, 7); ctx.clip(); ctx.drawImage(img, 230, 520, 620, 620, 796, 1146, 208, 208); ctx.restore(); }
+}
+function say2(x, y, txt, k, dir, col, size) {
+  if (k <= 0.01) return; ctx.save(); ctx.translate(x, y); ctx.scale(back(k), back(k)); ctx.font = `800 ${size}px Poppins`;
+  const w = ctx.measureText(txt).width + 64, h = size * 2.1;
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 4; rr(-w / 2, -h / 2, w, h, 28); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(dir * 20, h / 2 - 2); ctx.lineTo(dir * 70, h / 2 + 50); ctx.lineTo(dir * 60, h / 2 - 2); ctx.fill(); ctx.stroke(); ctx.fillRect(dir > 0 ? 18 : -62, h / 2 - 8, 46, 10);
+  ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, 0, 2); ctx.restore();
+}
+// ---------- ending: comment + follow ----------
+function endCard(t) {
+  const a = Math.min(soft((t - 24.3) / 0.35), 1); if (t < 24.3) return;
+  const x = 90, y = 1335, w = 900, h = 225;
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(0, 26 * (1 - a));
+  ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 12; ctx.fillStyle = '#fff'; rr(x, y, w, h, 34); ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  const full = 'Mera bachcha bola: ___', typed = full.slice(0, Math.floor(clamp((t - 26.3) / 1.0) * full.length)); ctx.fillStyle = '#F2F2F2'; rr(x + 30, y + 25, w - 240, 84, 42); ctx.fill();
+  ctx.fillStyle = typed ? INK : '#8A8478'; ctx.font = typed ? '800 36px Poppins' : '700 32px Poppins'; ctx.fillText(typed ? typed : 'Add a comment\u2026', x + 70, y + 68);
+  ctx.fillStyle = '#2F8CF0'; rr(x + w - 190, y + 32, 160, 70, 35); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = '800 30px Poppins'; ctx.textAlign = 'center'; ctx.fillText('Post', x + w - 110, y + 68);
+  ctx.textAlign = 'left'; ctx.fillStyle = INK; ctx.font = '800 32px Poppins'; ctx.fillText(t > 29.1 ? 'Kal: DAY 53 \u2022 Drishti' : 'Drishti \u00b7 Speech Therapist', x + 40, y + 168);
+  const f = t > 30.0, press = 1 - 0.08 * clamp(1 - Math.abs(t - 29.95) / 0.1);
+  ctx.save(); ctx.translate(x + w - 140, y + 168); ctx.scale(press, press); ctx.fillStyle = f ? '#EDEDED' : '#2F8CF0'; rr(-110, -32, 220, 64, 32); ctx.fill(); ctx.fillStyle = f ? INK : '#fff'; ctx.font = '800 30px Poppins'; ctx.textAlign = 'center'; ctx.fillText(f ? '\u2714 Following' : 'Follow', 0, 2); ctx.restore();
+  ctx.restore();
+}
+function load(i) { return new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = `/frames/f${String(i).padStart(5, '0')}.jpg`; }); }
+window.drawFrame = async function (i) {
+  const t = i / FPS, img = await load(i + 1);
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  drawVideo(img, t); sideEmoji(t); cutaway(t, img); header(t); endCard(t); captions(t);
+  return document.getElementById('c').toDataURL('image/jpeg', 0.92);
+};
+Promise.all(['600', '700', '800'].map(w => document.fonts.load(`${w} 40px Poppins`))).then(() => document.fonts.load('400 40px Anton')).then(loadEmoji).then(() => { buildPaper(); window.ready = true; });
+</script></body></html>

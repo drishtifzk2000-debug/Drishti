@@ -1,18 +1,43 @@
 # Reel style references
 
-**Default for upcoming reels (from Day 50 on): the Day 49 "storybook" style below.**
-Use the Day 37 style only when it's asked for by name.
+**Default for upcoming reels (from Day 52 on): the "Reference mix" style below**, taken from the user's six saved reference reels (Dec 2026).
+The Day 49 storybook and Day 37 styles are used only when asked for by name.
 
-| Reference | Files | Use |
+| Reference | Use |
+|---|---|
+| **Reference mix (Dec 2026 set)** | **Default.** First built for Day 52: `instagram/videos/day-52/edit.html` |
+| Day 49 "Storybook" (`day49-*`) | Only on request |
+| Day 37 "Lunch Time Words" (`day37-*`) | Only on request |
+
+The six Dec 2026 reference reels are other creators' videos. This repository is **public**, so they are **not committed**:
+they are kept only in this session at `instagram/reference/reels/external/` (git-ignored). Keep the originals on your phone or Drive;
+this guide records what to take from them. Never copy their logos, handles, clinic names, photos or music.
+
+## The six references
+
+| File (local only) | Look | What we take |
 |---|---|---|
-| **Day 49 "Storybook"** | `day49-storybook-jump-game-reel.mp4`, `day49-contact-sheet.jpg`, `day49-key-frames.jpg` | **Default** |
-| Day 37 "Lunch Time Words" | `day37-lunch-time-words-reel.mp4`, `day37-contact-sheet.jpg`, `day37-key-frames.jpg` | Only on request |
+| `ref-A-paper-storybook-interview.mp4` (50 s) | Interview outdoors; one serif word at a time in the middle; **paper-texture painted cutaways** of mom and child; outro on a dimmed frame with an Instagram logo | Paper-grain drawn cutaways; calm one-word reveals; dimmed outro |
+| `ref-B-bookshelf-10-swaps.mp4` (79 s) | Close talking head; **hook card on frame 1** ("Child stims a lot? / Don't say STOP." white bold + blue highlight box); **numbered series bar** at the top ("10 STIMS → 10 SMART SWAPS", "03/10 · BODY ROCKING"); captions with the keyword in a **blue box**; a **swap card** (this → try instead); a **summary list card** "Save this for later" at the end | Hook card, series bar, blue keyword boxes, step cards, save-worthy summary |
+| `ref-C1`–`ref-C4` clinic talking heads (53–164 s) | Talking head; **big two-tone pop-up words** (white + yellow condensed); red/blue **name tag**; quick punch-ins; short full-screen cutaways (diagrams, photos) | Pop-up keyword energy, name tag, punch-ins on cuts |
 
-The code that built the Day 49 reel is `instagram/videos/day-49/edit.html` and `story-kit.js`. Start a new reel by copying that folder.
+## Reference mix: the default recipe
+1. **Hook first.** Open on her strongest line (an insight or a "don't say X" line she actually says). Reorder whole sentences; never cut real words.
+2. **Frame 1 hook card** (ref B): a white bold question, then her key line in a **blue (#1E6FD9) box**. It is fully visible on frame 1, above her face (y 300–500).
+3. **Visual hook in the first 2 s:** an emoji pair or motion beside her head (e.g. 👂 → 🗣️ with a dotted arc), and a 1.17× opening punch-in.
+4. **Audio hook:** a soft pop on frame 1, then a ding or chime on the key words of the hook. Her voice is cleaned and loud (loudnorm −15 LUFS). Music stays very low (0.07).
+5. **Series bar** (ref B) after the hook: a navy pill "DAY N → TOPIC", with a step label under it ("01/03 · …") that changes on each step.
+6. **Captions** (ref B): word by word, Poppins 800 at 62 px, white with a shadow, **keywords in blue boxes**. They sit at y ≈ 1400 (below her chin), at 1520 in a dark box during cutaways, and at 1290 above the end card.
+7. **Cutaways** (ref A): **paper-grain** drawn scenes (story-kit characters + emoji), 3–5 s each, one per step. **She stays on screen in a small circle** (house rule).
+8. **Punch-ins** (ref C) on every cut. The base zoom is enough to hide any black bars in her source video.
+9. **Ending:** one action (comment, or save and share) shown as an Instagram-style comment box, plus Follow → Following ("Drishti · Speech Therapist"; never invent a handle). Optionally a summary list card (ref B) when the reel has 3 or more steps.
+10. House rules still apply: no black screens, her face is never covered, everything in the safe zone, no invented claims, and any child's name or contact details are blurred.
 
 ---
 
-# Day 49 "Storybook" style (default)
+---
+
+# Day 49 "Storybook" style (on request)
 
 An illustrated storybook explainer over your voice, with your own video in a presenter card on every scene.
 
