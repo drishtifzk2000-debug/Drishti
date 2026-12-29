@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Anton;src:url('/fonts/anton/files/anton-latin-400-normal.woff2')}
+@font-face{font-family:Caveat;font-weight:700;src:url('/fonts/caveat/files/caveat-latin-700-normal.woff2')}
+@font-face{font-family:Poppins;font-weight:700;src:url('/fonts/poppins/files/poppins-latin-700-normal.woff2')}
+@font-face{font-family:Poppins;font-weight:800;src:url('/fonts/poppins/files/poppins-latin-800-normal.woff2')}
+body{margin:0;background:#000}
+</style></head><body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script src="story-kit.js"></script>
+<script>
+// DSSSB PRT 2027 study vlog PART 2 ("study with me"), YouTube 16:9 (1920x1080). Source: one static 3-min desk shot,
+// silent, no watermark. HOOK FIRST: glasses / thinking / stretch moments with the title over the dark laptop lid
+// (left), never over her face. Then the session as a timelapse (8x) with the 1x moments kept real-time, and a
+// study timer that shows the REAL recording time (mapped back from the cut), so the clock is honest.
+const Y2 = '#FFD43B', PINK = '#FF8FB1';
+// [cut start, source start, speed] for each segment (from the cut step); used by the timer
+const MAP = [[0.0, 5.0, 1], [1.8, 54.0, 1], [3.6, 125.6, 1], [5.6, 0.0, 1], [10.433, 4.8, 8], [16.6, 53.6, 1], [19.4, 56.4, 8], [28.1, 125.4, 1], [32.3, 129.6, 8], [38.3, 177.0, 1]];
+const SHOTS = [
+  [0.0, 'hook', null, 'punch'], [1.8, 'hook2', null, 'punch'], [3.6, 'hook3', null, 'punch'],
+  [5.6, 'start', 'part 2: deep focus session', 'push'], [10.433, 'lapse', 'writing notes', 'push'],
+  [16.6, 'think', 'hmm... thinking', 'punch'], [19.4, 'lapse', 'focus mode: ON', 'pull'],
+  [28.1, 'stretch', 'quick neck stretch', 'punch'], [32.3, 'lapse', 'back to work', 'push'],
+  [38.3, 'done', 'session done!', 'punch'], [40.3, 'end', null, 'pull'],
+];
+const DUR = 45.3, END = 40.3;
+const ICON = { start: 'books', lapse: 'memo', think: 'thinking', stretch: 'strong', done: 'check' };
+const SPEED = { lapse: '8x' };
+const CHAPTERS = [[5.6, 'PART 2', 'STUDY WITH ME']];
+const shotAt = t => { let k = 0; SHOTS.forEach((s, i) => { if (t >= s[0]) k = i; }); return k; };
+const shotEnd = k => k + 1 < SHOTS.length ? SHOTS[k + 1][0] : DUR;
+function zoomAt(t) {
+  const k = shotAt(t), [t0, , , z] = SHOTS[k], p = clamp((t - t0) / (shotEnd(k) - t0));
+  if (z === 'push') return 1.0 + 0.1 * ease(p);
+  if (z === 'pull') return 1.1 - 0.08 * ease(p);
+  return 1.03 + 0.1 * (1 - ease(clamp((t - t0) / 0.35)));
+}
+function drawVideo(img, t) {
+  if (!img) return;
+  if (t >= END) {                                     // end screen: the last shot, blurred and darkened
+    ctx.save(); ctx.filter = `blur(${Math.round(18 * clamp((t - END) / 0.5))}px) brightness(${1 - 0.4 * clamp((t - END) / 0.5)})`; ctx.drawImage(img, -40, -24, W + 80, H + 48); ctx.restore(); return;
+  }
+  const z = zoomAt(t) * 1.04; ctx.save(); ctx.translate(W / 2, H * 0.42); ctx.scale(z, z); ctx.translate(-W / 2, -H * 0.42); ctx.drawImage(img, 0, 0, W, H); ctx.restore();
+  const k = shotAt(t), dt = t - SHOTS[k][0]; if (k > 0 && dt < 0.1) { ctx.fillStyle = `rgba(255,255,255,${0.3 * (1 - dt / 0.1)})`; ctx.fillRect(0, 0, W, H); }
+  const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.45, W / 2, H / 2, H * 1.15); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.5)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+// hook title on the LEFT, over the dark laptop lid (her face is in the middle), fully visible on frame 1
+function hook(t) {
+  const a = 1 - ease((t - 5.3) / 0.3); if (a <= 0.01) return;
+  ctx.save(); ctx.globalAlpha = a;
+  const g = ctx.createLinearGradient(0, 0, W * 0.45, 0); g.addColorStop(0, 'rgba(0,0,0,0.55)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W * 0.45, H);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; const L = 90;
+  ctx.font = '800 32px Poppins'; const p = 'DSSSB PRT 2027 \u00b7 PART 2', pw = ctx.measureText(p).width + 56; ctx.fillStyle = PINK; rr(L, 250, pw, 60, 30); ctx.fill(); ctx.fillStyle = INK; ctx.fillText(p, L + 28, 281);
+  ctx.lineJoin = 'round'; ctx.lineWidth = 14; ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.font = '400 140px Anton';
+  ctx.strokeText('STUDY', L, 410); ctx.fillStyle = '#fff'; ctx.fillText('STUDY', L, 410);
+  ctx.strokeText('WITH ME', L, 565); ctx.fillStyle = Y2; ctx.fillText('WITH ME', L, 565);
+  ctx.font = '700 66px Caveat'; ctx.lineWidth = 8; ctx.strokeText('deep focus session', L + 4, 690); ctx.fillStyle = '#fff'; ctx.fillText('deep focus session', L + 4, 690);
+  ctx.restore();
+}
+// study timer: real recording time (source seconds) mapped from the cut
+function srcTime(t) { let m = MAP[0]; MAP.forEach(x => { if (t >= x[0]) m = x; }); return m[1] + (t - m[0]) * m[2]; }
+function timer(t) {
+  if (t < 5.6 || t >= END) return; const s = Math.min(179, srcTime(t)), a = clamp((t - 5.6) / 0.3);
+  const mm = String(Math.floor(s / 60)).padStart(2, '0'), ss = String(Math.floor(s % 60)).padStart(2, '0');
+  ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(20,16,12,0.8)'; rr(1500, 60, 350, 120, 28); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = '800 22px Poppins'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillText('STUDY TIMER', 1600, 92);
+  ctx.fillStyle = Y2; ctx.font = '400 66px Anton'; ctx.fillText(mm + ':' + ss, 1600, 140);
+  ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(1550, 120, 30, 0, 7); ctx.stroke();
+  ctx.strokeStyle = Y2; ctx.beginPath(); ctx.arc(1550, 120, 30, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * (s / 180)); ctx.stroke();
+  ctx.restore();
+}
+// bottom-right tab: brand + covers the InShot watermark (also when zoomed)
+function tab(t) {
+  if (t >= END) return;
+  ctx.save(); ctx.fillStyle = 'rgba(20,16,12,0.86)'; rr(1500, 932, 470, 200, 36); ctx.fill();
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = Y2; ctx.font = '800 30px Poppins'; ctx.fillText('DSSSB PRT 2027', 1600, 980);
+  ctx.fillStyle = '#fff'; ctx.font = '700 26px Poppins'; ctx.fillText('study vlog \u00b7 part 2', 1600, 1025); ctx.restore();
+  emo('books', 1552, 1002, 66, t);
+}
+// chapter chip top-left (same chapters as the YouTube description)
+function chapter(t) {
+  let c = null; CHAPTERS.forEach(x => { if (t >= x[0] && t < END) c = x; }); if (!c) return;
+  const dt = t - c[0], a = back(clamp(dt / 0.35)), big = 1 - ease(clamp((dt - 1.6) / 0.4));
+  ctx.save(); ctx.translate(70, 70); ctx.font = '800 30px Poppins'; const s1 = c[1], s2 = c[2]; const w1 = ctx.measureText(s1).width + 40, w2 = ctx.measureText(s2).width + 44;
+  ctx.globalAlpha = clamp(dt / 0.2); ctx.scale(0.85 + 0.15 * a, 0.85 + 0.15 * a);
+  ctx.fillStyle = Y2; rr(0, 0, w1, 58, 12); ctx.fill(); ctx.fillStyle = INK; ctx.textBaseline = 'middle'; ctx.fillText(s1, 20, 31);
+  ctx.globalAlpha *= 0.35 + 0.65 * big; ctx.fillStyle = 'rgba(20,16,12,0.8)'; rr(w1 + 8, 0, w2, 58, 12); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(s2, w1 + 30, 31);
+  ctx.restore();
+}
+const TYPE = 0.045;
+function label(t) {
+  const k = shotAt(t), [t0, kind, txt] = SHOTS[k]; if (!txt) return; const t1 = shotEnd(k), dt = t - t0;
+  const a = Math.min(back(clamp(dt / 0.25)), clamp((t1 - t) / 0.12)); if (a <= 0) return;
+  const shown = txt.slice(0, Math.floor(Math.max(0, dt - 0.15) / TYPE)); ctx.save(); ctx.font = '700 64px Caveat';
+  const w = Math.max(420, ctx.measureText(txt).width + 190), x = 90, y = 850, h = 112;
+  ctx.translate(x + w / 2, y + h / 2); ctx.rotate(k % 2 ? 0.015 : -0.015); ctx.scale(a, a); ctx.translate(-(x + w / 2), -(y + h / 2));
+  ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 22; ctx.shadowOffsetY = 8; ctx.fillStyle = '#FFFDF6'; rr(x, y, w, h, 18); ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.strokeStyle = 'rgba(80,140,220,0.25)'; ctx.lineWidth = 2; for (let yy = y + 40; yy < y + h; yy += 34) { ctx.beginPath(); ctx.moveTo(x + 20, yy); ctx.lineTo(x + w - 20, yy); ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(230,80,80,0.55)'; ctx.beginPath(); ctx.moveTo(x + 110, y + 10); ctx.lineTo(x + 110, y + h - 10); ctx.stroke();
+  ctx.fillStyle = INK; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(shown + ((t * 3) % 2 < 1 && shown.length < txt.length ? '|' : ''), x + 135, y + h / 2 + 4);
+  ctx.fillStyle = 'rgba(255,214,90,0.75)'; ctx.save(); ctx.translate(x + w / 2, y - 6); ctx.rotate(-0.04); ctx.fillRect(-60, -14, 120, 28); ctx.restore();
+  ctx.restore();
+  if (ICON[kind]) emo(ICON[kind], x + 56, y + h / 2, 78, t, { scale: a });
+}
+function extras(t) {
+  const k = shotAt(t), [t0, kind] = SHOTS[k];
+  if (SPEED[kind]) { ctx.save(); ctx.font = '800 40px Poppins'; const s = '\u25B6\u25B6 ' + SPEED[kind], w = ctx.measureText(s).width + 50; ctx.fillStyle = 'rgba(20,16,12,0.75)'; rr(1850 - w, 200, w, 70, 35); ctx.fill(); ctx.fillStyle = Y2; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, 1850 - w / 2, 237); ctx.restore(); }
+  if (kind === 'done' && t - t0 > 0.6) emo('check', 1300, 560, 160, t, { scale: back(clamp((t - t0 - 0.6) / 0.3)), rot: -0.15 });
+}
+function endCard(t) {
+  if (t < END) return; const a = soft(clamp((t - END - 0.2) / 0.4));
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(0, 30 * (1 - a)); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round'; ctx.lineWidth = 14; ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.font = '400 120px Anton';
+  ctx.strokeText('THANKS FOR', 120, 300); ctx.fillStyle = '#fff'; ctx.fillText('THANKS FOR', 120, 300);
+  ctx.strokeText('WATCHING', 120, 430); ctx.fillStyle = Y2; ctx.fillText('WATCHING', 120, 430);
+  ctx.font = '700 64px Caveat'; ctx.lineWidth = 8; ctx.strokeText('consistency > motivation', 124, 545); ctx.fillStyle = '#fff'; ctx.fillText('consistency > motivation', 124, 545);
+  const x = 120, y = 640, w = 920, h = 190; ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 30; ctx.fillStyle = '#fff'; rr(x, y, w, h, 34); ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.fillStyle = INK; ctx.font = '800 38px Poppins'; ctx.fillText('Subscribe for the next part', x + 44, y + 66); ctx.font = '700 28px Poppins'; ctx.fillStyle = '#5B544A'; ctx.fillText('DSSSB PRT 2027 \u00b7 study vlogs', x + 44, y + 126);
+  const f = t > 42.85, press = 1 - 0.08 * clamp(1 - Math.abs(t - 42.8) / 0.1);
+  ctx.save(); ctx.translate(x + w - 150, y + h / 2); ctx.scale(press, press); ctx.fillStyle = f ? '#EDEDED' : '#E62117'; rr(-120, -36, 240, 72, 36); ctx.fill(); ctx.fillStyle = f ? INK : '#fff'; ctx.font = '800 28px Poppins'; ctx.textAlign = 'center'; ctx.fillText(f ? '\u2714 Subscribed' : 'SUBSCRIBE', 0, 2); ctx.restore();
+  ctx.restore();
+}
+function load(i) { return new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = `/frames/f${String(i).padStart(5, '0')}.jpg`; }); }
+window.drawFrame = async function (i) {
+  const t = i / FPS, img = await load(i + 1);
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  drawVideo(img, t); hook(t); chapter(t); timer(t); extras(t); label(t); tab(t); endCard(t);
+  return document.getElementById('c').toDataURL('image/jpeg', 0.92);
+};
+Promise.all(['700', '800'].map(w => document.fonts.load(`${w} 40px Poppins`))).then(() => Promise.all([document.fonts.load('400 40px Anton'), document.fonts.load('700 40px Caveat')])).then(loadEmoji).then(() => { window.ready = true; });
+</script></body></html>
