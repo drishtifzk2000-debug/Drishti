@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Anton;src:url('/fonts/anton/files/anton-latin-400-normal.woff2')}
+@font-face{font-family:Caveat;font-weight:700;src:url('/fonts/caveat/files/caveat-latin-700-normal.woff2')}
+@font-face{font-family:Poppins;font-weight:700;src:url('/fonts/poppins/files/poppins-latin-700-normal.woff2')}
+@font-face{font-family:Poppins;font-weight:800;src:url('/fonts/poppins/files/poppins-latin-800-normal.woff2')}
+body{margin:0;background:#000}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="story-kit.js"></script>
+<script>
+// YouTube SHORT (1080x1920) cut from the full 4-part DSSSB PRT 2027 study vlog. HOOK FIRST: writing "Done" next to
+// the ticked 29 Dec to-do list, title fully visible on frame 1. The landscape clips sit in a 1080x1100 window
+// (y 410-1510) over a blurred copy of the same frame, so nothing is stretched and there are no black bars.
+// Privacy: the online-class clips and the coaching ad are not used; on the to-do shots the top-right corner of the
+// page (where a name is written) is blurred in the cut step. No end card (as with the long version).
+const Y2 = '#FFD43B', PINK = '#FF8FB1';
+const SHOTS = [
+  [0.0, 'hook', null, 'push'], [2.3, 'lapse', 'setting up my study corner', 'push'], [5.867, 'heater', 'winter mode: heater ON', 'pull'],
+  [8.567, 'selfie', 'chalo, padhai shuru!', 'punch'], [10.767, 'focus', 'no notifications', 'punch'], [12.1, 'notes', 'notes time', 'push'],
+  [14.533, 'plan', 'DSSSB / KVS syllabus', 'pull'], [17.0, 'pen', 'underline the important points', 'push'], [20.0, 'lapse', 'study with me', 'pull'],
+  [23.133, 'stretch', 'quick stretch', 'punch'], [25.333, 'motiv', "today's motivation", 'push'], [26.933, 'water', 'paani break', 'punch'],
+  [29.933, 'lapse', 'focus mode: ON', 'push'], [33.133, 'bed', 'night revision', 'pull'], [36.1, 'tick', "ticking off today's list", 'push'],
+  [39.433, 'end', 'DONE for today!', 'punch'],
+];
+const DUR = 42.633;
+const ICON = { lapse: 'hourglass', heater: 'glow', selfie: 'strong', focus: 'mobile', notes: 'memo', plan: 'clipboard', pen: 'pin', stretch: 'smile', motiv: 'glowstar', water: 'sparkles', bed: 'moon', tick: 'check', end: 'party' };
+const SPEED = { 2.3: '8x', 10.767: '2x', 12.1: '4x', 14.533: '2x', 17.0: '1.5x', 20.0: '16x', 29.933: '16x', 33.133: '6x', 36.1: '2x' };
+const shotAt = t => { let k = 0; SHOTS.forEach((s, i) => { if (t >= s[0]) k = i; }); return k; };
+const shotEnd = k => k + 1 < SHOTS.length ? SHOTS[k + 1][0] : DUR;
+function zoomAt(t) {
+  const k = shotAt(t), [t0, , , z] = SHOTS[k], p = clamp((t - t0) / (shotEnd(k) - t0));
+  if (z === 'push') return 1.0 + 0.06 * ease(p);
+  if (z === 'pull') return 1.06 - 0.05 * ease(p);
+  return 1.02 + 0.07 * (1 - ease(clamp((t - t0) / 0.35)));            // punch: snap in, settle
+}
+function drawVideo(img, t) {
+  if (!img) return; const z = zoomAt(t); ctx.save(); ctx.translate(540, 960); ctx.scale(z, z); ctx.translate(-540, -960); ctx.drawImage(img, 0, 0, W, H); ctx.restore();
+  // cut flash on shot changes (white blink, 3 frames) + soft top/bottom shade
+  const k = shotAt(t), dt = t - SHOTS[k][0]; if (k > 0 && dt < 0.1) { ctx.fillStyle = `rgba(255,255,255,${0.35 * (1 - dt / 0.1)})`; ctx.fillRect(0, 0, W, H); }
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(0,0,0,0.45)'); g.addColorStop(0.2, 'rgba(0,0,0,0)'); g.addColorStop(0.65, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.45)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+// hook title: fully visible on frame 1
+function hook(t) {
+  const a = 1 - ease((t - 2.0) / 0.3); if (a <= 0.01) return;
+  ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '800 32px Poppins'; const p = 'DSSSB PRT 2027 ASPIRANT', pw = ctx.measureText(p).width + 56; ctx.fillStyle = PINK; rr(W / 2 - pw / 2, 120, pw, 58, 29); ctx.fill(); ctx.fillStyle = '#1E1B18'; ctx.fillText(p, W / 2, 150);
+  ctx.lineJoin = 'round'; ctx.font = '400 132px Anton'; ctx.lineWidth = 14; ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+  ctx.strokeText('A DAY IN MY LIFE', W / 2, 270); ctx.fillStyle = '#fff'; ctx.fillText('A DAY IN MY LIFE', W / 2, 270);
+  ctx.font = '700 60px Caveat'; ctx.lineWidth = 8; ctx.strokeText('study vlog \u00b7 to-do list DONE', W / 2, 368); ctx.fillStyle = Y2; ctx.fillText('study vlog \u00b7 to-do list DONE', W / 2, 368);
+  ctx.restore();
+}
+// top bar after the hook: series pill + study progress bar
+function topBar(t) {
+  const a = ease((t - 2.2) / 0.35); if (a <= 0.01) return;
+  ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '800 28px Poppins'; const p = 'DSSSB PRT 2027  \u00b7  STUDY VLOG', pw = ctx.measureText(p).width + 50; ctx.fillStyle = 'rgba(20,16,12,0.72)'; rr(W / 2 - pw / 2, 180, pw, 52, 26); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(p, W / 2, 207);
+  const x = 200, w = 680, y = 262, pr = clamp((t - 2.2) / (DUR - 3.2));
+  ctx.fillStyle = 'rgba(255,255,255,0.3)'; rr(x, y, w, 14, 7); ctx.fill(); ctx.fillStyle = Y2; rr(x, y, Math.max(14, w * pr), 14, 7); ctx.fill();
+  ctx.font = '700 24px Poppins'; ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.fillText('study progress', x, y + 38); ctx.textAlign = 'right'; ctx.fillText(Math.round(pr * 100) + '%', x + w, y + 38);
+  ctx.restore();
+}
+// typed "sticky note" label per shot; one character per 0.045 s (keyboard clicks are timed to match in sound.py)
+const TYPE = 0.045;
+function label(t) {
+  const k = shotAt(t), [t0, kind, txt] = SHOTS[k]; if (!txt) return; const t1 = shotEnd(k), dt = t - t0;
+  const a = Math.min(back(clamp(dt / 0.25)), clamp((t1 - t) / 0.12)); if (a <= 0) return;
+  const shown = txt.slice(0, Math.floor(Math.max(0, dt - 0.15) / TYPE)); ctx.save(); ctx.font = '700 66px Caveat';
+  const w = Math.max(420, ctx.measureText(txt).width + 190), x = W / 2 - w / 2, y = 1560, h = 120;
+  ctx.translate(W / 2, y + h / 2); ctx.rotate(k % 2 ? 0.02 : -0.02); ctx.scale(a, a); ctx.translate(-W / 2, -(y + h / 2));
+  ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 22; ctx.shadowOffsetY = 8; ctx.fillStyle = '#FFFDF6'; rr(x, y, w, h, 18); ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.strokeStyle = 'rgba(80,140,220,0.25)'; ctx.lineWidth = 2; for (let yy = y + 40; yy < y + h; yy += 36) { ctx.beginPath(); ctx.moveTo(x + 20, yy); ctx.lineTo(x + w - 20, yy); ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(230,80,80,0.55)'; ctx.beginPath(); ctx.moveTo(x + 110, y + 10); ctx.lineTo(x + 110, y + h - 10); ctx.stroke();
+  ctx.fillStyle = '#1E1B18'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(shown + ((t * 3) % 2 < 1 && shown.length < txt.length ? '|' : ''), x + 135, y + h / 2 + 4);
+  ctx.fillStyle = 'rgba(255,214,90,0.75)'; ctx.save(); ctx.translate(x + w / 2, y - 6); ctx.rotate(-0.04); ctx.fillRect(-60, -14, 120, 28); ctx.restore();   // washi tape
+  ctx.restore();
+  if (ICON[kind]) emo(ICON[kind], x + 58, y + h / 2, 82, t, { scale: a });
+}
+// extras: tick stamps on the syllabus shots, 4x badge on the timelapse
+function extras(t) {
+  const k = shotAt(t), [t0, kind] = SHOTS[k], dt = t - t0, sp = SPEED[t0];
+  if (sp) { ctx.save(); ctx.font = '800 40px Poppins'; const s2 = '\u25B6\u25B6 ' + sp, w = ctx.measureText(s2).width + 50; ctx.fillStyle = 'rgba(20,16,12,0.75)'; rr(1040 - w, 440, w, 70, 35); ctx.fill(); ctx.fillStyle = Y2; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s2, 1040 - w / 2, 477); ctx.restore(); }
+  if (kind === 'hook' && dt > 1.0) emo('check', 900, 1380, 170, t, { scale: back(clamp((dt - 1.0) / 0.3)), rot: -0.15 });
+  if (kind === 'end' && dt > 1.6) emo('check', 900, 1380, 190, t, { scale: back(clamp((dt - 1.6) / 0.3)), rot: -0.15 });
+}
+function load(i) { return new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = `/frames/f${String(i).padStart(5, '0')}.jpg`; }); }
+window.drawFrame = async function (i) {
+  const t = i / FPS, img = await load(i + 1);
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  drawVideo(img, t); hook(t); topBar(t); extras(t); label(t);
+  return document.getElementById('c').toDataURL('image/jpeg', 0.92);
+};
+Promise.all(['700', '800'].map(w => document.fonts.load(`${w} 40px Poppins`))).then(() => Promise.all([document.fonts.load('400 40px Anton'), document.fonts.load('700 40px Caveat')])).then(loadEmoji).then(() => { window.ready = true; });
+</script></body></html>
