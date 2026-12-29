@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Anton;src:url('/fonts/anton/files/anton-latin-400-normal.woff2')}
+@font-face{font-family:Caveat;font-weight:700;src:url('/fonts/caveat/files/caveat-latin-700-normal.woff2')}
+@font-face{font-family:Poppins;font-weight:800;src:url('/fonts/poppins/files/poppins-latin-800-normal.woff2')}
+body{margin:0;background:#000}
+</style></head><body>
+<canvas id="c" width="1280" height="720"></canvas>
+<script>
+// YouTube thumbnail (1280x720) for the FULL 4-part DSSSB study vlog: her salute selfie (part 1) + the ticked
+// 29 Dec to-do list with "Done" (part 4). The to-do crop starts below the line with a name written in her notes,
+// and the selfie crop leaves out the InShot watermark.
+const W = 1280, H = 720, PINK = '#FF8FB1', Y = '#FFD43B', INK = '#1E1B18';
+const ctx = document.getElementById('c').getContext('2d');
+const img = s => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = s; });
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function outlined(s, x, y, fill, lw) { ctx.lineJoin = 'round'; ctx.lineWidth = lw; ctx.strokeStyle = 'rgba(0,0,0,0.9)'; ctx.strokeText(s, x, y); ctx.fillStyle = fill; ctx.fillText(s, x, y); }
+function polaroid(im, sx, sy, sw, sh, cx, cy, w, h, rot) {
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot); ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 34; ctx.shadowOffsetY = 14;
+  const pad = 14; ctx.fillStyle = '#FFFDF6'; ctx.fillRect(-w / 2 - pad, -h / 2 - pad, w + 2 * pad, h + 2 * pad); ctx.shadowColor = 'transparent';
+  ctx.drawImage(im, sx, sy, sw, sh, -w / 2, -h / 2, w, h);
+  ctx.fillStyle = 'rgba(255,214,90,0.85)'; ctx.save(); ctx.translate(0, -h / 2 - pad); ctx.rotate(-0.05); ctx.fillRect(-60, -14, 120, 28); ctx.restore();
+  ctx.restore();
+}
+window.build = async function () {
+  await Promise.all(['800 40px Poppins', '400 40px Anton', '700 40px Caveat'].map(f => document.fonts.load(f)));
+  const me = await img('/frames/me.jpg'), todo = await img('/frames/todo.jpg'), zone = await img('/frames/zone.jpg');
+  ctx.save(); ctx.filter = 'blur(22px) brightness(0.45) saturate(1.2)'; ctx.drawImage(zone, -60, -40, W + 120, H + 80); ctx.restore();
+  polaroid(me, 120, 0, 1080, 1080, 300, 370, 470, 470, -0.05);                 // her face, big, left
+  polaroid(todo, 0, 300, 1700, 780, 1010, 545, 440, 202, 0.04);                // ticked list + "Done", bottom right
+  // DONE stamp
+  ctx.save(); ctx.translate(880, 650); ctx.rotate(-0.12); ctx.font = '400 58px Anton'; const sw = ctx.measureText('ALL DONE \u2714').width + 44;
+  ctx.fillStyle = '#2F9E5B'; rr(-sw / 2, -42, sw, 84, 18); ctx.fill(); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('ALL DONE \u2714', 0, 4); ctx.restore();
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.font = '800 32px Poppins'; const p = 'DSSSB PRT 2027 ASPIRANT', pw = ctx.measureText(p).width + 48; ctx.fillStyle = PINK; rr(600, 58, pw, 58, 29); ctx.fill(); ctx.fillStyle = INK; ctx.fillText(p, 624, 88);
+  ctx.font = '400 140px Anton'; outlined('A DAY IN', 595, 195, '#fff', 14); outlined('MY LIFE', 595, 330, Y, 14);
+  ctx.font = '700 60px Caveat'; outlined('full study session vlog', 92, 660, '#fff', 8);
+  return document.getElementById('c').toDataURL('image/png');
+};
+window.ready = true;
+</script></body></html>
