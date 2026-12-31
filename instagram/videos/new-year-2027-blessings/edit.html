@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Fredoka;font-weight:700;src:url('/fonts/fredoka/files/fredoka-latin-700-normal.woff2')}
+@font-face{font-family:Fraunces;font-weight:600;src:url('/fonts/fraunces/files/fraunces-latin-600-normal.woff2')}
+@font-face{font-family:Yatra;src:url('/fonts/yatra-one/files/yatra-one-devanagari-400-normal.woff2')}
+@font-face{font-family:Poppins;font-weight:700;src:url('/fonts/poppins/files/poppins-latin-700-normal.woff2')}
+body{margin:0;background:#000}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// "A new beginning with His blessings" New Year 2027 reel (1080x1920, 30 fps). An ORIGINAL take on a style the user
+// liked (a third-party jewellers' reel): every visual here is drawn in code (Shivling, kalash drip, bokeh, mogra
+// garland, brass diya, peepal leaf, flames, embers); no footage, audio or branding from that reel is used.
+// Text: the traditional Shiv stuti words (public domain), the year rolls 2026 -> 2027, brand: Drishti.
+const W = 1080, H = 1920, FPS = 30, Y = '#F7C61B', GOLD = '#E9B949', DUR = 41.0;
+let ctx = document.getElementById('c').getContext('2d');
+const MAIN = ctx, OFF = document.createElement('canvas'); OFF.width = W; OFF.height = H; const OFFX = OFF.getContext('2d');
+// soft-focus: draw into an offscreen canvas, then blur it ONCE (a filter on every small shape is extremely slow)
+function blurDraw(px, f) { OFFX.clearRect(0, 0, W, H); const m = ctx; ctx = OFFX; ctx.save(); ctx.setTransform(m.getTransform()); f(); ctx.restore(); ctx = m; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.filter = `blur(${px}px)`; ctx.drawImage(OFF, 0, 0); ctx.restore(); }
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ease = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const R = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };   // seeded random
+const WORDS = [[0.3, 'बोलिए', ''], [1.3, 'काल', 'हरः'], [3.8, 'कष्ट', 'हरः'], [6.0, 'दुःख', 'हरः'], [8.2, 'दारिद्र्य', 'हरः'], [10.6, 'कंटक', 'हरः'],
+  [13.0, 'संकट', 'हरः'], [15.4, 'रोग', 'हरः'], [17.8, 'विपत्ति', 'हरः'], [20.2, 'बाधा', 'हरः'], [22.6, 'अकाल', ''], [24.3, 'मृत्यु', 'हरः'],
+  [26.4, 'सुख', ''], [28.2, 'संपत्ति', 'कर'], [30.4, 'नमः पार्वती', 'पतये'], [33.4, 'हर हर', 'महादेव']];
+const SCENES = [[0, 'kalash'], [3.8, 'bokeh'], [6.0, 'garland'], [10.6, 'diya'], [15.4, 'bilva'], [17.8, 'leaf'], [22.6, 'fire'], [26.4, 'linga'], [30.4, 'halo'], [36.4, 'outro']];
+let STONE;
+function buildStone() { STONE = document.createElement('canvas'); STONE.width = 540; STONE.height = 960; const s = STONE.getContext('2d'), im = s.createImageData(540, 960);
+  for (let i = 0; i < im.data.length; i += 4) { const v = 38 + R(i * 0.37) * 34; im.data[i] = v; im.data[i + 1] = v * 0.97; im.data[i + 2] = v * 0.93; im.data[i + 3] = 255; } s.putImageData(im, 0, 0);
+  s.filter = 'blur(3px)'; s.drawImage(STONE, 0, 0); s.filter = 'none'; s.strokeStyle = 'rgba(0,0,0,0.5)'; s.lineWidth = 2;
+  for (let k = 0; k < 7; k++) { s.beginPath(); let x = R(k) * 540, y = R(k + 9) * 960; s.moveTo(x, y); for (let j = 0; j < 8; j++) { x += (R(k * 9 + j) - 0.5) * 90; y += R(k * 7 + j) * 70; s.lineTo(x, y); } s.stroke(); } }
+// ---------- drawing kit ----------
+function glow(x, y, r, col, a) { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col.replace('A', a)); g.addColorStop(1, col.replace('A', 0)); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); }
+function flame(x, y, s, t, seed = 0) { const f = 1 + 0.12 * Math.sin(t * 17 + seed) + 0.08 * Math.sin(t * 29 + seed * 2), sway = 6 * Math.sin(t * 7 + seed) * s;
+  glow(x, y - 40 * s, 170 * s, 'rgba(255,160,40,A)', 0.45);
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s * f);
+  const g = ctx.createRadialGradient(0, -30, 4, 0, -40, 80); g.addColorStop(0, '#FFFBE0'); g.addColorStop(0.35, '#FFD34D'); g.addColorStop(0.75, 'rgba(255,120,20,0.9)'); g.addColorStop(1, 'rgba(255,80,0,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, 10); ctx.bezierCurveTo(-34, -10, -26, -60, sway / s, -120); ctx.bezierCurveTo(26, -60, 34, -10, 0, 10); ctx.fill();
+  ctx.fillStyle = 'rgba(80,120,255,0.5)'; ctx.beginPath(); ctx.ellipse(0, 0, 9, 14, 0, 0, 7); ctx.fill(); ctx.restore(); }
+function fireRow(t, h, n = 14, yb = H + 40) { for (let i = 0; i < n; i++) { const x = (i + 0.5) * W / n + 30 * Math.sin(i * 3.1), s = (0.9 + 1.4 * R(i + 3)) * h; flame(x, yb - 20 * R(i), s, t, i * 1.7); } }
+function embers(t, n, col = 'rgba(255,170,60,A)') { for (let i = 0; i < n; i++) { const sp = 60 + 120 * R(i), y = H - ((t * sp + R(i + 5) * H) % (H + 100)), x = R(i + 11) * W + 40 * Math.sin(t * 1.3 + i), r = 2 + 4 * R(i + 2), a = 0.4 + 0.6 * Math.abs(Math.sin(t * 2 + i));
+  ctx.fillStyle = col.replace('A', a); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); } }
+function bokeh(t, n, warm, yMin = 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < n; i++) { const r = 30 + 80 * R(i + 40), x = (R(i + 1) * W * 1.2 - 100 + t * (10 + 14 * R(i))) % (W + 200) - 100, y = yMin + R(i + 21) * (H - yMin) + 12 * Math.sin(t + i), a = 0.12 + 0.25 * R(i + 7);
+  const g = ctx.createRadialGradient(x, y, r * 0.6, x, y, r); g.addColorStop(0, warm ? `rgba(255,214,150,${a})` : `rgba(235,240,255,${a})`); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); } ctx.restore(); }
+function linga(x, y, s, o = {}) {            // feet of the base at y
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  // yoni base (jaladhari) with spout to the right
+  let g = ctx.createLinearGradient(-330, 0, 330, 0); g.addColorStop(0, '#0d0d0f'); g.addColorStop(0.45, '#3a3a40'); g.addColorStop(0.55, '#4a4a52'); g.addColorStop(1, '#0d0d0f');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-300, -40); ctx.lineTo(300, -40); ctx.lineTo(520, -70); ctx.lineTo(540, -30); ctx.lineTo(300, 10); ctx.lineTo(-300, 10); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#18181c'; ctx.fillRect(-260, 10, 520, 170); ctx.fillStyle = '#26262b'; ctx.beginPath(); ctx.ellipse(0, -40, 300, 54, 0, 0, 7); ctx.fill();
+  // lingam
+  g = ctx.createLinearGradient(-170, 0, 170, 0); g.addColorStop(0, '#08080a'); g.addColorStop(0.3, '#2c2c32'); g.addColorStop(0.42, '#77777f'); g.addColorStop(0.5, '#3a3a40'); g.addColorStop(1, '#060607');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-170, -40); ctx.lineTo(-170, -430); ctx.bezierCurveTo(-170, -560, 170, -560, 170, -430); ctx.lineTo(170, -40); ctx.closePath(); ctx.fill();
+  if (o.wet) { ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fillRect(-60, -500, 16, 440); }
+  if (o.tripundra) { ctx.fillStyle = 'rgba(245,240,228,0.92)'; for (let i = 0; i < 3; i++) ctx.fillRect(-150, -380 + i * 42, 300, 18); ctx.fillStyle = '#C0272D'; ctx.beginPath(); ctx.arc(0, -330, 18, 0, 7); ctx.fill(); }
+  if (o.garland) { for (let i = 0; i <= 40; i++) { const a = Math.PI * (i / 40), gx = -175 * Math.cos(a), gy = -200 + 190 * Math.sin(a); ctx.fillStyle = i % 4 === 0 ? '#E8792B' : '#F7F2E4'; ctx.beginPath(); ctx.arc(gx, gy, i % 4 === 0 ? 17 : 12, 0, 7); ctx.fill(); }
+    [-1, 1].forEach(sd => { for (let i = 0; i < 9; i++) { ctx.fillStyle = i % 3 === 0 ? '#C93A2E' : '#F7F2E4'; ctx.beginPath(); ctx.arc(sd * 185, -200 + i * 30, 13, 0, 7); ctx.fill(); } }); }
+  if (o.bilva) { for (let i = 0; i < 5; i++) { ctx.save(); ctx.translate(-60 + i * 30, -470 + (i % 2) * 14); ctx.rotate(-0.6 + i * 0.3); [-0.5, 0, 0.5].forEach(r => { ctx.save(); ctx.rotate(r); ctx.fillStyle = i % 2 ? '#3E7C35' : '#2F6A2B'; ctx.beginPath(); ctx.ellipse(0, -34, 15, 34, 0, 0, 7); ctx.fill(); ctx.restore(); }); ctx.restore(); } }
+  ctx.restore();
+}
+function kalash(x, y, t) {            // brass pot hanging above, dripping water
+  ctx.save(); ctx.translate(x, y); const g = ctx.createLinearGradient(-110, 0, 110, 0); g.addColorStop(0, '#5a3d10'); g.addColorStop(0.4, '#E9B949'); g.addColorStop(0.55, '#FFF0B0'); g.addColorStop(1, '#5a3d10');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-60, -120); ctx.lineTo(60, -120); ctx.bezierCurveTo(140, -60, 120, 60, 0, 80); ctx.bezierCurveTo(-120, 60, -140, -60, -60, -120); ctx.fill();
+  ctx.strokeStyle = '#8a6a2a'; ctx.lineWidth = 3; for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(s * 60, -120); ctx.lineTo(s * 20, -420); ctx.stroke(); }
+  for (let i = 0; i < 3; i++) { const p = ((t * 1.4 + i / 3) % 1), dy = 90 + p * p * 520; ctx.fillStyle = `rgba(200,225,255,${0.8 * (1 - p)})`; ctx.beginPath(); ctx.ellipse(0, dy, 5, 10, 0, 0, 7); ctx.fill(); }
+  ctx.restore(); }
+function garland(x, top, bottom, t) { const sw = 10 * Math.sin(t * 0.9); ctx.save(); ctx.translate(x, top);
+  for (let y = 0; y < bottom - top; y += 16) { const xx = sw * (y / (bottom - top)); for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2 + y * 0.3; ctx.fillStyle = `rgba(${235 + 20 * R(y + k)},${232 + 18 * R(y * 2 + k)},${215},1)`; ctx.beginPath(); ctx.arc(xx + 26 * Math.cos(a), y + 6 * Math.sin(a), 10, 0, 7); ctx.fill(); } }
+  const by = bottom - top; ctx.fillStyle = '#2F5E2A'; ctx.beginPath(); ctx.ellipse(sw, by + 20, 120, 38, 0, 0, 7); ctx.fill();
+  for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; ctx.fillStyle = i % 2 ? '#B8262B' : '#D2403A'; ctx.beginPath(); ctx.arc(sw + 95 * Math.cos(a), by + 40 + 28 * Math.sin(a), 28, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(90,10,15,0.5)'; ctx.beginPath(); ctx.arc(sw + 95 * Math.cos(a), by + 40 + 28 * Math.sin(a), 10, 0, 7); ctx.fill(); }
+  ctx.restore(); }
+function diya(x, y, s, t) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  for (let i = 0; i < 26; i++) { const a = R(i) * 7, r = 120 + 240 * R(i + 3); ctx.fillStyle = i % 3 ? '#B21E2E' : '#D9465A'; ctx.beginPath(); ctx.ellipse(r * Math.cos(a), 60 + r * 0.25 * Math.sin(a), 46, 22, a, 0, 7); ctx.fill(); }
+  const g = ctx.createLinearGradient(-190, 0, 190, 0); g.addColorStop(0, '#4d3208'); g.addColorStop(0.45, '#E9B949'); g.addColorStop(0.55, '#FFF0B0'); g.addColorStop(1, '#4d3208');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-190, -40); ctx.bezierCurveTo(-160, 60, 160, 60, 190, -40); ctx.closePath(); ctx.fill(); ctx.fillRect(-26, 30, 52, 120); ctx.beginPath(); ctx.ellipse(0, 150, 110, 26, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#6b4710'; ctx.beginPath(); ctx.ellipse(0, -40, 190, 30, 0, 0, 7); ctx.fill(); ctx.restore(); flame(x, y - 40 * s, 1.25 * s, t, 1); }
+function leaf(x, y, s, t) { ctx.save(); ctx.translate(x, y); ctx.rotate(0.06 * Math.sin(t * 1.1)); ctx.scale(s, s); glow(0, 40, 220, 'rgba(240,190,80,A)', 0.25);
+  const g = ctx.createLinearGradient(-90, 0, 90, 0); g.addColorStop(0, '#8a5d12'); g.addColorStop(0.5, '#F2CF6A'); g.addColorStop(1, '#7a5010'); ctx.fillStyle = g;
+  ctx.beginPath(); ctx.moveTo(0, -80); ctx.bezierCurveTo(-120, -60, -110, 60, 0, 120); ctx.lineTo(0, 190); ctx.lineTo(0, 120); ctx.bezierCurveTo(110, 60, 120, -60, 0, -80); ctx.fill();
+  ctx.strokeStyle = 'rgba(90,55,10,0.7)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, -80); ctx.lineTo(0, 190); for (let i = 0; i < 5; i++) { ctx.moveTo(0, -50 + i * 32); ctx.lineTo(-60 + i * 6, -30 + i * 32); ctx.moveTo(0, -50 + i * 32); ctx.lineTo(60 - i * 6, -30 + i * 32); } ctx.stroke();
+  ctx.strokeStyle = '#8a6a2a'; ctx.beginPath(); ctx.moveTo(0, -80); ctx.lineTo(0, -400); ctx.stroke(); ctx.restore(); }
+// ---------- scenes ----------
+function scene(kind, t, lt) {
+  const z = 1 + 0.05 * lt / 4; ctx.save(); ctx.translate(W / 2, H * 0.55); ctx.scale(z, z); ctx.translate(-W / 2, -H * 0.55);
+  if (kind === 'kalash') { ctx.fillStyle = '#050506'; ctx.fillRect(0, 0, W, H); glow(540, 900, 700, 'rgba(255,230,190,A)', 0.18); linga(540, 1720, 0.95, { wet: true }); kalash(540, 880, t); }
+  else if (kind === 'bokeh') { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0b0907'); g.addColorStop(1, '#1d140b'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); bokeh(t, 26, false, 900); bokeh(t + 50, 18, true, 300); blurDraw(8, () => garland(540, -40, 600, t)); }
+  else if (kind === 'garland') { ctx.fillStyle = '#0d0b0a'; ctx.fillRect(0, 0, W, H); bokeh(t, 22, true); blurDraw(10, () => garland(860, -20, 900, t + 1)); garland(500, -20, 1330, t);
+    const g = ctx.createLinearGradient(0, 1500, 0, H); g.addColorStop(0, 'rgba(40,36,34,0)'); g.addColorStop(1, 'rgba(70,64,60,0.9)'); ctx.fillStyle = g; ctx.fillRect(0, 1500, W, 420); }
+  else if (kind === 'diya') { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2a2f2e'); g.addColorStop(0.55, '#3c3330'); g.addColorStop(1, '#a23d5a'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); bokeh(t, 14, true, 0);
+    ctx.save(); ctx.filter = 'blur(6px)'; ctx.fillStyle = '#d9d2c4'; ctx.fillRect(470, 0, 140, 1000); ctx.restore(); diya(540, 1460, 1.1, t); }
+  else if (kind === 'bilva') { ctx.fillStyle = '#070706'; ctx.fillRect(0, 0, W, H); glow(540, 1000, 600, 'rgba(255,180,90,A)', 0.2); linga(540, 1700, 1.05, { bilva: true, tripundra: true }); fireRow(t, 0.9, 9, H + 30); }
+  else if (kind === 'leaf') { ctx.drawImage(STONE, 0, 0, W, H); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(0, 0, W, H); leaf(540, 860, 1.0, t); fireRow(t, 1.0, 12, H + 40); embers(t, 30); }
+  else if (kind === 'fire') { ctx.drawImage(STONE, 0, 0, W, H); ctx.fillStyle = 'rgba(20,10,5,0.25)'; ctx.fillRect(0, 0, W, H); const fl = clamp(1 - Math.abs(lt - 2.0) / 0.6); fireRow(t, 1.6 + 1.2 * fl, 10, H + 120); embers(t, 50); if (fl > 0) { ctx.fillStyle = `rgba(255,220,150,${0.5 * fl})`; ctx.fillRect(0, 0, W, H); } }
+  else if (kind === 'linga') { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#3a1f12'); g.addColorStop(1, '#120a06'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 4; for (let y = 0; y < H; y += 60) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); for (let x = (y / 60 % 2) * 90; x < W; x += 180) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 60); ctx.stroke(); } }
+    glow(150, 1500, 300, 'rgba(255,170,80,A)', 0.5); glow(930, 1500, 300, 'rgba(255,170,80,A)', 0.5); linga(540, 1800, 1.35, { tripundra: true, garland: true }); }
+  else if (kind === 'halo') { ctx.fillStyle = '#060504'; ctx.fillRect(0, 0, W, H); glow(540, 1000, 820, 'rgba(255,190,110,A)', 0.55); glow(540, 1000, 420, 'rgba(255,230,180,A)', 0.35); linga(540, 1850, 1.5, { tripundra: true }); embers(t, 18, 'rgba(255,220,150,A)'); }
+  else { ctx.fillStyle = '#050403'; ctx.fillRect(0, 0, W, H); glow(540, 1200, 600, 'rgba(255,170,80,A)', 0.18 * (1 - clamp(lt / 3))); embers(t, 24); diya(540, 1480, 0.7, t); }
+  ctx.restore();
+  const v = ctx.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, H * 0.75); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.6)'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+}
+function background(t) {
+  let k = 0; SCENES.forEach((s, i) => { if (t >= s[0]) k = i; });
+  const [t0, kind] = SCENES[k]; scene(kind, t, t - t0);
+  const fade = clamp((t - t0) / 0.35); if (k > 0 && fade < 1) { ctx.save(); ctx.globalAlpha = 1 - fade; scene(SCENES[k - 1][1], t, t - SCENES[k - 1][0]); ctx.restore(); }
+}
+// ---------- year: 2026, the 6 lifts away, the 7 rolls in ----------
+function year(t) {
+  const fadeOut = 1 - clamp((t - 37.6) / 1.0) * 0.75; if (t > 39.8) return;
+  const big = 1 + 0.18 * ease((t - 33.4) / 0.5) - 0.18 * ease((t - 36.4) / 0.8);
+  ctx.save(); ctx.globalAlpha = fadeOut; ctx.translate(W / 2, 560); ctx.scale(big, big);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.font = '600 40px Fraunces'; ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 12; ctx.fillText('A New Beginning with His Blessings', 0, -150);
+  ctx.font = '700 250px Fredoka'; ctx.fillStyle = Y; ctx.shadowBlur = 24; const base = '202', bw = ctx.measureText(base).width, dw = ctx.measureText('6').width, x0 = -(bw + dw) / 2;
+  ctx.textAlign = 'left'; ctx.fillText(base, x0, 80);
+  const p = clamp((t - 10.6) / 2.2);                 // 0 -> 1 over the change
+  if (p < 1) { const u = ease(clamp(p / 0.6)); ctx.save(); ctx.translate(x0 + bw + dw / 2, 80 - 260 * u); ctx.scale(1 - 0.35 * u, 1 - 0.35 * u); ctx.globalAlpha *= 1 - ease(clamp((p - 0.55) / 0.45)); ctx.textAlign = 'center'; ctx.fillText('6', 0, 0); ctx.restore(); }
+  if (p > 0.3) { const u = ease(clamp((p - 0.3) / 0.6)); ctx.save(); ctx.beginPath(); ctx.rect(x0 + bw - 20, -230, dw + 60, 340); ctx.clip(); ctx.translate(x0 + bw + dw / 2, 80 + 300 * (1 - u)); ctx.textAlign = 'center';
+    ctx.fillStyle = u < 0.85 ? '#FFFFFF' : Y; ctx.fillText('7', 0, 0); ctx.restore(); }
+  ctx.restore();
+}
+// ---------- the words: white, "हरः" in gold, wipe in left to right ----------
+function words(t) {
+  let k = -1; WORDS.forEach((w, i) => { if (t >= w[0]) k = i; }); if (k < 0 || t > 36.3) return;
+  const [t0, a, b] = WORDS[k], t1 = k + 1 < WORDS.length ? WORDS[k + 1][0] : 36.3, dt = t - t0, out = clamp((t1 - t) / 0.25);
+  ctx.save(); ctx.font = '400 104px Yatra'; ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(0,0,0,0.7)'; ctx.shadowBlur = 18;
+  const wa = ctx.measureText(a).width, wb = b ? ctx.measureText(' ' + b).width : 0, x = W / 2 - (wa + wb) / 2, y = 1200;
+  const rev = ease(clamp(dt / 0.5)); ctx.beginPath(); ctx.rect(x - 20, y - 120, (wa + wb + 40) * rev, 240); ctx.clip(); ctx.globalAlpha = out;
+  ctx.fillStyle = '#FFFFFF'; ctx.fillText(a, x, y);
+  if (b) { const kb = clamp((dt - 0.35) / 0.3); ctx.globalAlpha = out * kb; ctx.fillStyle = GOLD; ctx.fillText(' ' + b, x + wa, y); }
+  ctx.restore();
+}
+function outro(t) {
+  if (t < 36.6) return; const a = ease((t - 36.6) / 0.8) * (1 - ease((t - 40.2) / 0.7));
+  ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(0,0,0,0.7)'; ctx.shadowBlur = 16;
+  ctx.font = '400 92px Yatra'; ctx.fillStyle = GOLD; ctx.fillText('नववर्ष मंगलमय हो', W / 2, 820);
+  ctx.font = '600 52px Fraunces'; ctx.fillStyle = '#fff'; ctx.fillText('Happy New Year 2027', W / 2, 940);
+  ctx.font = '700 32px Poppins'; ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fillText('Drishti \u00b7 Speech Therapist', W / 2, 1040);
+  ctx.restore();
+}
+function brand(t) { if (t > 36.4) return; ctx.save(); ctx.globalAlpha = 0.85 * clamp(t / 0.6); ctx.textAlign = 'right'; ctx.font = '700 24px Poppins'; ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(0,0,0,0.7)'; ctx.shadowBlur = 8; ctx.fillText('DRISHTI \u00b7 SPEECH THERAPIST', 990, 700); ctx.restore(); }
+window.drawFrame = async function (i) {
+  const t = i / FPS; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  background(t); year(t); words(t); brand(t); outro(t);
+  if (t > 40.3) { ctx.fillStyle = `rgba(0,0,0,${clamp((t - 40.3) / 0.6)})`; ctx.fillRect(0, 0, W, H); }
+  return MAIN.canvas.toDataURL('image/jpeg', 0.92);
+};
+Promise.all(['700 40px Fredoka', '600 40px Fraunces', '400 40px Yatra', '700 40px Poppins'].map(f => document.fonts.load(f, 'हरः A'))).then(() => { buildStone(); window.ready = true; });
+</script></body></html>

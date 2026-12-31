@@ -19,6 +19,8 @@
     "@fontsource/nunito": "^5.3.1",
     "@fontsource/pacifico": "^5.3.1",
     "@fontsource/permanent-marker": "^5.3.1",
-    "@fontsource/poppins": "^5.3.1"
+    "@fontsource/poppins": "^5.3.1",
+    "@fontsource/tiro-devanagari-sanskrit": "^6.0.2",
+    "@fontsource/yatra-one": "^6.0.0"
   }
 }
