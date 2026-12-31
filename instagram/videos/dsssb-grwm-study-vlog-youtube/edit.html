@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Anton;src:url('/fonts/anton/files/anton-latin-400-normal.woff2')}
+@font-face{font-family:Caveat;font-weight:700;src:url('/fonts/caveat/files/caveat-latin-700-normal.woff2')}
+@font-face{font-family:Pacifico;src:url('/fonts/pacifico/files/pacifico-latin-400-normal.woff2')}
+@font-face{font-family:Marker;src:url('/fonts/permanent-marker/files/permanent-marker-latin-400-normal.woff2')}
+@font-face{font-family:Bangers;src:url('/fonts/bangers/files/bangers-latin-400-normal.woff2')}
+@font-face{font-family:Poppins;font-weight:700;src:url('/fonts/poppins/files/poppins-latin-700-normal.woff2')}
+@font-face{font-family:Poppins;font-weight:800;src:url('/fonts/poppins/files/poppins-latin-800-normal.woff2')}
+body{margin:0;background:#000}
+</style></head><body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script src="story-kit.js"></script>
+<script>
+// "GET READY + STUDY WITH ME" vlog, YouTube 16:9 (1920x1080). Source: a 3:4 phone export (466x620) whose first part
+// is a full-frame selfie (skincare, chat) and the rest a 16:9 picture (466x262) between black bars. Her own audio
+// (voice + a song) is kept as one continuous track: the body is the whole video at real speed (only the black
+// last 3.4 s of the source are dropped), so no word is cut. PREVIEW FIRST (0-8.67 s): 5 best moments with the title from frame 1, on the left (faces sit centre/right).
+// Selfie parts: a 3:4 window in the middle over a blurred copy. Blurred whole (cut step): the coaching thumbnail on
+// the tablet (29.4-31 src), the current-affairs promo (36.8-40.7), the online class (51.1-60), the lecture tablet
+// with its player bar (83.7-86, 87.8-91.6). Stickers use several fonts (Pacifico, Bangers, Permanent Marker, Caveat).
+const Y2 = '#FFD43B', PINK = '#FF8FB1', MINT = '#7FE0C0';
+const PRE = 8.667;
+const SHOTS = [
+  [0.0, 'hook', null, 'punch'], [2.0, 'hook2', null, 'punch'], [3.5, 'hook3', null, 'punch'], [4.9, 'hook4', null, 'punch'], [6.867, 'hook5', null, 'punch'],
+  [8.667, 'skin', 'GRWM: skincare first', 'push'], [17.667, 'hair', 'getting ready...', 'pull'], [24.267, 'talk', 'a little chit-chat', 'push'],
+  [32.533, 'bed', 'winter = blanket mode', 'pull'], [38.033, 'phone', 'current affairs', 'push'], [39.633, 'bed2', null, 'pull'],
+  [42.433, 'up', "okay, let's study!", 'punch'], [45.4, 'ca', 'current affairs first', 'push'], [49.3, 'desk', 'study desk: ready', 'pull'],
+  [53.6, 'tablet', "opening today's class", 'push'], [59.7, 'class', 'online class: English', 'push'], [68.6, 'listen', 'listening to the lecture', 'pull'],
+  [78.7, 'write', 'writing notes', 'push'], [91.6, 'notes', 'notes + lecture side by side', 'pull'], [100.2, 'focus', 'focus mode: ON', 'push'],
+  [128.3, 'heater', 'heater + notes = winter study', 'pull'], [156.0, 'practice', 'practice, practice, practice', 'push'],
+  [185.7, 'wrap', 'almost done...', 'pull'], [191.5, 'end', 'session done!', 'punch'],
+];
+const DUR = 193.633;
+const ICON = { skin: 'sparkles', hair: 'woman2', talk: 'speech', bed: 'sleepy', phone: 'mobile', up: 'strong', ca: 'bulb', desk: 'books', tablet: 'mobile', class: 'school', listen: 'ear2', write: 'memo', notes: 'clipboard', focus: 'brain', heater: 'glow', practice: 'repeat', wrap: 'hourglass', end: 'party' };
+const CHAPTERS = [[8.667, 'CH 1', 'GET READY WITH ME'], [42.433, 'CH 2', 'STUDY SETUP'], [59.7, 'CH 3', 'ONLINE CLASS + NOTES'], [100.2, 'CH 4', 'FOCUS SESSION'], [185.7, 'CH 5', 'WRAP UP']];
+// stickers: [t0, t1, font-style, text, emoji, x, y, rot, colour]  (all kept away from her face)
+const STICKERS = [
+  [10.2, 16.5, 'pacifico', 'self-care first', 'sparkles', 1650, 300, -0.08, PINK],
+  [19.0, 24.0, 'bangers', 'GLOW UP LOADING...', 'glowstar', 270, 760, 0.06, Y2],
+  [25.5, 31.5, 'pacifico', 'chit-chat time', 'speech', 1660, 330, 0.07, MINT],
+  [33.5, 38.0, 'bangers', '5 MORE MINUTES?', 'zzz', 1600, 210, -0.05, Y2],
+  [43.0, 45.3, 'marker', "let's go!", 'strong', 270, 330, -0.08, '#FFFFFF'],
+  [46.0, 49.2, 'bangers', 'STAY UPDATED', 'bulb', 1620, 860, 0.05, Y2],
+  [50.2, 53.4, 'pacifico', 'my study corner', 'books', 1580, 230, -0.06, PINK],
+  [60.5, 68.4, 'bangers', 'A / AN / THE', 'bookmark', 960, 470, -0.03, Y2],
+  [70.0, 77.5, 'marker', 'listen. understand.', 'ear2', 1560, 200, 0.05, '#FFFFFF'],
+  [80.0, 90.5, 'pacifico', 'cozy study vibes', 'glow', 1580, 230, -0.06, PINK],
+  [101.5, 112.0, 'bangers', 'NO PHONE. ONLY NOTES.', 'mobile', 520, 200, -0.04, Y2],
+  [114.0, 126.5, 'marker', 'one page at a time', 'memo', 520, 200, 0.04, '#FFFFFF'],
+  [130.0, 142.0, 'pacifico', 'winter study vibes', 'glowstar', 1560, 220, -0.06, MINT],
+  [144.0, 155.0, 'bangers', 'CONSISTENCY > MOTIVATION', 'hundred', 1300, 230, 0.04, Y2],
+  [158.0, 170.0, 'marker', 'keep going!', 'strong', 1560, 220, -0.05, '#FFFFFF'],
+  [172.0, 184.5, 'pacifico', 'DSSSB PRT 2027', 'star', 1540, 230, 0.05, PINK],
+  [191.8, 193.633, 'bangers', 'SESSION COMPLETE', 'check', 1500, 260, -0.06, Y2],
+];
+const shotAt = t => { let k = 0; SHOTS.forEach((s, i) => { if (t >= s[0]) k = i; }); return k; };
+const shotEnd = k => k + 1 < SHOTS.length ? SHOTS[k + 1][0] : DUR;
+function zoomAt(t) {
+  const k = shotAt(t), [t0, , , z] = SHOTS[k], len = Math.min(10, shotEnd(k) - t0), p = clamp(((t - t0) % len) / len);
+  const cyc = Math.floor((t - t0) / len) % 2;                      // long shots: slow push, then slow pull
+  if (z === 'push') return cyc ? 1.1 - 0.08 * ease(p) : 1.0 + 0.1 * ease(p);
+  if (z === 'pull') return cyc ? 1.02 + 0.08 * ease(p) : 1.1 - 0.08 * ease(p);
+  return 1.03 + 0.1 * (1 - ease(clamp((t - t0) / 0.35)));
+}
+function drawVideo(img, t) {
+  if (!img) return;
+  const z = zoomAt(t); ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-W / 2, -H / 2); ctx.drawImage(img, 0, 0, W, H); ctx.restore();
+  const k = shotAt(t), dt = t - SHOTS[k][0]; if (k > 0 && dt < 0.1) { ctx.fillStyle = `rgba(255,255,255,${0.35 * (1 - dt / 0.1)})`; ctx.fillRect(0, 0, W, H); }
+  const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.45, W / 2, H / 2, H * 1.15); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.45)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+// preview title on the left, fully visible on frame 1
+function hook(t) {
+  const a = 1 - ease((t - PRE + 0.35) / 0.3); if (a <= 0.01) return;
+  ctx.save(); ctx.globalAlpha = a;
+  const g = ctx.createLinearGradient(0, 0, W * 0.5, 0); g.addColorStop(0, 'rgba(0,0,0,0.6)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W * 0.5, H);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; const L = 80;
+  ctx.font = '800 32px Poppins'; const p = 'DSSSB PRT 2027 ASPIRANT', pw = ctx.measureText(p).width + 56; ctx.fillStyle = PINK; rr(L, 190, pw, 60, 30); ctx.fill(); ctx.fillStyle = INK; ctx.fillText(p, L + 28, 221);
+  ctx.lineJoin = 'round'; ctx.lineWidth = 16; ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.font = '400 150px Anton';
+  ctx.strokeText('GET READY', L, 350); ctx.fillStyle = '#fff'; ctx.fillText('GET READY', L, 350);
+  ctx.strokeText('+ STUDY', L, 505); ctx.fillStyle = Y2; ctx.fillText('+ STUDY', L, 505);
+  ctx.strokeText('WITH ME', L, 660); ctx.fillStyle = Y2; ctx.fillText('WITH ME', L, 660);
+  ctx.font = '400 64px Pacifico'; ctx.lineWidth = 10; ctx.strokeText('real winter study vlog', L + 6, 790); ctx.fillStyle = '#fff'; ctx.fillText('real winter study vlog', L + 6, 790);
+  // "preview" tag
+  ctx.font = '400 46px Bangers'; const s = 'WATCH TILL THE END \u2193', sw = ctx.measureText(s).width + 50; ctx.fillStyle = 'rgba(230,33,23,0.92)'; rr(L, 880, sw, 72, 36); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(s, L + 25, 919);
+  ctx.restore();
+}
+// small brand chip bottom-right
+function tab(t) {
+  if (t < PRE) return;
+  ctx.save(); ctx.fillStyle = 'rgba(20,16,12,0.78)'; rr(1520, 965, 360, 76, 38); ctx.fill();
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = Y2; ctx.font = '800 26px Poppins'; ctx.fillText('DSSSB PRT 2027', 1610, 990);
+  ctx.fillStyle = '#fff'; ctx.font = '700 22px Poppins'; ctx.fillText('study vlog \u00b7 31 Dec', 1610, 1020); ctx.restore();
+  emo('books', 1568, 1003, 54, t);
+}
+function chapter(t) {
+  let c = null; CHAPTERS.forEach(x => { if (t >= x[0]) c = x; }); if (!c) return;
+  const dt = t - c[0], a = back(clamp(dt / 0.35)), big = 1 - ease(clamp((dt - 2.2) / 0.4));
+  ctx.save(); ctx.translate(70, 70); ctx.font = '800 30px Poppins'; const s1 = c[1], s2 = c[2]; const w1 = ctx.measureText(s1).width + 40, w2 = ctx.measureText(s2).width + 44;
+  ctx.globalAlpha = clamp(dt / 0.2); ctx.scale(0.85 + 0.15 * a, 0.85 + 0.15 * a);
+  ctx.fillStyle = Y2; rr(0, 0, w1, 58, 12); ctx.fill(); ctx.fillStyle = INK; ctx.textBaseline = 'middle'; ctx.fillText(s1, 20, 31);
+  ctx.globalAlpha *= 0.35 + 0.65 * big; ctx.fillStyle = 'rgba(20,16,12,0.8)'; rr(w1 + 8, 0, w2, 58, 12); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(s2, w1 + 30, 31);
+  ctx.restore();
+}
+const TYPE = 0.045;
+function label(t) {
+  const k = shotAt(t), [t0, kind, txt] = SHOTS[k]; if (!txt) return; const t1 = Math.min(shotEnd(k), t0 + 6), dt = t - t0;
+  const a = Math.min(back(clamp(dt / 0.25)), clamp((t1 - t) / 0.25)); if (a <= 0) return;
+  const shown = txt.slice(0, Math.floor(Math.max(0, dt - 0.15) / TYPE)); ctx.save(); ctx.font = '400 50px Marker';
+  const w = Math.max(420, ctx.measureText(txt).width + 190), x = 90, y = 850, h = 112;
+  ctx.translate(x + w / 2, y + h / 2); ctx.rotate(k % 2 ? 0.015 : -0.015); ctx.scale(a, a); ctx.translate(-(x + w / 2), -(y + h / 2));
+  ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 22; ctx.shadowOffsetY = 8; ctx.fillStyle = '#FFFDF6'; rr(x, y, w, h, 18); ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.strokeStyle = 'rgba(80,140,220,0.25)'; ctx.lineWidth = 2; for (let yy = y + 40; yy < y + h; yy += 34) { ctx.beginPath(); ctx.moveTo(x + 20, yy); ctx.lineTo(x + w - 20, yy); ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(230,80,80,0.55)'; ctx.beginPath(); ctx.moveTo(x + 110, y + 10); ctx.lineTo(x + 110, y + h - 10); ctx.stroke();
+  ctx.fillStyle = INK; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(shown + ((t * 3) % 2 < 1 && shown.length < txt.length ? '|' : ''), x + 135, y + h / 2 + 4);
+  ctx.fillStyle = 'rgba(255,214,90,0.75)'; ctx.save(); ctx.translate(x + w / 2, y - 6); ctx.rotate(-0.04); ctx.fillRect(-60, -14, 120, 28); ctx.restore();
+  ctx.restore();
+  if (ICON[kind]) emo(ICON[kind], x + 56, y + h / 2, 78, t, { scale: a });
+}
+// die-cut stickers: white outline, slight wobble, pop in / out
+function stickers(t) {
+  STICKERS.forEach(([t0, t1, st, txt, em, x, y, rot, col]) => {
+    if (t < t0 || t > t1) return; const k = Math.min(back(clamp((t - t0) / 0.3)), clamp((t1 - t) / 0.2)); if (k <= 0) return;
+    ctx.save(); ctx.translate(x, y + 5 * Math.sin(t * 2.2 + x)); ctx.rotate(rot + 0.02 * Math.sin(t * 1.7)); ctx.scale(k, k);
+    const font = st === 'pacifico' ? '400 62px Pacifico' : st === 'bangers' ? '400 74px Bangers' : '400 56px Marker';
+    ctx.font = font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const w = ctx.measureText(txt).width;
+    ctx.lineJoin = 'round'; ctx.shadowColor = 'rgba(0,0,0,0.4)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6;
+    ctx.lineWidth = 26; ctx.strokeStyle = '#fff'; ctx.strokeText(txt, 0, 0); ctx.shadowColor = 'transparent';
+    ctx.lineWidth = 9; ctx.strokeStyle = INK; ctx.strokeText(txt, 0, 0); ctx.fillStyle = col; ctx.fillText(txt, 0, 0);
+    ctx.restore();
+    emo(em, x + (w / 2 + 50) * Math.cos(rot), y - 40 + (w / 2 + 50) * Math.sin(rot), 96, t, { scale: back(clamp((t - t0 - 0.15) / 0.3)) * clamp((t1 - t) / 0.2), rot: 0.15 });
+  });
+}
+function extras(t) {
+  const k = shotAt(t), [t0, kind] = SHOTS[k], dt = t - t0;
+  if (kind === 'end' && dt > 0.6) emo('check', 1680, 520, 170, t, { scale: back(clamp((dt - 0.6) / 0.3)), rot: -0.15 });
+}
+function load(i) { return new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = `/frames/f${String(i).padStart(5, '0')}.jpg`; }); }
+window.drawFrame = async function (i) {
+  const t = i / FPS, img = await load(i + 1);
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  drawVideo(img, t); hook(t); chapter(t); stickers(t); extras(t); label(t); tab(t);
+  return document.getElementById('c').toDataURL('image/jpeg', 0.92);
+};
+Promise.all(['700', '800'].map(w => document.fonts.load(`${w} 40px Poppins`))).then(() => Promise.all(['400 40px Anton', '700 40px Caveat', '400 40px Pacifico', '400 40px Marker', '400 40px Bangers'].map(f => document.fonts.load(f)))).then(loadEmoji).then(() => { window.ready = true; });
+</script></body></html>
