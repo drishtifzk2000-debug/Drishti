@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Lucky;src:url('/fonts/luckiest-guy/files/luckiest-guy-latin-400-normal.woff2')}
+@font-face{font-family:Marker;src:url('/fonts/permanent-marker/files/permanent-marker-latin-400-normal.woff2')}
+@font-face{font-family:Bangers;src:url('/fonts/bangers/files/bangers-latin-400-normal.woff2')}
+@font-face{font-family:Anton;src:url('/fonts/anton/files/anton-latin-400-normal.woff2')}
+@font-face{font-family:Poppins;font-weight:600;src:url('/fonts/poppins/files/poppins-latin-600-normal.woff2')}
+@font-face{font-family:Poppins;font-weight:700;src:url('/fonts/poppins/files/poppins-latin-700-normal.woff2')}
+@font-face{font-family:Poppins;font-weight:800;src:url('/fonts/poppins/files/poppins-latin-800-normal.woff2')}
+body{margin:0;background:#000}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="story-kit.js"></script>
+<script>
+// Day 56 "Tiffin band karke do: bolne ka mauka do", HOOK FIRST, clinic talking-head reference style.
+// Cut (original times): 6.95-12.91 (the question hook: "bachche ko bolna hi nahi pada... toh woh bolega kyun?")
+// + 0-6.33 (the tiffin scene) + 13.77-54.44, long pauses trimmed to ~0.2 s (3.74-4.23, 17.22-17.74, 18.88-19.34,
+// 19.87-20.51, 21.21-21.71, 30.83-31.36, 36.35-36.67); no words cut. Captions: Hinglish rebuilt from the English
+// SRT, word timing inside a cue spread by text length (approx). Fonts: Anton + Luckiest Guy (keywords/headline),
+// Bangers (chips), Permanent Marker (scene titles), Poppins. Digital punch-zooms on every cut and on key lines.
+// CIRCLE in the drawn scenes follows her face (faces.json, YuNet face detector on the cut frames).
+const Y2 = '#FFD43B', WHITE = '#FFFFFF', NAME_RED = '#E0463A', NAME_BLUE = '#2F6FDE';
+const DUR = 49.5;
+// ---------- pop-up words (phrases; CAPS words = big yellow keywords) ----------
+const CAPS = [[0.03, 1.55, "Bachche ko BOLNA hi nahi pada,"],
+  [1.55, 2.93, "phir bhi uska KAAM ho gaya."],
+  [3.29, 4.6, "Toh woh BOLEGA kyun?"],
+  [4.6, 5.96, "BOLNA kaise seekhega?"],
+  [5.96, 6.76, "Tiffin BAND hai."],
+  [6.76, 8.44, "Bachcha ROTA hai, ya haath badhakar"],
+  [8.44, 9.6, "tiffin aapko de deta hai."],
+  [9.8, 10.67, "Roya, haath badhaya,"],
+  [10.67, 11.8, "aur aapne tiffin KHOL diya."],
+  [11.8, 13.17, "Aaj tiffin BAND karke do."],
+  [13.17, 15.15, "Jab bachcha kholne ki KOSHISH kare,"],
+  [15.35, 16.39, "aap khud mat kholo."],
+  [16.39, 16.92, "RUKO, aur bolo: \"OPEN.\""],
+  [17.02, 17.92, "\"HELP chahiye?\""],
+  [17.92, 21.15, "Bachche ko \"HELP\" ya \"OPEN\" bolne do."],
+  [21.59, 23.07, "Ya agar woh bas aapko DEKHE,"],
+  [23.07, 24.22, "toh use phir se bolo:"],
+  [24.61, 26.74, "\"Haan, bolo: OPEN it.\""],
+  [26.74, 27.65, "\"OPEN it.\""],
+  [27.65, 30.24, "\"Mama, tiffin OPEN karo.\""],
+  [30.56, 31.73, "Aapke saath REPEAT karwao."],
+  [31.73, 32.65, "Bachcha seekhta hai:"],
+  [32.65, 33.85, "BOLNE se kaam hota hai."],
+  [34.29, 35.68, "Ye EK kaam karoge,"],
+  [35.68, 37.76, "toh kal kuch bhi KHULWANA ho,"],
+  [37.76, 38.96, "woh POINT nahi,"],
+  [38.96, 40.73, "BOLNE ki koshish karega."],
+  [41.43, 44.1, "Yahin se shuru hota hai PEHLA step:"],
+  [44.1, 45.56, "MAANGNA, aur BOLNA."],
+  [45.56, 46.62, "Aaj hi TRY karo,"],
+  [46.62, 47.64, "aur FOLLOW karo"],
+  [47.64, 49.5, "kal ke DINNER-TIME tip ke liye."]];
+function popWords(t) {
+  const c = CAPS.find(c => t >= c[0] && t < c[1] + 0.12); if (!c) return;
+  const words = c[2].split(' '); const isKey = w => { const b = w.replace(/[^A-Za-z0-9-]/g, ''); return /\d/.test(b) || (b.length >= 2 && b === b.toUpperCase()); };
+  const lens = words.map(w => w.length + 2), tot = lens.reduce((a, b) => a + b, 0); let acc = 0;
+  const starts = lens.map(l => { const s = c[0] + (c[1] - c[0]) * 0.8 * acc / tot; acc += l; return s; });
+  const fontOf = w => isKey(w) ? '400 84px Lucky' : '800 54px Poppins';
+  const ws = words.map(w => { ctx.font = fontOf(w); return ctx.measureText(isKey(w) ? w.toUpperCase() : w).width; });
+  const lines = [[]]; let lw = 0; words.forEach((w, i) => { if (lw + ws[i] > 920 && lines[lines.length - 1].length) { lines.push([]); lw = 0; } lines[lines.length - 1].push(i); lw += ws[i] + 18; });
+  const yBase = endPhase(t) ? 1290 : inCut(t) > 0.5 ? 1620 : 1400, out = clamp((c[1] + 0.12 - t) / 0.12);
+  ctx.save(); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.lineJoin = 'round';
+  if (inCut(t) > 0.5) { ctx.fillStyle = 'rgba(20,16,12,0.72)'; rr(60, yBase - 100 - (lines.length - 1) * 112, 960, 140 + (lines.length - 1) * 112, 30); ctx.fill(); }
+  lines.forEach((ln, li) => {
+    const lwid = ln.reduce((p, i) => p + ws[i], 0) + 18 * (ln.length - 1); let x = W / 2 - lwid / 2;
+    const y = yBase - (lines.length - 1 - li) * 112;
+    ln.forEach(i => {
+      const w = words[i], k = clamp((t - starts[i]) / 0.18); if (k <= 0) { x += ws[i] + 18; return; }
+      const key = isKey(w), s = 0.6 + 0.4 * back(k);
+      ctx.save(); ctx.globalAlpha = Math.min(1, k * 2) * out; ctx.translate(x + ws[i] / 2, y); ctx.scale(s, s); if (key) ctx.rotate(-0.03); ctx.font = fontOf(w);
+      const str = key ? w.toUpperCase() : w;
+      ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 0; ctx.shadowOffsetX = 4; ctx.shadowOffsetY = 6;
+      ctx.lineWidth = key ? 10 : 8; ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.strokeText(str, -ws[i] / 2, 0);
+      ctx.shadowColor = 'transparent'; ctx.fillStyle = key ? Y2 : WHITE; ctx.fillText(str, -ws[i] / 2, 0);
+      ctx.restore(); x += ws[i] + 18;
+    });
+  });
+  ctx.restore();
+}
+// ---------- video + punch-ins (the jumps sit on the cut points) ----------
+// digital zoom: snap punch-ins on cuts / key words, slow push between
+const ZOOMS = [[0, 1.06], [2.95, 1.14], [5.96, 1.0], [17.02, 1.1], [19.2, 1.0], [21.59, 1.12], [24.4, 1.0], [30.56, 1.1], [32.4, 1.0], [34.29, 1.08], [36.6, 1.0], [38.5, 1.13], [41.43, 1.0], [43.0, 1.1], [45.56, 1.0]];
+function zoomAt(t) { let z = 1, t0 = 0; for (const [a, v] of ZOOMS) if (t >= a) { z = v; t0 = a; } const punch = z > 1 ? 0.05 * (1 - ease(clamp((t - t0) / 0.25))) : 0; return z + punch + 0.015 * clamp((t - t0) / 4); }
+const STOCK = [];
+function srcFrame(i) { return i; }
+const OFF = 300;
+function drawVideo(img, t) {
+  if (!img) return;
+  ctx.save(); ctx.filter = 'blur(30px) brightness(0.7)'; ctx.drawImage(img, -80, -80, W + 160, H + 160); ctx.restore();
+  const z = zoomAt(t), ax = 540, ay = OFF + 260; ctx.save(); ctx.translate(ax, ay); ctx.scale(z, z); ctx.translate(-ax, -ay);
+  const g0 = ctx.createLinearGradient(0, OFF - 10, 0, OFF + 140); ctx.drawImage(img, 0, OFF, W, H); ctx.restore();
+  // soft seam between blur and video
+  const sg = ctx.createLinearGradient(0, OFF - 60 * zoomAt(t), 0, OFF + 80); sg.addColorStop(0, 'rgba(0,0,0,0)'); sg.addColorStop(0.5, 'rgba(0,0,0,0.25)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = sg; ctx.fillRect(0, OFF - 120, W, 220);
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(0,0,0,0.45)'); g.addColorStop(0.3, 'rgba(0,0,0,0.05)'); g.addColorStop(0.6, 'rgba(0,0,0,0)'); g.addColorStop(0.78, 'rgba(0,0,0,0.35)'); g.addColorStop(1, 'rgba(0,0,0,0.6)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+// ---------- hook headline (from frame 1) and the day title after it ----------
+function header(t) {
+  ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const hk = 1 - ease((t - 5.7) / 0.3);
+  if (hk > 0.01 && inCut(t) < 0.5) {
+    ctx.globalAlpha = hk * (1 - inCut(t));
+    ctx.font = '800 30px Poppins'; const p = 'BACHCHA BOLTA NAHI, BAS ROTA YA POINT KARTA HAI?', pw = ctx.measureText(p).width + 50; ctx.fillStyle = NAME_RED; rr(W / 2 - pw / 2, 112, pw, 50, 25); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(p, W / 2, 138);
+    ctx.lineJoin = 'round'; ctx.lineWidth = 14; ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+    const fit = (txt, max, size, fam) => { let f = size; do { ctx.font = `400 ${f}px ${fam}`; f -= 4; } while (ctx.measureText(txt).width > max); };
+    fit('BINA BOLE KAAM HO GAYA?', 960, 100, 'Anton'); ctx.strokeText('BINA BOLE KAAM HO GAYA?', W / 2, 232); ctx.fillStyle = '#fff'; ctx.fillText('BINA BOLE KAAM HO GAYA?', W / 2, 232);
+    ctx.save(); ctx.translate(W / 2, 350); ctx.rotate(-0.03); fit('TOH BOLEGA KYUN?', 980, 110, 'Lucky'); ctx.lineWidth = 16; ctx.strokeText('TOH BOLEGA KYUN?', 0, 0); ctx.fillStyle = Y2; ctx.fillText('TOH BOLEGA KYUN?', 0, 0); ctx.restore();
+  }
+  const dk = ease((t - 5.9) / 0.35);
+  if (dk > 0.01) {
+    ctx.globalAlpha = dk; ctx.font = '800 32px Poppins'; const p = 'DAY 56  \u00b7  BOLNE KA MAUKA DO', pw = ctx.measureText(p).width + 56;
+    ctx.fillStyle = 'rgba(20,16,12,0.75)'; rr(W / 2 - pw / 2, 262, pw, 56, 28); ctx.fill(); ctx.fillStyle = Y2; ctx.fillText(p, W / 2, 291);
+  }
+  ctx.restore();
+}
+// ---------- name tag (lower third) ----------
+function nameTag(t) {
+  const a = Math.min(soft((t - 2.0) / 0.35), soft((5.6 - t) / 0.3)); if (t < 2.0 || t > 5.6) return;
+  ctx.save(); ctx.globalAlpha = a; const x = 70 - 40 * (1 - a);
+  ctx.font = '400 50px Anton'; const n = 'DRISHTI', nw = ctx.measureText(n).width + 40; ctx.fillStyle = NAME_RED; ctx.fillRect(x, 1470, nw, 66); ctx.fillStyle = "#fff"; ctx.textBaseline = "middle"; ctx.fillText(n, x + 20, 1505);
+  ctx.font = '700 28px Poppins'; const s = 'Speech Therapist \u00b7 100 Day Challenge', sw = ctx.measureText(s).width + 36; ctx.fillStyle = NAME_BLUE; ctx.fillRect(x, 1536, sw, 46); ctx.fillStyle = "#fff"; ctx.fillText(s, x + 18, 1560);
+  ctx.restore();
+}
+// ---------- side emoji on the talking head ----------
+function sideEmoji(t) {
+  [['thinking', 930, 470, 3.0, 5.8], ['eyes', 150, 470, 21.7, 24.3], ['speak', 930, 470, 30.6, 32.3], ['seedling', 150, 470, 41.5, 42.7]].forEach(([n, x, y, t0, t1]) => {
+    if (t < t0 || t > t1 || inCut(t) > 0.5) return; const k = Math.min(back(clamp((t - t0) / 0.3)), soft((t1 - t) / 0.25));
+    emo(n, x, y + 6 * Math.sin(t * 3), 130, t, { scale: k });
+  });
+}
+// ---------- full-screen cutaways (drawn), she stays in a small circle ----------
+const CUTS_ = [[6.1, 11.7, 'tiffin'], [12.0, 16.9, 'wait'], [24.55, 30.4, 'repeat']];
+function inCut(t) { let v = 0; CUTS_.forEach(([a, b]) => { if (t >= a - 0.15 && t <= b + 0.15) v = Math.max(v, Math.min(clamp((t - (a - 0.15)) / 0.15), clamp(((b + 0.15) - t) / 0.15))); }); return v; }
+function endPhase(t) { return t >= 45.5; }
+let FACES = [];
+function faceAt(i) { const f = FACES[Math.min(FACES.length - 1, Math.max(0, i))] || [478, 473, 578]; return f; }
+// steel tiffin: 3 stacked tiers + lid; open = lid lifted and tilted, roti peeking out
+function tiffin(x, y, s, open) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.strokeStyle = INK; ctx.lineWidth = 5;
+  const tier = yy => { const g = ctx.createLinearGradient(-90, 0, 90, 0); g.addColorStop(0, '#9AA4AE'); g.addColorStop(0.45, '#EEF2F5'); g.addColorStop(1, '#8D97A1'); ctx.fillStyle = g; rr(-90, yy, 180, 74, 14); ctx.fill(); ctx.stroke(); };
+  tier(40); tier(-38); tier(-116);
+  ctx.save(); if (open) { ctx.translate(70, -150 - 70 * open); ctx.rotate(0.5 * open); ctx.translate(-70, 150); }
+  ctx.fillStyle = '#C9D0D6'; ctx.beginPath(); ctx.ellipse(0, -122, 96, 22, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(0, -150, 34, Math.PI, 0); ctx.stroke(); ctx.restore();
+  if (open > 0.5) { ctx.fillStyle = '#E8B563'; ctx.beginPath(); ctx.ellipse(0, -124, 70, 14, 0, 0, 7); ctx.fill(); ctx.strokeStyle = '#B07A33'; ctx.lineWidth = 3; ctx.stroke(); }
+  ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-96, -110); ctx.lineTo(-96, 100); ctx.moveTo(96, -110); ctx.lineTo(96, 100); ctx.stroke();
+  ctx.restore(); }
+function tear(x, y, k) { if (k <= 0) return; ctx.save(); ctx.globalAlpha = k; ctx.fillStyle = '#5DB3F5'; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 14, y + 26, x, y + 34); ctx.quadraticCurveTo(x - 14, y + 26, x, y); ctx.fill(); ctx.restore(); }
+function plate(x, y, amt, tt) { ctx.save(); ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(x, y, 230, 70, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.strokeStyle = '#E4DED2'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x, y, 170, 48, 0, 0, 7); ctx.stroke(); ctx.restore();
+  if (amt > 0) emo('roti', x - 20, y - 30, 110, tt); if (amt > 1) emo('curry', x + 80, y - 30, 100, tt); }
+function wordCard(x, y, w, word, sub, col, k) { if (k <= 0) return; ctx.save(); ctx.translate(x, y); ctx.scale(back(k), back(k)); ctx.fillStyle = '#fff'; ctx.strokeStyle = col; ctx.lineWidth = 8; rr(-w / 2, -130, w, 260, 34); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = col; ctx.font = '400 104px Anton'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(word, 0, -22); ctx.fillStyle = '#6B6357'; ctx.font = '800 36px Poppins'; ctx.fillText(sub, 0, 80); ctx.restore(); }
+function shoe(x, y, col, s = 1, rot = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.fillStyle = col; ctx.strokeStyle = INK; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(-60, -40); ctx.lineTo(-10, -40); ctx.quadraticCurveTo(0, -5, 40, 0); ctx.quadraticCurveTo(75, 6, 75, 28); ctx.lineTo(-62, 28); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.fillRect(-64, 22, 141, 12); ctx.strokeRect(-64, 22, 141, 12);
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(-14 + k * 14, -28 + k * 6); ctx.lineTo(0 + k * 14, -18 + k * 6); ctx.stroke(); }
+  ctx.restore();
+}
+function cup(x, y, col) { ctx.save(); ctx.fillStyle = col; ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x - 50, y - 70); ctx.lineTo(x + 50, y - 70); ctx.lineTo(x + 38, y + 60); ctx.lineTo(x - 38, y + 60); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
+function mark(x, y, ok, k) { if (k <= 0) return; ctx.save(); ctx.translate(x, y); ctx.scale(back(k), back(k)); ctx.fillStyle = ok ? GREEN : RED; ctx.beginPath(); ctx.arc(0, 0, 46, 0, 7); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.beginPath();
+  if (ok) { ctx.moveTo(-20, 2); ctx.lineTo(-5, 18); ctx.lineTo(22, -14); } else { ctx.moveTo(-16, -16); ctx.lineTo(16, 16); ctx.moveTo(16, -16); ctx.lineTo(-16, 16); } ctx.stroke(); ctx.restore(); }
+function cutaway(t, img) {
+  const c = CUTS_.find(([a, b]) => t >= a - 0.15 && t <= b + 0.15); if (!c) return; const k = inCut(t), [a, b, kind] = c, tt = clamp(t, a, b);
+  ctx.save(); ctx.globalAlpha = k; const s = 0.94 + 0.06 * ease(k); ctx.translate(W / 2, H / 2); ctx.scale(s, s); ctx.translate(-W / 2, -H / 2);
+  ctx.drawImage(PAPER, 0, 0);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  if (kind === 'tiffin') {
+    room(4); ctx.fillStyle = INK; ctx.font = '400 70px Marker'; ctx.fillText('ROYA = KAAM HO GAYA', W / 2, 400);
+    const op = clamp((tt - 10.0) / 0.5);
+    person(MOM, 330, GY, { mouth: 'smile', look: 0.6, armR: tt > 9.6 ? [560, GY - 360] : null }); person(KID, 760, GY, { mouth: 'open', look: -1, armR: tt > 7.6 ? [620, GY - 330] : null });
+    tiffin(tt > 9.6 ? 540 : 860, GY - 300, 0.75, op);
+    for (let i = 0; i < 3; i++) tear(800 + (i % 2) * 34, GY - 380 + ((tt * 90 + i * 30) % 70), tt > 6.4 && tt < 9.6 ? 1 : 0);
+    say2(780, 600, 'Uuuh! \uD83D\uDE2D', popIn(tt, 6.5), 1, '#2F6FDE', 52);
+    if (tt > 10.6) { const k2 = back(clamp((tt - 10.6) / 0.3)); ctx.save(); ctx.translate(W / 2, 520); ctx.scale(k2, k2); ctx.fillStyle = RED; ctx.font = '400 58px Bangers'; ctx.fillText('EK BHI SHABD NAHI BOLA!', 0, 0); ctx.restore(); }
+  } else if (kind === 'wait') {
+    room(6); ctx.fillStyle = INK; ctx.font = '400 70px Marker'; ctx.fillText('TIFFIN BAND KARKE DO', W / 2, 400);
+    person(MOM, 330, GY, { mouth: tt > 16.3 ? 'open' : 'smile', look: 0.6 }); person(KID, 760, GY, { mouth: 'o', look: -0.4, armR: [880, GY - 300], armL: [800, GY - 300] });
+    tiffin(840, GY - 280, 0.7, 0); ctx.save(); ctx.translate(840, GY - 280); ctx.rotate(0.06 * Math.sin(tt * 18) * (tt > 13.2 && tt < 15.3 ? 1 : 0)); ctx.restore();
+    if (tt > 15.9) { const k2 = back(clamp((tt - 15.9) / 0.3)); ctx.save(); ctx.translate(W / 2, 520); ctx.scale(k2, k2); ctx.fillStyle = '#fff'; rr(-170, -50, 340, 100, 50); ctx.fill(); ctx.fillStyle = RED; ctx.font = '400 66px Bangers'; ctx.fillText('RUKO...', 0, 4); ctx.restore(); }
+    say2(330, 620, '"OPEN?"', popIn(tt, 16.4), -1, GREEN, 54);
+  } else {
+    room(2); ctx.fillStyle = INK; ctx.font = '400 70px Marker'; ctx.fillText('BOLO, PHIR KHULEGA', W / 2, 400);
+    person(MOM, 330, GY, { mouth: 'open', look: 0.6 }); person(KID, 760, GY, { mouth: tt > 28.4 ? 'open' : 'smile', look: -0.6 }); tiffin(560, GY - 240, 0.6, tt > 29.3 ? clamp((tt - 29.3) / 0.5) : 0);
+    say2(330, 600, '"OPEN it."', popIn(tt, 24.7), -1, GREEN, 50);
+    say2(770, 600, '"Mama, OPEN!"', popIn(tt, 28.4), 1, '#2F6FDE', 46);
+    if (tt > 29.4) { const k2 = back(clamp((tt - 29.4) / 0.3)); ctx.save(); ctx.translate(W / 2, 520); ctx.scale(k2, k2); ctx.fillStyle = GREEN; ctx.font = '400 60px Bangers'; ctx.fillText('BOLA = KAAM HO GAYA \u2714', 0, 0); ctx.restore(); }
+  }
+  ctx.restore();
+  // her, in a circle: follows her face (faces.json), whole face inside
+  if (k > 0.05 && img) {
+    const [fx, fy, fsz] = faceAt(Math.round(t * FPS)), side = fsz * 1.45, sx = fx - side / 2, sy = fy - side * 0.47, cx = 870, cy = 1255, r = 140;
+    ctx.save(); ctx.globalAlpha = k; ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 20; ctx.beginPath(); ctx.arc(cx, cy, r + 9, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.shadowColor = 'transparent';
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.clip(); ctx.drawImage(img, sx, sy, side, side, cx - r, cy - r, 2 * r, 2 * r); ctx.restore(); }
+}
+function say2(x, y, txt, k, dir, col, size) {
+  if (k <= 0.01) return; ctx.save(); ctx.translate(x, y); ctx.scale(back(k), back(k)); ctx.font = `800 ${size}px Poppins`;
+  const w = ctx.measureText(txt).width + 64, h = size * 2.1;
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 4; rr(-w / 2, -h / 2, w, h, 28); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(dir * 20, h / 2 - 2); ctx.lineTo(dir * 70, h / 2 + 50); ctx.lineTo(dir * 60, h / 2 - 2); ctx.fill(); ctx.stroke(); ctx.fillRect(dir > 0 ? 18 : -62, h / 2 - 8, 46, 10);
+  ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, 0, 2); ctx.restore();
+}
+// ---------- ending: save + share + follow ----------
+
+function chip(s2, t0, t1, col, y, t) { if (t < t0 || t > t1) return; const k = Math.min(back(clamp((t - t0) / 0.3)), clamp((t1 - t) / 0.2));
+  ctx.save(); ctx.translate(540, y); ctx.rotate(-0.03); ctx.scale(k, k); ctx.font = '400 72px Bangers'; const w = ctx.measureText(s2).width + 80; ctx.fillStyle = col; rr(-w / 2, -60, w, 120, 30); ctx.fill(); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s2, 0, 4); ctx.restore(); }
+function extras(t) {
+  if (inCut(t) > 0.5) return;
+  chip('POINT \u274C   BOLO \u2714', 38.5, 41.3, '#2F6FDE', 1520, t);
+  chip('BOLNE SE KAAM HOTA HAI', 32.4, 34.2, GREEN, 1520, t);
+  chip('PEHLA STEP: MAANGNA', 42.8, 45.4, RED, 1520, t);
+}
+function endCard(t) {
+  const a = Math.min(soft((t - 45.6) / 0.35), 1); if (t < 45.6) return;
+  const x = 90, y = 1335, w = 900, h = 225;
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(0, 26 * (1 - a));
+  ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 12; ctx.fillStyle = '#fff'; rr(x, y, w, h, 34); ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = INK; ctx.font = '400 54px Lucky'; ctx.fillText('AAJ TIFFIN BAND DO', x + 40, y + 66);
+  ctx.font = '800 32px Poppins'; ctx.fillStyle = '#5B544A'; ctx.fillText('Kal: DINNER-TIME tip', x + 40, y + 135); ctx.fillText('DAY 56 \u00b7 100 Day Challenge', x + 40, y + 180);
+  const f = t > 48.6, press = 1 - 0.08 * clamp(1 - Math.abs(t - 48.55) / 0.1);
+  ctx.save(); ctx.translate(x + w - 140, y + 158); ctx.scale(press, press); ctx.fillStyle = f ? '#EDEDED' : '#2F8CF0'; rr(-110, -32, 220, 64, 32); ctx.fill(); ctx.fillStyle = f ? INK : '#fff'; ctx.font = '800 30px Poppins'; ctx.textAlign = 'center'; ctx.fillText(f ? '\u2714 Following' : 'Follow', 0, 2); ctx.restore();
+  ctx.restore();
+}
+function load(i) { return new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = `/frames/f${String(i).padStart(5, '0')}.jpg`; }); }
+window.drawFrame = async function (i) {
+  const t = i / FPS, img = await load(srcFrame(i) + 1);
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  drawVideo(img, t); sideEmoji(t); extras(t); cutaway(t, img); header(t); nameTag(t); endCard(t); popWords(t);
+  return document.getElementById('c').toDataURL('image/jpeg', 0.92);
+};
+Promise.all(['600', '700', '800'].map(w => document.fonts.load(`${w} 40px Poppins`))).then(() => Promise.all(['400 40px Anton', '400 40px Lucky', '400 40px Marker', '400 40px Bangers'].map(f => document.fonts.load(f)))).then(loadEmoji).then(() => fetch('faces.json')).then(r => r.json()).then(f => { FACES = f; buildPaper(); window.ready = true; });
+</script></body></html>
