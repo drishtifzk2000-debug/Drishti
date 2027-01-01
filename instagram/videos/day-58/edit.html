@@ -17,23 +17,25 @@ body{margin:0;background:#000}
 // scene, a red + blue name lower third, whoosh/pop on every word. All pictures are drawn here (none from the
 // reference). House rules kept: the hook is on frame 1, her face is never covered (all text sits below her chin,
 // y > 880), and she stays on screen in a face-following circle during the pictures (faces.json, YuNet).
-// Cut (original times): 0.25-3.55 + 3.85-13.35 + 13.85-23.75 + 24.15-29.2 (pauses trimmed, no words cut).
-const DUR = 27.733, GOLD1 = '#FFE7A3', GOLD2 = '#E9A935', NAVY = '#27408B';
+// Cut (original times), HOOK FIRST: 8.45-13.35 ("Ye kiska glass hai? Papa ka / Mummy ka / Tumhara") then 0.25-3.55 +
+// 3.85-8.3 (problem + setup) then 13.85-23.75 + 24.15-29.2 (pauses trimmed, no words cut).
+const DUR = 27.6, GOLD1 = '#FFE7A3', GOLD2 = '#E9A935', NAVY = '#27408B';
 let FACES = [];
 const faceAt = i => FACES[Math.min(FACES.length - 1, Math.max(0, i))] || [500, 480, 520];
 // [t0, t1, BIG, small, style]   style: gold | red (wrong) | green (right)
 const WORDS = [
-  [0.0, 2.7, 'POINT \u261D', 'karke maangta hai?', 'gold'],
-  [2.78, 5.4, 'MERA / TERA', 'samajh hi nahi aata', 'red'],
-  [13.07, 15.4, 'RUKO', 'bolne ka mauka do', 'gold'],
-  [20.95, 23.0, 'MERA GLASS', 'ab ye bolega', 'green'],
-  [23.05, 25.5, 'COMMENT', 'karo, bachche ne kya bola?', 'gold'],
-  [25.55, 27.733, 'DAY 59', 'kal milte hain', 'gold'],
+  [4.9, 7.6, 'POINT \u261D', 'karke maangta hai?', 'gold'],
+  [7.68, 10.3, 'MERA / TERA', 'samajh hi nahi aata', 'red'],
+  [10.35, 12.6, 'DINNER PE', 'glass do aur pucho', 'gold'],
+  [12.92, 15.25, 'RUKO', 'bolne ka mauka do', 'gold'],
+  [20.8, 22.85, 'MERA GLASS', 'ab ye bolega', 'green'],
+  [22.9, 25.35, 'COMMENT', 'karo, bachche ne kya bola?', 'gold'],
+  [25.4, 27.6, 'DAY 59', 'kal milte hain', 'gold'],
 ];
 // full-screen pictures: [t0, t1, kind]
-const PICS = [[0.9, 2.6, 'point'], [5.45, 12.85, 'dinner'], [15.45, 18.4, 'happy'], [18.45, 20.9, 'icons']];
+const PICS = [[0.0, 4.85, 'dinner'], [5.8, 7.5, 'point'], [15.3, 18.25, 'happy'], [18.3, 20.75, 'icons']];
 const inPic = t => { let v = 0; PICS.forEach(([a, b]) => { if (t >= a - 0.12 && t <= b + 0.12) v = Math.max(v, Math.min(clamp((t - a + 0.12) / 0.12), clamp((b + 0.12 - t) / 0.12))); }); return v; };
-const ZOOMS = [[0, 1.08], [2.78, 1.14], [5.45, 1.0], [13.07, 1.12], [15.4, 1.0], [20.95, 1.1], [23.05, 1.0], [25.55, 1.08]];
+const ZOOMS = [[0, 1.0], [4.9, 1.08], [7.68, 1.14], [10.35, 1.06], [12.92, 1.12], [15.25, 1.0], [20.8, 1.1], [22.9, 1.0], [25.4, 1.08]];
 function zoomAt(t) { let z = 1, t0 = 0; for (const [a, v] of ZOOMS) if (t >= a) { z = v; t0 = a; } return z + (z > 1 ? 0.05 * (1 - ease((t - t0) / 0.25)) : 0) + 0.012 * clamp((t - t0) / 3); }
 function drawVideo(img, t) {
   if (!img) return; const f = faceAt(Math.round(t * FPS)), z = zoomAt(t), ax = f[0], ay = f[1] - f[2] * 0.5;   // zoom anchored at the top of her head: face grows downward, never into the top
@@ -44,7 +46,7 @@ function drawVideo(img, t) {
 function kinetic(t) {
   if (inPic(t) > 0.5) return;
   WORDS.forEach(([t0, t1, big, small, st], idx) => {
-    if (t < t0 || t > t1) return; const dt = idx === 0 ? 9 : t - t0, out = clamp((t1 - t) / 0.18), k = back(clamp(dt / 0.35));   // the hook (idx 0) is fully shown on frame 1
+    if (t < t0 || t > t1) return; const dt = t - t0, out = clamp((t1 - t) / 0.18), k = back(clamp(dt / 0.35));   // the hook (idx 0) is fully shown on frame 1
     const y = 1130; ctx.save(); ctx.globalAlpha = out; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
     let size = 170; do { ctx.font = `900 ${size}px Poppins`; size -= 6; } while (ctx.measureText(big).width > 960);
     ctx.save(); ctx.translate(W / 2, y); ctx.scale(0.6 + 0.4 * k, 0.6 + 0.4 * k); ctx.rotate(-0.02 * (idx % 2 ? -1 : 1));
@@ -64,7 +66,7 @@ function kinetic(t) {
 // hook extras on frame 1: small top pill (above her head)
 function topPill(t) { ctx.save(); ctx.font = '800 26px Poppins'; const p = 'DAY 58  \u00b7  DINNER-TIME TIP', w = ctx.measureText(p).width + 44; ctx.fillStyle = 'rgba(20,16,12,0.7)'; rr(W / 2 - w / 2, 58, w, 48, 24); ctx.fill(); ctx.fillStyle = KY; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(p, W / 2, 83); ctx.restore(); }
 // red + blue name lower third (as in the reference)
-function nameTag(t) { const t0 = 2.9, t1 = 5.35; if (t < t0 || t > t1 || inPic(t) > 0.5) return; const a = Math.min(soft((t - t0) / 0.3), soft((t1 - t) / 0.25)), x = 90 - 60 * (1 - a);
+function nameTag(t) { const t0 = 7.8, t1 = 10.25; if (t < t0 || t > t1 || inPic(t) > 0.5) return; const a = Math.min(soft((t - t0) / 0.3), soft((t1 - t) / 0.25)), x = 90 - 60 * (1 - a);
   ctx.save(); ctx.globalAlpha = a; ctx.font = '900 54px Poppins'; const n = 'DRISHTI', nw = ctx.measureText(n).width + 50; ctx.fillStyle = '#D8262C'; ctx.fillRect(x, 1450, nw, 80); ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillText(n, x + 25, 1492);
   ctx.font = '700 32px Poppins'; const s1 = 'Speech-Language Therapist', s2 = '100 Day Challenge for parents', sw = Math.max(ctx.measureText(s1).width, ctx.measureText(s2).width) + 44; ctx.fillStyle = '#1F6FD1'; ctx.fillRect(x, 1538, sw, 104); ctx.fillStyle = '#fff'; ctx.fillText(s1, x + 22, 1568); ctx.fillText(s2, x + 22, 1612); ctx.restore(); }
 // ---------- pictures ----------
@@ -94,9 +96,9 @@ function picture(t, img) {
     emo('point', 900, 1290, 110, t); picTitle('TURANT DE DIYA?', 'bina bole hi', 300);
   } else if (kind === 'dinner') {
     wallTable(2); ctx.fillStyle = 'rgba(255,255,255,0.9)'; [[240, 1250], [540, 1290], [840, 1250]].forEach(([x, y]) => { ctx.beginPath(); ctx.ellipse(x, y + 60, 130, 34, 0, 0, 7); ctx.fill(); });
-    const who = [[240, 'PAPA KA', 'Ye kiska glass?', '#1F6FD1', 2.5], [540, 'MUMMY KA', 'Ye kiska glass?', '#D8262C', 4.5], [840, 'TUMHARA', 'Ye kiska glass?', '#2FB36A', 6.0]];
+    const who = [[240, 'PAPA KA', 'Ye kiska glass?', '#1F6FD1', -0.3], [540, 'MUMMY KA', 'Ye kiska glass?', '#D8262C', 2.05], [840, 'TUMHARA', 'Ye kiska glass?', '#2FB36A', 3.55]];
     who.forEach(([x, name, q, col, t0]) => { const on = clamp((lt - t0) / 0.3), hi = on * (lt < t0 + 2.0 ? 1 : 0.35); glass(x, 1290, 1.0, 'rgba(120,180,255,0.75)', hi); callout(x, 760 + (x === 540 ? -120 : 0), 300, name, q, col, on, x, 1120); });
-    picTitle('DINNER PE PUCHO', 'kiska glass hai?', 300); if (lt > 7.0) emo('check', 540, 1560, 120, t, { scale: back(clamp((lt - 7.0) / 0.3)) });
+    picTitle('KISKA GLASS HAI?', 'dinner pe ye 1 sawaal pucho', 300); if (lt > 4.2) emo('check', 540, 1560, 120, t, { scale: back(clamp((lt - 4.2) / 0.3)) });   // hook: title + first callout fully shown on frame 1
   } else if (kind === 'happy') {
     wallTable(3); person(MOM, 330, 1720, { mouth: 'smile', look: 0.6, armR: [440, 1000], armL: [220, 1000] }); person(KID, 740, 1720, { mouth: 'open', look: -0.6, armR: [880, 1180] }); glass(900, 1120, 0.9, 'rgba(120,180,255,0.7)');
     bubble(760, 1020, '"MERA!"', '#2FB36A', popIn(tt, a + 0.4), 1, 70); for (let i = 0; i < 40; i++) { const p = lt - 0.9; if (p < 0) break; const x = 540 + (hash(i) - 0.5) * 1000 * Math.min(1, p * 1.5), y = 700 + (hash(i + 9) - 0.6) * 600 * Math.min(1, p * 1.5) + 300 * p * p; ctx.fillStyle = ['#F7C948', '#FF7A6B', '#7FD9A4', '#6FA8FF'][i % 4]; ctx.fillRect(x, y, 14, 22); }
@@ -114,7 +116,7 @@ function picture(t, img) {
     ctx.save(); ctx.globalAlpha = k; ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 20; ctx.beginPath(); ctx.arc(cx, cy, r + 9, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.shadowColor = 'transparent';
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.clip(); ctx.drawImage(img, fx - side / 2, fy - side * 0.47, side, side, cx - r, cy - r, 2 * r, 2 * r); ctx.restore(); }
 }
-function followBtn(t) { if (t < 25.8) return; const a = soft((t - 25.8) / 0.3), f = t > 26.9, press = 1 - 0.08 * clamp(1 - Math.abs(t - 26.85) / 0.1);
+function followBtn(t) { if (t < 25.65) return; const a = soft((t - 25.65) / 0.3), f = t > 26.75, press = 1 - 0.08 * clamp(1 - Math.abs(t - 26.7) / 0.1);
   ctx.save(); ctx.globalAlpha = a; ctx.translate(W / 2, 1400); ctx.scale(press * (0.8 + 0.2 * a), press * (0.8 + 0.2 * a)); ctx.fillStyle = f ? '#EDEDED' : '#2F8CF0'; rr(-160, -42, 320, 84, 42); ctx.fill(); ctx.fillStyle = f ? INK : '#fff'; ctx.font = '800 38px Poppins'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(f ? '\u2714 Following' : 'Follow', 0, 2); ctx.restore(); }
 function load(i) { return new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = `/frames/f${String(i).padStart(5, '0')}.jpg`; }); }
 window.drawFrame = async function (i) {

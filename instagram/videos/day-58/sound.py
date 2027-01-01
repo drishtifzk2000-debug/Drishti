@@ -1,3 +1,4 @@
+# Mixed LOW under her voice (sfx 0.14, music 0.07, music ducks while she talks) so parents hear every word.
 # Sound design for the Day 58 edit (reference style: a whoosh on every keyword and picture, pops on the small
 # lines and callouts, dings on "right" moments, a camera-flash swish into each picture) + a soft original music bed.
 # Event times are read from WORDS / PICS in edit.html.  python3 sound.py <out_dir> <duration>
@@ -21,11 +22,11 @@ def swish(): x = T(0.25); return rng.standard_normal(len(x)) * np.exp(-x / 0.05)
 def thud(): x = T(0.4); return np.sin(2 * np.pi * (70 + 60 * np.exp(-x * 30)) * x) * np.exp(-x / 0.12)
 for w in words: put(w, whoosh(0.35), 0.35); put(w + 0.27, pop(700), 0.3)
 for t0, k in pics: put(t0 - 0.15, whoosh(0.3), 0.3); put(t0, swish(), 0.35)
-put(0.0, thud(), 0.5); put(2.78 + 0.8, thud(), 0.4)                                # hook hit, red strike on MERA/TERA
-for dt in (2.5, 4.5, 6.0): put(5.45 + dt, pop(620 + 80 * dt), 0.35); put(5.45 + dt + 0.05, ding(1200 + 60 * dt), 0.15)   # glass callouts
-put(5.45 + 7.0, ding(), 0.25); put(15.45 + 0.4, pop(760), 0.4); put(15.85, ding(1500), 0.3)
-for d in (0.4, 0.8, 1.4): put(18.45 + d, pop(560 + 200 * d), 0.3)
-put(26.85, pop(800), 0.4); put(26.9, ding(1400), 0.2)
+put(0.0, thud(), 0.5); put(7.68 + 0.8, thud(), 0.4)                                # hook hit, red strike on MERA/TERA
+for k2, tc in enumerate((0.05, 2.05, 3.55)): put(tc, pop(620 + 160 * k2), 0.35); put(tc + 0.05, ding(1350 + 120 * k2), 0.15)   # glass callouts
+put(4.25, ding(), 0.25); put(15.3 + 0.4, pop(760), 0.4); put(15.7, ding(1500), 0.3)
+for d in (0.4, 0.8, 1.4): put(18.3 + d, pop(560 + 200 * d), 0.3)
+put(26.7, pop(800), 0.4); put(26.75, ding(1400), 0.2)
 # soft original bed: warm pluck arpeggio, I-V-vi-IV in D, 100 bpm
 t = np.arange(N) / SR; music = np.zeros(N); beat = 0.6
 ch = [(293.7, 370.0, 440.0), (220.0, 277.2, 329.6), (246.9, 293.7, 370.0), (196.0, 246.9, 293.7)]
