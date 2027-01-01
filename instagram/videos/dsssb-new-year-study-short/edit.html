@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Anton;src:url('/fonts/anton/files/anton-latin-400-normal.woff2')}
+@font-face{font-family:Caveat;font-weight:700;src:url('/fonts/caveat/files/caveat-latin-700-normal.woff2')}
+@font-face{font-family:Pacifico;src:url('/fonts/pacifico/files/pacifico-latin-400-normal.woff2')}
+@font-face{font-family:Marker;src:url('/fonts/permanent-marker/files/permanent-marker-latin-400-normal.woff2')}
+@font-face{font-family:Bangers;src:url('/fonts/bangers/files/bangers-latin-400-normal.woff2')}
+@font-face{font-family:Poppins;font-weight:700;src:url('/fonts/poppins/files/poppins-latin-700-normal.woff2')}
+@font-face{font-family:Poppins;font-weight:900;src:url('/fonts/poppins/files/poppins-latin-900-normal.woff2')}
+@font-face{font-family:Poppins;font-weight:800;src:url('/fonts/poppins/files/poppins-latin-800-normal.woff2')}
+body{margin:0;background:#000}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="story-kit.js"></script>
+<script>
+// "NEW YEAR STUDY VLOG" YouTube Short (1080x1920, 76.7 s). Source: an InShot export whose 16:9 picture sits in a
+// vertical frame between black bars. Her voice-over runs the whole way and is kept whole at real speed (only the
+// silent last 0.6 s is dropped). Frame step (vid71 fg.txt): the picture band is cropped to 4:3 per shot (left / centre
+// / right, to keep her in view), every tablet / class screen is blurred, then scaled to a 1080x812 window at y 560
+// over a blurred copy. Title on frame 1 in the top zone; stickers stay in the top zone (y < 500), labels below the
+// window, so her face in the window is never covered. Sound: soft pops only, music very low and ducked under her voice.
+const Y2 = '#FFD43B', PINK = '#FF8FB1', MINT = '#7FE0C0';
+const DUR = 76.7, WY = 560, WH = 812;
+const SHOTS = [
+  [0.0, 'bed', 'new year morning', 'push'], [4.23, 'ready', 'quick get ready', 'pull'], [8.57, 'hi', null, 'push'],
+  [18.4, 'temple', 'went to the temple', 'pull'], [26.57, 'home', 'back home: study time', 'push'], [29.07, 'ca', 'current affairs first', 'pull'],
+  [33.87, 'ca2', '2 days pending: done!', 'push'], [40.6, 'rev', 'revising articles', 'pull'], [43.03, 'notes', 'revision = most important', 'push'],
+  [45.8, 'work', 'work + study', 'pull'], [47.73, 'between', 'revise in between', 'push'], [57.43, 'geo', 'long geography session', 'pull'],
+  [60.83, 'write', 'notes alongside', 'push'], [73.33, 'end', "that's my day!", 'pull'],
+];
+const ICON = { bed: 'sleepy', ready: 'sparkles', temple: 'bell', home: 'house', ca: 'bulb', ca2: 'check', rev: 'books', notes: 'bookmark', work: 'clipboard', between: 'repeat', geo: 'pin', write: 'memo', end: 'party' };
+// stickers: [t0, t1, font, text, emoji, x, y, rot, colour]  (top zone only)
+const STICKERS = [
+  [4.6, 8.4, 'bangers', 'HAPPY NEW YEAR 2027!', 'party', 520, 420, -0.04, Y2],
+  [20.0, 26.3, 'pacifico', "God's blessings first", 'sparkles', 520, 430, 0.04, PINK],
+  [30.0, 39.5, 'bangers', 'CURRENT AFFAIRS', 'bulb', 500, 420, -0.04, Y2],
+  [41.0, 46.8, 'marker', 'revision > everything', 'repeat', 500, 430, 0.04, '#FFFFFF'],
+  [48.5, 56.8, 'pacifico', 'working + studying', 'strong', 500, 430, -0.04, MINT],
+  [58.0, 64.0, 'bangers', 'GEOGRAPHY', 'pin', 500, 420, 0.04, Y2],
+  [64.5, 72.8, 'marker', 'G.A. = polity + geo', 'books', 500, 430, -0.04, '#FFFFFF'],
+  [73.6, 76.7, 'bangers', 'HAPPY NEW YEAR!', 'party', 500, 420, 0.04, Y2],
+];
+const shotAt = s => { let k = 0; SHOTS.forEach((x, i) => { if (s >= x[0]) k = i; }); return k; };
+const shotEnd = k => k + 1 < SHOTS.length ? SHOTS[k + 1][0] : DUR;
+function zoomAt(s) { const k = shotAt(s), [t0, , , z] = SHOTS[k], len = Math.min(10, shotEnd(k) - t0), p = clamp(((s - t0) % len) / len), cyc = Math.floor((s - t0) / len) % 2;
+  if (z === 'push') return cyc ? 1.08 - 0.07 * ease(p) : 1.0 + 0.08 * ease(p); return cyc ? 1.01 + 0.07 * ease(p) : 1.08 - 0.07 * ease(p); }
+const small = document.createElement('canvas'); small.width = 54; small.height = 96; const sx = small.getContext('2d');
+function drawVideo(img, t) {
+  if (!img) return;
+  sx.drawImage(img, 270, 0, 540, 812, 0, 0, 54, 96); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(small, 0, 0, 54, 96, -40, -40, W + 80, H + 80);   // cheap blurred backdrop
+  ctx.fillStyle = 'rgba(10,8,14,0.45)'; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.beginPath(); ctx.rect(0, WY, W, WH); ctx.clip(); const z = zoomAt(t); ctx.translate(W / 2, WY + WH * 0.4); ctx.scale(z, z); ctx.translate(-W / 2, -(WY + WH * 0.4)); ctx.drawImage(img, 0, WY, W, WH); ctx.restore();
+  const k = shotAt(t), dt = t - SHOTS[k][0]; if (k > 0 && dt < 0.1) { ctx.fillStyle = `rgba(255,255,255,${0.35 * (1 - dt / 0.1)})`; ctx.fillRect(0, WY, W, WH); }
+  ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fillRect(0, WY - 5, W, 5); ctx.fillRect(0, WY + WH, W, 5);
+}
+function confetti(t, amt, t0) { const cols = [Y2, PINK, MINT, '#6FA8FF', '#FFFFFF'];
+  for (let i = 0; i < amt; i++) { const sp = 150 + 180 * hash(i + 3), x = (hash(i) * W + 40 * Math.sin(t * 2 + i)) % W, y = ((hash(i + 7) * H + (t - t0) * sp) % (H + 60)) - 30;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(t * 3 * (hash(i + 1) - 0.5) + i); ctx.fillStyle = cols[i % 5]; ctx.globalAlpha = 0.85; ctx.fillRect(-7, -11, 14, 22); ctx.restore(); } }
+function firework(cx, cy, t, t0, col) { const p = (t - t0) / 1.1; if (p < 0 || p > 1) return; ctx.save(); ctx.globalAlpha = 1 - p; ctx.strokeStyle = col; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283, r1 = 130 * soft(p), r0 = Math.max(0, r1 - 50); ctx.beginPath(); ctx.moveTo(cx + r0 * Math.cos(a), cy + r0 * Math.sin(a) + 30 * p * p); ctx.lineTo(cx + r1 * Math.cos(a), cy + r1 * Math.sin(a) + 30 * p * p); ctx.stroke(); } ctx.restore(); }
+// title, fully visible on frame 1 (top zone, above the window)
+function hook(t) {
+  const a = 1 - ease((t - 4.0) / 0.3); if (a <= 0.01) return;
+  ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '800 30px Poppins'; const p = 'DSSSB PRT 2027 ASPIRANT', pw = ctx.measureText(p).width + 50; ctx.fillStyle = PINK; rr(W / 2 - pw / 2, 120, pw, 56, 28); ctx.fill(); ctx.fillStyle = INK; ctx.fillText(p, W / 2, 149);
+  ctx.lineJoin = 'round'; ctx.lineWidth = 14; ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.font = '400 120px Anton';
+  ctx.strokeText('NEW YEAR', W / 2, 265); ctx.fillStyle = '#fff'; ctx.fillText('NEW YEAR', W / 2, 265);
+  ctx.strokeText('STUDY VLOG 2027', W / 2, 390); ctx.fillStyle = Y2; ctx.fillText('STUDY VLOG 2027', W / 2, 390);
+  ctx.font = '400 50px Pacifico'; ctx.lineWidth = 9; ctx.strokeText('working + studying', W / 2, 490); ctx.fillStyle = '#fff'; ctx.fillText('working + studying', W / 2, 490);
+  ctx.restore();
+}
+function topPill(t) { if (t < 4.3) return; const a = soft((t - 4.3) / 0.3); ctx.save(); ctx.globalAlpha = a; ctx.font = '800 28px Poppins'; const p = '1 JAN 2027  \u00b7  STUDY VLOG', w = ctx.measureText(p).width + 50;
+  ctx.fillStyle = 'rgba(20,16,12,0.75)'; rr(W / 2 - w / 2, 120, w, 56, 28); ctx.fill(); ctx.fillStyle = Y2; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(p, W / 2, 149); ctx.restore(); }
+// name card when she introduces herself (below the window)
+function nameCard(t) { const t0 = 9.0, t1 = 18.2; if (t < t0 || t > t1) return; const a = Math.min(soft((t - t0) / 0.3), soft((t1 - t) / 0.25)), x = 70 - 50 * (1 - a);
+  ctx.save(); ctx.globalAlpha = a; ctx.font = '900 60px Poppins'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; const n = 'DRISHTI', nw = ctx.measureText(n).width + 56; ctx.fillStyle = '#D8262C'; ctx.fillRect(x, 1420, nw, 90); ctx.fillStyle = '#fff'; ctx.fillText(n, x + 28, 1467);
+  ctx.font = '700 34px Poppins'; const l1 = 'Speech-Language Pathologist', l2 = '+ DSSSB PRT aspirant', sw = Math.max(ctx.measureText(l1).width, ctx.measureText(l2).width) + 50; ctx.fillStyle = '#1F6FD1'; ctx.fillRect(x, 1518, sw, 112); ctx.fillStyle = '#fff'; ctx.fillText(l1, x + 25, 1552); ctx.fillText(l2, x + 25, 1598); ctx.restore(); }
+const TYPE = 0.045;
+function label(t) {
+  const k = shotAt(t), [t0, kind, txt] = SHOTS[k]; if (!txt) return; const t1 = Math.min(shotEnd(k), t0 + 6), dt = t - t0;
+  const a = Math.min(back(clamp(dt / 0.25)), clamp((t1 - t) / 0.25)); if (a <= 0) return;
+  const shown = txt.slice(0, Math.floor(Math.max(0, dt - 0.15) / TYPE)); ctx.save(); ctx.font = '400 54px Marker';
+  const w = Math.min(980, Math.max(480, ctx.measureText(txt).width + 190)), x = (W - w) / 2, y = 1440, h = 120;
+  ctx.translate(W / 2, y + h / 2); ctx.rotate(k % 2 ? 0.015 : -0.015); ctx.scale(a, a); ctx.translate(-W / 2, -(y + h / 2));
+  ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 22; ctx.shadowOffsetY = 8; ctx.fillStyle = '#FFFDF6'; rr(x, y, w, h, 18); ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.strokeStyle = 'rgba(80,140,220,0.25)'; ctx.lineWidth = 2; for (let yy = y + 40; yy < y + h; yy += 34) { ctx.beginPath(); ctx.moveTo(x + 20, yy); ctx.lineTo(x + w - 20, yy); ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(230,80,80,0.55)'; ctx.beginPath(); ctx.moveTo(x + 110, y + 10); ctx.lineTo(x + 110, y + h - 10); ctx.stroke();
+  ctx.fillStyle = INK; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(shown + ((t * 3) % 2 < 1 && shown.length < txt.length ? '|' : ''), x + 135, y + h / 2 + 4);
+  ctx.fillStyle = 'rgba(255,214,90,0.75)'; ctx.save(); ctx.translate(W / 2, y - 6); ctx.rotate(-0.04); ctx.fillRect(-60, -14, 120, 28); ctx.restore();
+  ctx.restore();
+  if (ICON[kind]) emo(ICON[kind], x + 56, y + h / 2, 80, t, { scale: a });
+}
+function stickers(t) {
+  STICKERS.forEach(([t0, t1, st, txt, em, x, y, rot, col]) => {
+    if (t < t0 || t > t1) return; const k = Math.min(back(clamp((t - t0) / 0.3)), clamp((t1 - t) / 0.2)); if (k <= 0) return;
+    let size = st === 'pacifico' ? 70 : st === 'bangers' ? 92 : 66; const fam = st === 'pacifico' ? 'Pacifico' : st === 'bangers' ? 'Bangers' : 'Marker';
+    do { ctx.font = `400 ${size}px ${fam}`; size -= 4; } while (ctx.measureText(txt).width > 760);
+    ctx.save(); ctx.translate(x, y + 5 * Math.sin(t * 2.2 + x)); ctx.rotate(rot + 0.02 * Math.sin(t * 1.7)); ctx.scale(k, k);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const w = ctx.measureText(txt).width;
+    ctx.lineJoin = 'round'; ctx.shadowColor = 'rgba(0,0,0,0.4)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6;
+    ctx.lineWidth = 26; ctx.strokeStyle = '#fff'; ctx.strokeText(txt, 0, 0); ctx.shadowColor = 'transparent';
+    ctx.lineWidth = 9; ctx.strokeStyle = INK; ctx.strokeText(txt, 0, 0); ctx.fillStyle = col; ctx.fillText(txt, 0, 0);
+    ctx.restore();
+    emo(em, x + w / 2 + 70, y - 20, 100, t, { scale: back(clamp((t - t0 - 0.15) / 0.3)) * clamp((t1 - t) / 0.2), rot: 0.15 });
+  });
+}
+function extras(t) {
+  if (t < 4.2) { confetti(t, 30, 0); firework(160, 230, t, 0.3, Y2); firework(930, 330, t, 1.6, PINK); firework(180, 420, t, 2.9, MINT); }
+  if (t > 73.33) { confetti(t, Math.round(26 * clamp((t - 73.33) / 0.8)), 73.33); firework(180, 250, t, 73.8, Y2); firework(900, 300, t, 75.0, PINK); }
+}
+function load(i) { return new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = `/frames/f${String(i).padStart(5, '0')}.jpg`; }); }
+window.drawFrame = async function (i) {
+  const t = i / FPS, img = await load(i + 1);
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  drawVideo(img, t); hook(t); topPill(t); stickers(t); extras(t); label(t); nameCard(t);
+  return document.getElementById('c').toDataURL('image/jpeg', 0.92);
+};
+Promise.all(['700', '800', '900'].map(w => document.fonts.load(`${w} 40px Poppins`))).then(() => Promise.all(['400 40px Anton', '400 40px Pacifico', '400 40px Marker', '400 40px Bangers'].map(f => document.fonts.load(f)))).then(loadEmoji).then(() => { window.ready = true; });
+</script></body></html>
